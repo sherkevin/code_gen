@@ -1,0 +1,8 @@
+langchain>=0.1.0
+langchain-openai>=0.1.0
+langgraph>=0.0.40
+tomli>=2.0.1; python_version < "3.11"
+tomli-w>=1.0.0; python_version < "3.11"
+typing-extensions>=4.8.0
+openai>=1.0.0
+
