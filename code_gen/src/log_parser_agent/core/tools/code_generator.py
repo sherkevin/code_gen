@@ -61,13 +61,13 @@ def setup_logging():
 def parse_key_value_line(line: str) -> Dict[str, str]:
     """
     解析键值对行（支持一行中包含多个键值对）
-    保留完整的键名，不简化
+    保留完整的键名，包括空格（如 "BZ Etrk Hsrpgdbx Wxgbmucway Bjsosyhcanr"）
     
     Args:
         line: 输入行
         
     Returns:
-        键值对字典，键名保留完整（可能包含空格）
+        键值对字典
     """
     line = line.strip()
     if not line or line.startswith(("+", "-", "=", "#")):
@@ -75,46 +75,37 @@ def parse_key_value_line(line: str) -> Dict[str, str]:
     
     result = {}
     
-    # 改进的方法：支持完整键名（可能包含空格）
-    # 模式1：key: value 或 key=value（键名可能包含空格）
-    # 模式2：key    value（多个空格分隔）
+    # 改进的方法：支持包含空格的完整键名
+    # 模式1: 键名可能包含空格，以 : 或 = 结尾，后面跟值
+    # 例如: "BZ Etrk Hsrpgdbx Wxgbmucway Bjsosyhcanr : L"
+    # 模式2: 键名是单个单词，以 : 或 = 结尾
+    # 例如: "Szp VC PF Bingevej : U"
     
-    # 首先尝试匹配包含空格的完整键名
-    # 键名可以是字母、数字、下划线、空格的组合，但必须以字母或下划线开头
-    # 值可以是任何内容，直到下一个键或行尾
-    full_key_pattern = re.compile(r"([A-Za-z_][A-Za-z0-9_\s]+?)\s*[:=]\s*(.+?)(?=\s+[A-Za-z_][A-Za-z0-9_\s]*\s*[:=]|$)")
+    # 先尝试匹配包含空格的完整键名（更通用）
+    # 键名：字母开头的单词序列（可能包含空格），后跟 : 或 =
+    full_key_pattern = re.compile(r"([A-Za-z_][A-Za-z0-9_\s]+?)\s*[:=]\s*")
     full_key_matches = list(full_key_pattern.finditer(line))
     
     if full_key_matches:
-        # 使用完整键名模式
+        # 提取每个键值对，保留完整的键名
         for i, match in enumerate(full_key_matches):
             key = match.group(1).strip()  # 保留完整键名，但去除首尾空格
-            value = match.group(2).strip()
+            value_start = match.end()  # 值的开始位置（在 : 或 = 之后）
+            
+            # 找到下一个键的开始位置，或行尾
+            if i + 1 < len(full_key_matches):
+                value_end = full_key_matches[i + 1].start()
+            else:
+                value_end = len(line)
+            
+            # 提取值并清理
+            value = line[value_start:value_end].strip()
             # 清理值：去除两端的 | 符号和多余空格
             value = value.strip("|").strip()
             
+            # 只添加非空值
             if key and value:
                 result[key] = value
-    else:
-        # 回退到简单键名模式（不包含空格）
-        key_pattern = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*[:=]\s*")
-        key_matches = list(key_pattern.finditer(line))
-        
-        if key_matches:
-            for i, match in enumerate(key_matches):
-                key = match.group(1)
-                value_start = match.end()
-                
-                if i + 1 < len(key_matches):
-                    value_end = key_matches[i + 1].start()
-                else:
-                    value_end = len(line)
-                
-                value = line[value_start:value_end].strip()
-                value = value.strip("|").strip()
-                
-                if key and value:
-                    result[key] = value
     
     return result
 
@@ -148,12 +139,12 @@ def parse_tabular_line(line: str) -> List[str]:
                 if re.search(r"[A-Za-z_][A-Za-z0-9_]*\s*$", before_colon):
                     return []
         
-        # 移除首尾的 |，但保留所有列（包括空列）
+        # 移除首尾的 |
         content = line[1:-1]
         
         # 按 | 分割，保留所有列（包括空列）
         if "|" in content:
-            # 直接分割，保留空字符串
+            # 如果有 | 分隔符，直接分割，保留空字符串
             columns = [col.strip() for col in content.split("|")]
         else:
             # 如果没有 |，可能是固定宽度列（用多个空格分隔）
@@ -161,8 +152,7 @@ def parse_tabular_line(line: str) -> List[str]:
             columns = [col.strip() for col in re.split(r"\s{2,}", content)]
         
         # 返回所有列，包括空列
-        if len(columns) >= 1:
-            return columns
+        return columns
     
     # 检查是否包含多个 | 分隔符（但不以 | 开头）
     # 这种情况下也要排除键值对特征
@@ -182,41 +172,10 @@ def parse_tabular_line(line: str) -> List[str]:
     return []
 
 
-def extract_title_from_separator(line: str) -> str:
-    """
-    从分隔符行中提取标题
-    
-    例如：
-    - `-------------------- Izkp Ahtpm Tlbnshvmni --------------------` -> `Izkp Ahtpm Tlbnshvmni`
-    """
-    stripped = line.strip()
-    separator_chars = set("+-=")
-    
-    # 找到第一个非分隔符字符的位置
-    start = 0
-    for i, char in enumerate(stripped):
-        if char not in separator_chars:
-            start = i
-            break
-    
-    # 找到最后一个非分隔符字符的位置
-    end = len(stripped)
-    for i in range(len(stripped) - 1, -1, -1):
-        if stripped[i] not in separator_chars:
-            end = i + 1
-            break
-    
-    if start >= end:
-        return ""
-    
-    title = stripped[start:end].strip()
-    return title if title and not all(c in separator_chars for c in title) else ""
-
-
 def convert_to_json(input_path: str, output_path: str) -> None:
     """
     将日志文件转换为 JSON
-    保留节段信息、表格标题、结尾文本等语义信息
+    保留所有语义信息：节段、表格标题、完整键名、结尾文本等
     
     Args:
         input_path: 输入文件路径
@@ -234,7 +193,7 @@ def convert_to_json(input_path: str, output_path: str) -> None:
         "sections": [],  # 节段信息
         "data": [],  # 键值对数据
         "tables": [],  # 表格数据（结构化）
-        "footer": "",  # 结尾文本
+        "footer_text": [],  # 结尾文本
     }
     
     current_section = None
@@ -242,133 +201,203 @@ def convert_to_json(input_path: str, output_path: str) -> None:
     table_headers = None
     table_title = None  # 表格标题
     table_description = []  # 表格说明文字
-    lines_buffer = []  # 用于存储所有行，以便提取结尾文本
+    in_table = False
+    lines_before_table = []  # 表格前的文字（可能是标题或说明）
     
     try:
         with open(input_path, "r", encoding="utf-8", errors="ignore") as f:
-            lines_buffer = f.readlines()
-        
-        for line_num, line in enumerate(lines_buffer, 1):
-            result["metadata"]["total_lines"] += 1
-            stripped = line.strip()
-            original_line = line.rstrip("\n\r")
+            all_lines = f.readlines()
+            result["metadata"]["total_lines"] = len(all_lines)
             
-            # 检测节段分隔符（可能包含标题）
-            separator_chars = set("+-=")
-            if len(stripped) >= 10 and all(c in separator_chars for c in stripped[:10]):
-                # 提取分隔符中的标题
-                section_title = extract_title_from_separator(stripped)
+            for line_num, line in enumerate(all_lines, 1):
+                stripped = line.strip()
+                original_line = line.rstrip("\n\r")
                 
-                # 保存当前节段
-                if current_section:
-                    result["sections"].append(current_section)
-                    result["metadata"]["sections_count"] += 1
+                # 检测节段分隔符（如 "-------------------- Izkp Ahtpm Tlbnshvmni --------------------"）
+                if len(stripped) > 10:
+                    separator_chars = sum(1 for c in stripped if c in "-=+")
+                    if separator_chars >= len(stripped) * 0.5:  # 至少50%是分隔符字符
+                        # 尝试提取节段标题
+                        title_match = re.search(r"[-=+]{3,}\s*([^-=+]+?)\s*[-=+]{3,}", stripped)
+                        if title_match:
+                            section_title = title_match.group(1).strip()
+                            # 保存当前节段（如果有）
+                            if current_section:
+                                result["sections"].append(current_section)
+                                result["metadata"]["sections_count"] += 1
+                            # 创建新节段
+                            current_section = {
+                                "title": section_title,
+                                "separator": stripped,
+                                "line_number": line_num,
+                                "data": [],
+                                "tables": [],
+                            }
+                            # 保存当前表格到节段（如果有）
+                            if current_table and current_table.get("rows"):
+                                if table_title:
+                                    current_table["title"] = table_title
+                                if table_description:
+                                    current_table["description"] = " ".join(table_description)
+                                current_section["tables"].append(current_table)
+                                result["tables"].append(current_table)
+                                result["metadata"]["tables_count"] += 1
+                                current_table = None
+                                table_headers = None
+                                table_title = None
+                                table_description = []
+                                in_table = False
+                                lines_before_table = []
+                            continue
                 
-                # 保存当前表格（如果有）
-                if current_table and current_table.get("rows"):
-                    result["tables"].append(current_table)
-                    result["metadata"]["tables_count"] += 1
-                    current_table = None
-                    table_headers = None
-                    table_title = None
-                    table_description = []
+                # 如果当前有节段，继续处理
+                if current_section is None and not stripped.startswith(("+", "-", "=")):
+                    # 文件开头的非节段内容
+                    pass
                 
-                # 开始新节段
-                current_section = {
-                    "line": line_num,
-                    "separator": stripped,
-                    "title": section_title if section_title else None,
-                    "content": [],
-                }
-                continue
-            
-            # 如果当前在节段中，记录内容
-            if current_section:
-                current_section["content"].append(original_line)
-            
-            # 检测表格标题/说明（在表格之前的文本行）
-            # 如果当前行不是键值对、不是表格，且包含字母，可能是表格标题或说明
-            if not current_table:
+                # 解析优先级：先尝试键值对，再尝试表格
                 kv_pairs = parse_key_value_line(line)
-                tabular_cols = parse_tabular_line(line) if not kv_pairs else []
                 
-                if not kv_pairs and not tabular_cols and stripped:
-                    # 可能是表格标题或说明
-                    if not table_title and len(stripped) < 100:
-                        table_title = stripped
-                    elif table_title:
-                        table_description.append(stripped)
-            
-            # 解析优先级：先尝试键值对，再尝试表格
-            kv_pairs = parse_key_value_line(line)
-            
-            # 只有明确不是键值对的行，才尝试表格解析
-            if not kv_pairs:
-                tabular_cols = parse_tabular_line(line)
-            else:
-                tabular_cols = []
-            
-            if tabular_cols:
-                result["metadata"]["parsed_lines"] += 1
-                
-                # 如果还没有表头，第一行作为表头
-                if table_headers is None:
-                    # 检查是否看起来像表头（通常表头包含字母，且长度适中）
-                    has_letters = any(any(c.isalpha() for c in col) for col in tabular_cols)
-                    avg_length = sum(len(col) for col in tabular_cols) / len(tabular_cols) if tabular_cols else 0
-                    
-                    # 如果包含字母或平均长度>=1，认为是表头
-                    is_header = has_letters or avg_length >= 1
-                    
-                    if is_header:
-                        table_headers = tabular_cols
-                    else:
-                        # 如果第一行看起来像数据，生成通用列名
-                        table_headers = [f"column_{i+1}" if col else f"column_{i+1}" for i, col in enumerate(tabular_cols)]
-                    
-                    current_table = {
-                        "title": table_title,
-                        "description": table_description if table_description else None,
-                        "header": table_headers,
-                        "rows": [],
-                    }
-                    table_title = None
-                    table_description = []
-                    
-                    # 如果第一行是数据行，也要添加
-                    if not is_header:
-                        row = {}
-                        for i in range(len(table_headers)):
-                            if i < len(tabular_cols):
-                                row[table_headers[i]] = tabular_cols[i] if tabular_cols[i] else None
-                            else:
-                                row[table_headers[i]] = None
-                        current_table["rows"].append(row)
+                # 只有明确不是键值对的行，才尝试表格解析
+                if not kv_pairs:
+                    tabular_cols = parse_tabular_line(line)
                 else:
-                    # 数据行：必须结构化存储为键值对格式
-                    row = {}
-                    # 处理所有列，包括空列
-                    max_cols = max(len(tabular_cols), len(table_headers))
-                    for i in range(max_cols):
-                        if i < len(table_headers):
-                            header = table_headers[i]
-                            if i < len(tabular_cols):
-                                row[header] = tabular_cols[i] if tabular_cols[i] else None
-                            else:
-                                row[header] = None
-                        else:
-                            # 额外的列，使用 column_N 命名
-                            row[f"column_{i+1}"] = tabular_cols[i] if tabular_cols[i] else None
-                    current_table["rows"].append(row)
+                    tabular_cols = []
                 
-                continue
+                if tabular_cols:
+                    result["metadata"]["parsed_lines"] += 1
+                    
+                    # 如果还没有表头，第一行作为表头
+                    if table_headers is None:
+                        # 检查表格前的文字，可能是标题或说明
+                        if lines_before_table:
+                            # 最后一行可能是标题，前面的可能是说明
+                            if len(lines_before_table) == 1:
+                                table_title = lines_before_table[0]
+                            else:
+                                table_title = lines_before_table[-1] if lines_before_table else None
+                                table_description = lines_before_table[:-1] if len(lines_before_table) > 1 else []
+                            lines_before_table = []
+                        
+                        # 检查是否看起来像表头
+                        has_letters = any(any(c.isalpha() for c in col) for col in tabular_cols if col)
+                        avg_length = sum(len(col) for col in tabular_cols if col) / len([c for c in tabular_cols if c]) if tabular_cols else 0
+                        
+                        is_header = has_letters or avg_length >= 1
+                        
+                        if is_header:
+                            # 保留所有列，包括空列
+                            table_headers = tabular_cols
+                            current_table = {
+                                "header": table_headers,
+                                "rows": [],
+                            }
+                            if table_title:
+                                current_table["title"] = table_title
+                            if table_description:
+                                current_table["description"] = " ".join(table_description)
+                            in_table = True
+                        else:
+                            # 如果第一行看起来像数据，生成通用列名（包括空列）
+                            table_headers = [f"column_{i+1}" if not col or col.strip() == "" else col.strip() for i, col in enumerate(tabular_cols)]
+                            current_table = {
+                                "header": table_headers,
+                                "rows": [],
+                            }
+                            if table_title:
+                                current_table["title"] = table_title
+                            if table_description:
+                                current_table["description"] = " ".join(table_description)
+                            # 第一行也是数据行
+                            row = {}
+                            for i, col in enumerate(tabular_cols):
+                                header = table_headers[i] if i < len(table_headers) else f"column_{i+1}"
+                                row[header] = col.strip() if col else ""
+                            current_table["rows"].append(row)
+                            in_table = True
+                    else:
+                        # 数据行：保留所有列，包括空列
+                        row = {}
+                        for i, col in enumerate(tabular_cols):
+                            if i < len(table_headers):
+                                header = table_headers[i]
+                            else:
+                                header = f"column_{i+1}"
+                            row[header] = col.strip() if col else ""
+                        # 如果列数少于表头，补充空值
+                        for i in range(len(tabular_cols), len(table_headers)):
+                            row[table_headers[i]] = ""
+                        current_table["rows"].append(row)
+                    
+                    continue
+                
+                # 如果不在表格中，收集可能的表格标题/说明
+                if not in_table and not kv_pairs and stripped and not stripped.startswith(("+", "-", "=")):
+                    lines_before_table.append(stripped)
+                
+                # 处理键值对
+                if kv_pairs:
+                    result["metadata"]["parsed_lines"] += 1
+                    result["metadata"]["key_value_pairs"] += len(kv_pairs)
+                    kv_data = dict(kv_pairs)
+                    kv_data["line_number"] = line_num
+                    result["data"].append(kv_data)
+                    if current_section:
+                        current_section["data"].append(kv_data)
+                
+                # 处理其他文本行（非键值对、非表格、非分隔符）
+                # 这些行可能是表格标题、说明或其他文本
+                if not kv_pairs and not tabular_cols and stripped and not stripped.startswith(("+", "-", "=")):
+                    # 如果不在表格中，且不是键值对，可能是其他文本
+                    # 暂时不处理，让后续逻辑处理
+                    pass
+                
+                # 检测表格结束（遇到分隔符或空行后）
+                if in_table and not tabular_cols and stripped.startswith(("+", "-", "=")):
+                    in_table = False
+                
+        # 保存最后一个节段
+        if current_section:
+            result["sections"].append(current_section)
+            result["metadata"]["sections_count"] += 1
+        
+        # 保存最后一个表格
+        if current_table and current_table.get("rows"):
+            if table_title:
+                current_table["title"] = table_title
+            if table_description:
+                current_table["description"] = " ".join(table_description)
+            result["tables"].append(current_table)
+            result["metadata"]["tables_count"] += 1
+            if current_section:
+                current_section["tables"].append(current_table)
+        
+        # 收集结尾文本（在最后一个表格或节段之后的文本）
+        # 重新读取文件，找到最后一个表格/节段之后的行
+        if all_lines:
+            # 找到最后一个表格或节段的结束位置
+            last_data_line = 0
+            for i, line in enumerate(all_lines, 1):
+                stripped = line.strip()
+                if stripped and not stripped.startswith(("+", "-", "=")):
+                    # 检查是否是键值对或表格
+                    test_kv = parse_key_value_line(line)
+                    test_tab = parse_tabular_line(line)
+                    if test_kv or test_tab:
+                        last_data_line = i
             
-            # 处理键值对（如果在上面没有解析过）
-            if kv_pairs:
-                result["metadata"]["parsed_lines"] += 1
-                result["metadata"]["key_value_pairs"] += len(kv_pairs)
-                # 将多个键值对合并到一个对象中，直接添加到 data
-                result["data"].append(kv_pairs)
+            # 收集最后数据行之后的所有非空文本行作为结尾文本
+            for i in range(last_data_line, len(all_lines)):
+                line = all_lines[i]
+                stripped = line.strip()
+                if stripped and not stripped.startswith(("+", "-", "=")):
+                    test_kv = parse_key_value_line(line)
+                    test_tab = parse_tabular_line(line)
+                    if not test_kv and not test_tab:
+                        result["footer_text"].append({
+                            "line_number": i + 1,
+                            "text": stripped,
+                        })
                 
     except FileNotFoundError:
         logging.error(f"文件未找到: {input_path}")
@@ -376,37 +405,6 @@ def convert_to_json(input_path: str, output_path: str) -> None:
     except Exception as e:
         logging.error(f"读取文件时出错: {e}")
         raise
-    
-    # 保存最后一个节段
-    if current_section:
-        result["sections"].append(current_section)
-        result["metadata"]["sections_count"] += 1
-    
-    # 保存最后一个表格（如果有）
-    if current_table and current_table.get("rows"):
-        result["tables"].append(current_table)
-        result["metadata"]["tables_count"] += 1
-    
-    # 提取结尾文本（最后几行非空、非分隔符的文本）
-    if lines_buffer:
-        footer_lines = []
-        for line in reversed(lines_buffer):
-            stripped = line.strip()
-            if not stripped:
-                continue
-            separator_chars = set("+-=")
-            if len(stripped) >= 10 and all(c in separator_chars for c in stripped[:10]):
-                break
-            footer_lines.insert(0, stripped)
-        
-        # 只保留最后几行作为结尾文本（避免包含太多内容）
-        if footer_lines:
-            # 检查最后几行是否看起来像结尾文本（不是键值对、不是表格）
-            last_lines = footer_lines[-3:] if len(footer_lines) > 3 else footer_lines
-            footer_text = " ".join(last_lines)
-            # 如果结尾文本很短且不包含键值对特征，认为是结尾文本
-            if len(footer_text) < 200 and ":" not in footer_text:
-                result["footer"] = footer_text
     
     # 写入 JSON 文件
     try:

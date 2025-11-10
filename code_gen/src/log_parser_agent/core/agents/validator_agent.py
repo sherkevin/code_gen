@@ -49,6 +49,8 @@ class ValidatorAgent:
     
     def _llm_review_code(self, code: str, validation_report: Dict[str, Any]) -> Dict[str, Any]:
         """使用 LLM 审查代码逻辑"""
+        import time
+        
         system_prompt = """你是一个代码审查专家。你的任务是审查 Python 代码的质量和逻辑。
 
 请检查：
@@ -60,10 +62,21 @@ class ValidatorAgent:
 
 请提供具体的改进建议（如果有）。"""
 
+        # 优化：如果代码太长，只发送关键部分
+        code_lines = code.split('\n')
+        if len(code_lines) > 400:
+            # 代码太长，只发送前300行和后100行
+            code_preview = '\n'.join(code_lines[:300]) + '\n... [中间部分省略] ...\n' + '\n'.join(code_lines[-100:])
+            code_note = f"\n注意：代码较长（共{len(code_lines)}行），这里只显示前300行和后100行。"
+        else:
+            code_preview = code
+            code_note = ""
+
         user_prompt = f"""请审查以下 Python 代码：
 
 ```python
-{code}
+{code_preview}
+{code_note}
 ```
 
 基础验证结果：
@@ -74,12 +87,23 @@ class ValidatorAgent:
 请提供代码审查报告和改进建议（如果有）。"""
 
         try:
+            # 诊断：计算 token 数量（如果可用）
+            try:
+                from ..utils.token_counter import count_tokens
+                prompt_tokens = count_tokens(system_prompt + user_prompt)
+                print(f"📊 [Token统计] 验证阶段发送约 {prompt_tokens:,} tokens")
+            except Exception:
+                pass
+            
             messages = [
                 SystemMessage(content=system_prompt),
                 HumanMessage(content=user_prompt),
             ]
             
+            start_time = time.time()
             response = self.llm.invoke(messages)
+            elapsed_time = time.time() - start_time
+            print(f"⏱️  [性能] 验证阶段LLM调用耗时: {elapsed_time:.2f}秒")
             return {
                 "review": response.content,
                 "success": True,

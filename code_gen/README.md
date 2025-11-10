@@ -140,11 +140,15 @@ python -m log_parser_agent.cli data/desensitized/test_mask.rpt
 <<<<<<< Current (Your changes)
 <<<<<<< Current (Your changes)
 <<<<<<< Current (Your changes)
+<<<<<<< Current (Your changes)
 ```bash
 # 使用脱敏后的文件生成转换器
 python -m src.log_parser_agent.cli data/desensitized/FQCJFS_JifdDiend_34256383_473292.rpt
 ```
 ### 步骤3：使用生成的转换器（在内网）
+=======
+#### 步骤3：使用生成的转换器（在内网）
+>>>>>>> Incoming (Background Agent changes)
 =======
 #### 步骤3：使用生成的转换器（在内网）
 >>>>>>> Incoming (Background Agent changes)

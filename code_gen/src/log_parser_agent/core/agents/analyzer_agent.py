@@ -71,6 +71,8 @@ class AnalyzerAgent:
     
     def _llm_analyze(self, file_analysis: Dict[str, Any], pattern_info: Dict[str, Any]) -> Dict[str, Any]:
         """使用 LLM 进行高级分析"""
+        import time
+        
         system_prompt = """你是一个日志文件分析专家。你的任务是分析日志文件的结构和模式，提供深入的分析见解。
 
 分析结果应该包括：
@@ -81,10 +83,21 @@ class AnalyzerAgent:
 
 请以JSON格式返回分析结果。"""
 
+        # 优化：减少发送的数据量
+        # 只发送关键信息，不发送所有sample_lines
+        file_analysis_summary = {
+            "file_path": file_analysis.get("file_path"),
+            "total_lines": file_analysis.get("total_lines"),
+            "delimiters": file_analysis.get("delimiters"),
+            "patterns": file_analysis.get("patterns"),
+            "sample_lines_count": len(file_analysis.get("sample_lines", [])),
+            "sample_lines_preview": file_analysis.get("sample_lines", [])[:20],  # 只发送前20行
+        }
+        
         user_prompt = f"""请分析以下日志文件信息：
 
 文件分析结果：
-{file_analysis}
+{file_analysis_summary}
 
 模式信息：
 {pattern_info}
@@ -92,12 +105,23 @@ class AnalyzerAgent:
 请提供详细的分析报告和建议的解析策略。"""
 
         try:
+            # 诊断：计算 token 数量（如果可用）
+            try:
+                from ..utils.token_counter import count_tokens
+                prompt_tokens = count_tokens(system_prompt + user_prompt)
+                print(f"📊 [Token统计] 分析阶段发送约 {prompt_tokens:,} tokens")
+            except Exception:
+                pass
+            
             messages = [
                 SystemMessage(content=system_prompt),
                 HumanMessage(content=user_prompt),
             ]
             
+            start_time = time.time()
             response = self.llm.invoke(messages)
+            elapsed_time = time.time() - start_time
+            print(f"⏱️  [性能] 分析阶段LLM调用耗时: {elapsed_time:.2f}秒")
             return {
                 "analysis": response.content,
                 "success": True,

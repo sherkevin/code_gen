@@ -1,6 +1,7 @@
 """
 代码生成 Agent：基于分析结果生成完整 Python 脚本
 """
+import time
 from typing import Dict, Any
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.language_models import BaseChatModel
@@ -58,13 +59,13 @@ class GeneratorAgent:
 7. 包含详细的代码注释和文档字符串
 8. 处理大文件时提供进度反馈（可选）
 
-**关键要求 - 必须保留的语义和结构信息：**
-- **节段信息**：必须识别并保留节段分隔符中的标题（如 `-------------------- Title --------------------`），在JSON中添加 `sections` 字段
-- **表格标题和说明**：必须识别表格前的标题和说明文字，在表格对象中添加 `title` 和 `description` 字段
-- **完整键名**：必须保留完整的键名（可能包含空格），不要简化键名（如 `BZ Etrk Hsrpgdbx Wxgbmucway Bjsosyhcanr` 不应简化为 `Bjsosyhcanr`）
-- **表格列映射**：必须正确处理表格的所有列，包括第一列（空列），不要忽略任何列
-- **结尾文本**：必须保留文件结尾的文本信息，在JSON中添加 `footer` 字段
-- **文档结构**：必须保留原文件的逻辑结构和层次关系
+**关键要求 - 必须保留所有语义信息：**
+- **保留节段信息**：识别并存储节段分隔符和标题（如 "-------------------- Section Title --------------------"），在JSON中添加sections字段
+- **保留完整的键名**：不要简化键名，保留包含空格的完整键名（如 "BZ Etrk Hsrpgdbx Wxgbmucway Bjsosyhcanr"）
+- **保留表格标题和说明**：在表格对象中添加title和description字段，存储表格前的标题和说明文字
+- **正确处理表格列**：保留所有列，包括空列（第一列可能是空的），不要忽略任何列
+- **保留结尾文本**：在JSON中添加footer_text字段，存储文件末尾的文本行
+- **保留文档结构**：在JSON中体现原文件的逻辑结构和节段划分
 
 请参考 desensitize.py 的代码风格，保持一致的编程风格。"""
 
@@ -79,11 +80,23 @@ class GeneratorAgent:
                     for p in similar
                 ])
 
+        # 优化：只发送代码的关键部分，而不是整个代码
+        # 如果代码太长，只发送前500行和后100行
+        base_code_lines = base_code.split('\n')
+        if len(base_code_lines) > 600:
+            # 代码太长，只发送关键部分
+            code_preview = '\n'.join(base_code_lines[:500]) + '\n... [中间部分省略] ...\n' + '\n'.join(base_code_lines[-100:])
+            code_note = f"\n注意：代码较长（共{len(base_code_lines)}行），这里只显示前500行和后100行。请基于这个结构生成完整的代码。"
+        else:
+            code_preview = base_code
+            code_note = ""
+        
         user_prompt = f"""请优化以下 Python 代码，使其成为一个完整、生产就绪的日志文件转 JSON 转换脚本。
 
 基础代码：
 ```python
-{base_code}
+{code_preview}
+{code_note}
 ```
 
 分析结果摘要：
@@ -111,12 +124,23 @@ class GeneratorAgent:
 只返回优化后的 Python 代码，不需要其他说明。"""
 
         try:
+            # 诊断：计算 token 数量（如果可用）
+            try:
+                from ..utils.token_counter import count_tokens
+                prompt_tokens = count_tokens(system_prompt + user_prompt)
+                print(f"📊 [Token统计] 发送给LLM的prompt约 {prompt_tokens:,} tokens")
+            except Exception:
+                pass
+            
             messages = [
                 SystemMessage(content=system_prompt),
                 HumanMessage(content=user_prompt),
             ]
             
+            start_time = time.time()
             response = self.llm.invoke(messages)
+            elapsed_time = time.time() - start_time
+            print(f"⏱️  [性能] LLM调用耗时: {elapsed_time:.2f}秒")
             code = response.content.strip()
             
             # 移除可能的 markdown 代码块标记
