@@ -85,7 +85,35 @@ pip install -e .
 
 ## 完整工作流程
 
-### 步骤1：准备脱敏数据
+### 方式一：批量处理（推荐）
+
+使用批量处理脚本，一键完成从脚本生成到文件转换的整个流程：
+
+```bash
+# 批量处理指定文件夹下的所有文件（生成脚本并转换）
+python scripts/batch_process.py /path/to/input/files
+
+# 处理项目内的脱敏文件目录
+python scripts/batch_process.py data/desensitized
+
+# 仅生成转换脚本，不执行转换
+python scripts/batch_process.py data/desensitized --skip-parsing
+
+# 仅执行转换，不生成脚本（使用已有脚本）
+python scripts/batch_process.py data/desensitized --skip-generation
+
+# 启用详细输出
+python scripts/batch_process.py data/desensitized -v
+```
+
+**批量处理说明：**
+- 原文件名、脚本名、输出文件名保持一致（使用文件名不含扩展名）
+- 转换脚本路径：`converters/by_name/{filename}/{filename}_converter.py`
+- 输出 JSON 路径：`output/json/{filename}.json`
+
+### 方式二：单文件处理
+
+#### 步骤1：准备脱敏数据
 
 将原始文件放到 `data/input/` 目录，然后使用脱敏工具处理：
 
@@ -99,16 +127,36 @@ for file in data/input/*.rpt; do
 done
 ```
 
-### 步骤2：使用 Agent 生成转换器
+#### 步骤2：使用 Agent 生成转换器
 
 使用脱敏后的文件生成转换器代码：
 
 ```bash
 # 使用脱敏后的文件生成转换器
-python -m src.log_parser_agent.cli data/desensitized/test_mask.rpt
+python -m log_parser_agent.cli data/desensitized/test_mask.rpt
 ```
 
+<<<<<<< Current (Your changes)
+<<<<<<< Current (Your changes)
+<<<<<<< Current (Your changes)
+<<<<<<< Current (Your changes)
+```bash
+# 使用脱敏后的文件生成转换器
+python -m src.log_parser_agent.cli data/desensitized/FQCJFS_JifdDiend_34256383_473292.rpt
+```
 ### 步骤3：使用生成的转换器（在内网）
+=======
+#### 步骤3：使用生成的转换器（在内网）
+>>>>>>> Incoming (Background Agent changes)
+=======
+#### 步骤3：使用生成的转换器（在内网）
+>>>>>>> Incoming (Background Agent changes)
+=======
+#### 步骤3：使用生成的转换器（在内网）
+>>>>>>> Incoming (Background Agent changes)
+=======
+#### 步骤3：使用生成的转换器（在内网）
+>>>>>>> Incoming (Background Agent changes)
 
 将生成的转换器代码传回内网，处理原始文件：
 

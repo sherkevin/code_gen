@@ -54,12 +54,13 @@ def create_llm(config_path: Optional[str] = None) -> BaseChatModel:
         raise ValueError("API_KEY 未配置")
     
     # 使用 ChatOpenAI 兼容 OpenAI API 格式
+    # 增加超时时间：代码生成任务可能需要较长时间，特别是生成大量代码时
     llm = ChatOpenAI(
         model=model_name,
         api_key=api_key,
         base_url=base_url,
         temperature=0.7,
-        timeout=60,
+        timeout=180,  # 增加到3分钟，因为代码生成可能需要较长时间
     )
     
     return llm

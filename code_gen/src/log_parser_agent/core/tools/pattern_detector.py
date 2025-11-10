@@ -165,35 +165,94 @@ def extract_hierarchical_structure(lines: List[str]) -> List[Dict[str, Any]]:
 
 
 def analyze_sections(lines: List[str]) -> List[Dict[str, Any]]:
-    """分析节段"""
+    """
+    分析节段，识别分隔符中的节段标题
+    
+    支持格式：
+    - `-------------------- Izkp Ahtpm Tlbnshvmni --------------------` (分隔符中包含标题)
+    - `------------------------ Izkp  Wktwkmx ------------------------` (分隔符中包含标题)
+    - 纯分隔符行（无标题）
+    """
     sections = []
     current_section = None
     
     for i, line in enumerate(lines):
         stripped = line.strip()
         
-        # 检测节段分隔符
-        if len(stripped) > 0 and all(c in "+-=" for c in stripped[:10]):
-            if current_section:
-                sections.append(current_section)
-            current_section = {
-                "separator_line": i,
-                "content": [],
-            }
-        elif current_section is not None:
-            if stripped and not stripped.startswith(("+", "-", "=")):
-                current_section["content"].append(stripped)
-        else:
-            # 检测可能的节段标题（全大写、特殊格式等）
-            if stripped and stripped.isupper() and len(stripped) < 50:
-                sections.append({
+        # 检测节段分隔符（可能包含标题）
+        # 格式：`-------------------- Title --------------------` 或 `------------------------ Title ------------------------`
+        if len(stripped) > 0:
+            # 检查是否是分隔符行（包含大量重复的 +、-、= 字符）
+            separator_chars = set("+-=")
+            if len(stripped) >= 10 and all(c in separator_chars for c in stripped[:10]):
+                # 尝试提取分隔符中的标题
+                # 移除首尾的分隔符字符，提取中间的内容
+                title = _extract_title_from_separator(stripped)
+                
+                if current_section:
+                    sections.append(current_section)
+                
+                current_section = {
                     "separator_line": i,
-                    "title": stripped,
+                    "separator": stripped,
                     "content": [],
-                })
+                }
+                
+                if title:
+                    current_section["title"] = title
+                    
+            elif current_section is not None:
+                # 当前节段的内容行
+                if stripped and not stripped.startswith(("+", "-", "=")):
+                    current_section["content"].append(stripped)
+            else:
+                # 检测可能的节段标题（全大写、特殊格式等，但不是分隔符）
+                if stripped and stripped.isupper() and len(stripped) < 50:
+                    sections.append({
+                        "separator_line": i,
+                        "title": stripped,
+                        "content": [],
+                    })
     
     if current_section:
         sections.append(current_section)
     
     return sections
+
+
+def _extract_title_from_separator(line: str) -> Optional[str]:
+    """
+    从分隔符行中提取标题
+    
+    例如：
+    - `-------------------- Izkp Ahtpm Tlbnshvmni --------------------` -> `Izkp Ahtpm Tlbnshvmni`
+    - `------------------------ Izkp  Wktwkmx ------------------------` -> `Izkp  Wktwkmx`
+    """
+    # 移除首尾的分隔符字符（+、-、=）
+    stripped = line.strip()
+    
+    # 找到第一个非分隔符字符的位置
+    start = 0
+    for i, char in enumerate(stripped):
+        if char not in "+-=":
+            start = i
+            break
+    
+    # 找到最后一个非分隔符字符的位置
+    end = len(stripped)
+    for i in range(len(stripped) - 1, -1, -1):
+        if stripped[i] not in "+-=":
+            end = i + 1
+            break
+    
+    if start >= end:
+        return None
+    
+    title = stripped[start:end].strip()
+    
+    # 如果提取的内容只包含分隔符字符，返回None
+    if not title or all(c in "+-=" for c in title):
+        return None
+    
+    return title
 
