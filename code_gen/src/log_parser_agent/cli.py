@@ -9,7 +9,9 @@ from pathlib import Path
 
 from .workflow import AgentState, create_workflow
 from .core.llm_client import create_llm
-from .core.agents import AnalyzerAgent, GeneratorAgent, ValidatorAgent
+from .core.agents import (
+    AnalyzerAgent, RouterAgent, TabularAgent, KVAgent, DescriptionAgent, ValidatorAgent
+)
 from .core.memory import ConversationMemory
 
 
@@ -205,21 +207,27 @@ def main():
     
     # 初始化 Agents
     analyzer = AnalyzerAgent(llm)
-    generator = GeneratorAgent(llm, memory)
+    router = RouterAgent(llm)
+    tabular_agent = TabularAgent(llm, memory)
+    kv_agent = KVAgent(llm, memory)
+    description_agent = DescriptionAgent(llm, memory)
     validator = ValidatorAgent(llm)
-    
+
     # 创建工作流
-    workflow = create_workflow(analyzer, generator, validator)
+    workflow = create_workflow(
+        analyzer, router, tabular_agent, kv_agent, description_agent, validator, memory
+    )
     
     # 初始化状态
     initial_state = AgentState(
         file_path=args.input,
         output_path=output_path,
+        routing_result={},
         analysis_result={},
         generated_code="",
         validation_result={},
         messages=[],
-        next_step="analyze",
+        next_step="route",
         regenerate_count=0,
     )
     

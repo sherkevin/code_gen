@@ -1,5 +1,5 @@
 """
-LangGraph 工作流定义
+LangGraph 工作流定义 - 路由Agent架构
 """
 import os
 from typing import TypedDict, Annotated, Literal
@@ -7,52 +7,64 @@ from langgraph.graph import StateGraph, END
 from langgraph.graph.message import add_messages
 from langchain_core.messages import BaseMessage, HumanMessage
 
-from .core.agents import AnalyzerAgent, GeneratorAgent, ValidatorAgent
+from .core.agents import AnalyzerAgent, RouterAgent, TabularAgent, KVAgent, DescriptionAgent, ValidatorAgent
+from .core.memory import ConversationMemory
 
 
 class AgentState(TypedDict):
-    """Agent 状态定义"""
+    """Agent 状态定义 - 路由架构"""
     file_path: str
     output_path: str
-    analysis_result: dict
+    routing_result: dict  # 路由结果：format_type, agent_type, confidence
+    analysis_result: dict  # 分析结果
     generated_code: str
     validation_result: dict
     messages: Annotated[list[BaseMessage], add_messages]
-    next_step: Literal["analyze", "generate", "validate", "finalize"]
+    next_step: Literal["route", "analyze", "generate", "validate", "finalize"]
     regenerate_count: int
 
 
 def create_workflow(
     analyzer: AnalyzerAgent,
-    generator: GeneratorAgent,
+    router: RouterAgent,
+    tabular_agent: TabularAgent,
+    kv_agent: KVAgent,
+    description_agent: DescriptionAgent,
     validator: ValidatorAgent,
+    memory: ConversationMemory = None,
 ) -> StateGraph:
     """
-    创建 LangGraph 工作流
-    
+    创建 LangGraph 工作流 - 路由Agent架构
+
     Args:
         analyzer: 分析 Agent
-        generator: 代码生成 Agent
+        router: 路由 Agent
+        tabular_agent: 表格格式专用 Agent
+        kv_agent: 键值对格式专用 Agent
+        description_agent: 描述性格式专用 Agent
         validator: 验证 Agent
-        
+        memory: 记忆系统
+
     Returns:
         StateGraph 实例
     """
     workflow = StateGraph(AgentState)
-    
+
     # 添加节点
+    workflow.add_node("route", route_node(router))
     workflow.add_node("analyze", analyze_node(analyzer))
-    workflow.add_node("generate", generate_node(generator))
+    workflow.add_node("generate", generate_node(tabular_agent, kv_agent, description_agent))
     workflow.add_node("validate", validate_node(validator))
     workflow.add_node("finalize", finalize_node)
-    
+
     # 定义工作流
-    workflow.set_entry_point("analyze")
-    
+    workflow.set_entry_point("route")
+
     # 状态转换
+    workflow.add_edge("route", "analyze")
     workflow.add_edge("analyze", "generate")
     workflow.add_edge("generate", "validate")
-    
+
     # 条件路由：验证通过则完成，否则重新生成
     workflow.add_conditional_edges(
         "validate",
@@ -62,10 +74,30 @@ def create_workflow(
             "finalize": "finalize",
         }
     )
-    
+
     workflow.add_edge("finalize", END)
-    
+
     return workflow.compile()
+
+
+def route_node(router: RouterAgent):
+    """路由节点"""
+    def node(state: AgentState) -> AgentState:
+        print("🔀 [路由 Agent] 开始分析文件格式...")
+        file_path = state["file_path"]
+
+        routing_result = router.route(file_path)
+
+        state["routing_result"] = routing_result
+        state["messages"].append(HumanMessage(
+            content=f"路由完成。格式类型: {routing_result['format_type']}, 推荐Agent: {routing_result['agent_type']}"
+        ))
+        state["next_step"] = "analyze"
+
+        print(f"✓ [路由 Agent] 路由完成: {routing_result['format_type']} -> {routing_result['agent_type']}")
+        return state
+
+    return node
 
 
 def analyze_node(analyzer: AnalyzerAgent):
@@ -88,21 +120,44 @@ def analyze_node(analyzer: AnalyzerAgent):
     return node
 
 
-def generate_node(generator: GeneratorAgent):
-    """代码生成节点"""
+def generate_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_agent: DescriptionAgent):
+    """代码生成节点 - 根据路由结果选择专用Agent"""
     def node(state: AgentState) -> AgentState:
-        print("💻 [代码生成 Agent] 开始生成 Python 代码...")
-        
+        routing_result = state["routing_result"]
+        agent_type = routing_result["agent_type"]
+
+        # 根据路由结果选择对应的专用Agent
+        if agent_type == "tabular_agent":
+            agent = tabular_agent
+            agent_name = "表格 Agent"
+            emoji = "📊"
+        elif agent_type == "kv_agent":
+            agent = kv_agent
+            agent_name = "KV Agent"
+            emoji = "🔑"
+        elif agent_type == "description_agent":
+            agent = description_agent
+            agent_name = "描述 Agent"
+            emoji = "📝"
+        else:
+            # 降级到通用Agent（如果有的话）
+            print(f"⚠️ [路由] 未知Agent类型: {agent_type}，使用通用处理")
+            agent = tabular_agent  # 默认使用表格Agent
+            agent_name = "通用 Agent"
+            emoji = "🤖"
+
+        print(f"{emoji} [{agent_name}] 开始生成 Python 代码...")
+
         analysis_result = state["analysis_result"]
-        generated_code = generator.generate(analysis_result)
-        
+        generated_code = agent.generate(analysis_result)
+
         state["generated_code"] = generated_code
-        state["messages"].append(HumanMessage(content="代码生成完成"))
+        state["messages"].append(HumanMessage(content=f"{agent_name}代码生成完成"))
         state["next_step"] = "validate"
-        
-        print("✓ [代码生成 Agent] 代码生成完成")
+
+        print(f"✓ [{agent_name}] 代码生成完成")
         return state
-    
+
     return node
 
 
