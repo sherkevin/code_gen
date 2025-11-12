@@ -478,3 +478,6 @@ python converters/by_name/test_mask/test_mask_converter_v1.py data/input/test_ma
 python -c "from log_parser_agent.core.llm_client import test_llm_connection; test_llm_connection()"
 ```
 
+
+python converters/final.py data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt output/json/FQGINE_DidnSidn_VofnChens_39540294_493204.json
+
