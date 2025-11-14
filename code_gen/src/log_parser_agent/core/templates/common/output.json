@@ -1,0 +1,47 @@
+{
+  "fileName": "string (原始文件名)",
+  "header": {
+    "blockType": "KeyValues",
+    "title": "Report Header",
+    "data": {
+      "key1": "value1",
+      "key2": "value2"
+    }
+  },
+  "sections": [
+    {
+      "sectionTitle": "string (区块标题, 例如 'Xrqt Gkhvg')",
+      "blocks": [
+        {
+          "blockType": "KeyValues",
+          "title": "string (可选的KV子标题)",
+          "data": {
+            "keyA": "valueA",
+            "keyB": "valueB"
+          }
+        },
+        {
+          "blockType": "Table",
+          "title": "string (可选的表格标题)",
+          "headers": ["col1", "col2", "col3"],
+          "rows": [
+            {
+              "col1": "data1_1",
+              "col2": "data1_2",
+              "col3": "data1_3"
+            },
+            {
+              "col1": "data2_1",
+              "col2": "data2_2",
+              "col3": "data2_3"
+            }
+          ]
+        },
+        {
+          "blockType": "DescriptiveText",
+          "text": "string (任意的描述性文本)"
+        }
+      ]
+    }
+  ]
+}
