@@ -14,6 +14,7 @@ from ..tools import (
     extract_hierarchical_structure,
     analyze_sections,
 )
+from ..tools.table_detector import classify_file_format  # type: ignore[attr-defined]
 from ..utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -44,13 +45,31 @@ class AnalyzerAgent:
         # 使用工具进行基础分析
         file_analysis = analyze_file_structure(file_path)
         
-        # 使用模式检测工具
-        lines = file_analysis.get("sample_lines", [])
-        pattern_type = detect_pattern_type(lines)
+        # 优先使用工具检测格式（确定性方法）
+        try:
+            format_type, confidence = classify_file_format(file_path)
+            logger.info(f"✓ [分析 Agent] 工具检测格式: {format_type} (置信度: {confidence:.2f})")
+            
+            # 将format_type映射到pattern_type
+            format_to_pattern = {
+                "tabular": "tabular",
+                "key_value": "key_value",
+                "description": "descriptive",
+                "mixed": "mixed",
+            }
+            pattern_type = format_to_pattern.get(format_type, "unknown")
+        except Exception as e:
+            logger.warning(f"⚠️ [分析 Agent] 工具检测失败: {e}，使用备用方法")
+            # 备用方法：使用模式检测工具
+            lines = file_analysis.get("sample_lines", [])
+            pattern_type = detect_pattern_type(lines)
         
-        pattern_info = {
+        pattern_info: Dict[str, Any] = {
             "pattern_type": pattern_type,
         }
+        
+        # 使用工具获取详细信息
+        lines = file_analysis.get("sample_lines", [])
         
         # 根据模式类型提取详细信息
         if pattern_type == "key_value":

@@ -1,10 +1,11 @@
 """
 路由 Agent：根据文件格式选择专门的处理 Agent
 """
+import re
 from typing import Dict, Any, Literal, Optional
 from langchain_core.language_models import BaseChatModel
 
-from ..tools import analyze_file_structure, detect_pattern_type
+from ..tools import analyze_file_structure, detect_pattern_type, classify_file_format
 from ..utils.logger import get_logger
 from ..templates.agents.router.prompts import (
     ROUTER_AGENT_SYSTEM_PROMPT,
@@ -39,7 +40,27 @@ class RouterAgent:
         """
         logger.info("🔀 [路由 Agent] 开始路由选择...")
 
-        # 优先使用分析结果
+        # 优先使用工具检测（确定性方法）
+        try:
+            format_type, confidence = classify_file_format(file_path)
+            logger.info(f"✓ [路由 Agent] 工具检测结果: {format_type} (置信度: {confidence:.2f})")
+            
+            # 如果工具检测置信度较高（>0.6），直接使用
+            if confidence > 0.6:
+                agent_type = self._get_agent_for_format(format_type)
+                result = {
+                    "format_type": format_type,
+                    "agent_type": agent_type,
+                    "file_analysis": analyze_file_structure(file_path) if not analysis_result else analysis_result.get("file_analysis", {}),
+                    "confidence": confidence,
+                    "based_on_tool": True
+                }
+                logger.info(f"✓ [路由 Agent] 路由完成（工具检测）: {format_type} -> {agent_type}")
+                return result
+        except Exception as e:
+            logger.warning(f"⚠️ [路由 Agent] 工具检测失败: {e}，使用备用方法")
+
+        # 备用方法1：使用分析结果（如果可用）
         if analysis_result and "pattern_info" in analysis_result:
             pattern_type = analysis_result["pattern_info"].get("pattern_type", "")
             
@@ -48,7 +69,7 @@ class RouterAgent:
                 "key_value": "key_value",
                 "tabular": "tabular",
                 "descriptive": "description",
-                "mixed": "unknown"  # 混合格式需要特殊处理
+                "mixed": "unknown"
             }
             
             format_type = format_type_mapping.get(pattern_type, "unknown")
@@ -56,32 +77,26 @@ class RouterAgent:
             if format_type != "unknown":
                 logger.debug(f"✓ [路由 Agent] 基于分析结果路由: {pattern_type} -> {format_type}")
                 
-                # 根据格式类型确定推荐的Agent
                 agent_type = self._get_agent_for_format(format_type)
-                
                 result = {
                     "format_type": format_type,
                     "agent_type": agent_type,
                     "file_analysis": analysis_result.get("file_analysis", {}),
-                    "confidence": 0.9,  # 基于分析结果的置信度较高
+                    "confidence": 0.7,  # 分析结果置信度中等
                     "based_on_analysis": True
                 }
-                
-                logger.info(f"✓ [路由 Agent] 路由完成: {format_type} -> {agent_type}")
+                logger.info(f"✓ [路由 Agent] 路由完成（分析结果）: {format_type} -> {agent_type}")
                 return result
         
-        # 如果没有分析结果或分析结果不明确，使用快速检测
+        # 备用方法2：快速格式检测
         logger.debug("🔀 [路由 Agent] 使用快速格式检测...")
-        
-        # 使用工具进行基础分析
         file_analysis = analyze_file_structure(file_path)
         lines = file_analysis.get("sample_lines", [])
-
-        # 快速格式检测
         format_type = self._quick_format_detection(lines)
 
-        # 如果快速检测不确定，使用LLM进行深入分析
+        # 最后备用：使用LLM进行深入分析（仅在不确定时）
         if format_type == "unknown":
+            logger.debug("🔀 [路由 Agent] 快速检测不确定，使用LLM分析...")
             format_type = self._llm_format_analysis(file_analysis, lines)
 
         # 根据格式类型确定推荐的Agent
@@ -111,19 +126,33 @@ class RouterAgent:
         if not lines:
             return "unknown"
 
-        # 检查表格特征
-        table_indicators = ['+', '-', '|', '===']
-        table_score = 0
+        # 检查前100行（增加样本量以提高准确性）
+        sample_lines = lines[:100]
+        non_empty_lines = [line for line in sample_lines if line.strip()]
+        
+        if not non_empty_lines:
+            return "unknown"
 
-        # 检查前50行
-        sample_lines = lines[:50]
-
-        for line in sample_lines:
-            if any(indicator in line for indicator in table_indicators):
-                table_score += 1
-
-        # 如果表格特征超过20%，认为是表格格式
-        if table_score / len(sample_lines) > 0.2:
+        # 改进的表格检测：检查表格行模式（| ... | ... |）
+        table_row_pattern = re.compile(r'^\s*\|.*\|.*\|')  # 至少包含两个|分隔符
+        table_marker_pattern = re.compile(r'^[\+\-\|=\s]+$')  # 表格分隔线（+---+或|===|）
+        
+        table_row_count = 0
+        table_marker_count = 0
+        
+        for line in non_empty_lines:
+            stripped = line.strip()
+            # 检测表格行（包含多个|分隔符）
+            if table_row_pattern.match(stripped):
+                table_row_count += 1
+            # 检测表格分隔线
+            elif table_marker_pattern.match(stripped):
+                table_marker_count += 1
+        
+        # 如果表格行或分隔线超过15%，优先认为是表格格式
+        table_ratio = (table_row_count + table_marker_count) / len(non_empty_lines)
+        if table_ratio > 0.15:
+            logger.debug(f"✓ [路由 Agent] 检测到表格格式: 表格行={table_row_count}, 分隔线={table_marker_count}, 比例={table_ratio:.2%}")
             return "tabular"
 
         # 检查键值对特征

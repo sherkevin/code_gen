@@ -6,6 +6,7 @@ from .router_agent import RouterAgent
 from .tabular_agent import TabularAgent
 from .kv_agent import KVAgent
 from .description_agent import DescriptionAgent
+from .critic_agent import CriticAgent
 
 __all__ = [
     "AnalyzerAgent",
@@ -15,4 +16,5 @@ __all__ = [
     "TabularAgent",
     "KVAgent",
     "DescriptionAgent",
+    "CriticAgent",
 ]
