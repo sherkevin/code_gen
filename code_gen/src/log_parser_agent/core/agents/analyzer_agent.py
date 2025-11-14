@@ -14,6 +14,9 @@ from ..tools import (
     extract_hierarchical_structure,
     analyze_sections,
 )
+from ..utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class AnalyzerAgent:
@@ -109,7 +112,7 @@ class AnalyzerAgent:
             try:
                 from ..utils.token_counter import count_tokens
                 prompt_tokens = count_tokens(system_prompt + user_prompt)
-                print(f"📊 [Token统计] 分析阶段发送约 {prompt_tokens:,} tokens")
+                logger.debug(f"📊 [Token统计] 分析阶段发送约 {prompt_tokens:,} tokens")
             except Exception:
                 pass
             
@@ -121,7 +124,7 @@ class AnalyzerAgent:
             start_time = time.time()
             response = self.llm.invoke(messages)
             elapsed_time = time.time() - start_time
-            print(f"⏱️  [性能] 分析阶段LLM调用耗时: {elapsed_time:.2f}秒")
+            logger.debug(f"⏱️  [性能] 分析阶段LLM调用耗时: {elapsed_time:.2f}秒")
             return {
                 "analysis": response.content,
                 "success": True,

@@ -1,14 +1,17 @@
 """
 路由 Agent：根据文件格式选择专门的处理 Agent
 """
-from typing import Dict, Any, Literal
+from typing import Dict, Any, Literal, Optional
 from langchain_core.language_models import BaseChatModel
 
 from ..tools import analyze_file_structure, detect_pattern_type
+from ..utils.logger import get_logger
 from ..templates.agents.router.prompts import (
     ROUTER_AGENT_SYSTEM_PROMPT,
     ROUTER_AGENT_USER_PROMPT_TEMPLATE
 )
+
+logger = get_logger(__name__)
 
 
 class RouterAgent:
@@ -23,7 +26,7 @@ class RouterAgent:
         """
         self.llm = llm
 
-    def route(self, file_path: str, analysis_result: Dict[str, Any] = None) -> Dict[str, Any]:
+    def route(self, file_path: str, analysis_result: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         根据文件格式进行路由选择（基于分析结果）
 
@@ -34,7 +37,7 @@ class RouterAgent:
         Returns:
             路由结果，包含格式类型和推荐的Agent
         """
-        print("🔀 [路由 Agent] 开始路由选择...")
+        logger.info("🔀 [路由 Agent] 开始路由选择...")
 
         # 优先使用分析结果
         if analysis_result and "pattern_info" in analysis_result:
@@ -51,7 +54,7 @@ class RouterAgent:
             format_type = format_type_mapping.get(pattern_type, "unknown")
             
             if format_type != "unknown":
-                print(f"✓ [路由 Agent] 基于分析结果路由: {pattern_type} -> {format_type}")
+                logger.debug(f"✓ [路由 Agent] 基于分析结果路由: {pattern_type} -> {format_type}")
                 
                 # 根据格式类型确定推荐的Agent
                 agent_type = self._get_agent_for_format(format_type)
@@ -64,11 +67,11 @@ class RouterAgent:
                     "based_on_analysis": True
                 }
                 
-                print(f"✓ [路由 Agent] 路由完成: {format_type} -> {agent_type}")
+                logger.info(f"✓ [路由 Agent] 路由完成: {format_type} -> {agent_type}")
                 return result
         
         # 如果没有分析结果或分析结果不明确，使用快速检测
-        print("🔀 [路由 Agent] 使用快速格式检测...")
+        logger.debug("🔀 [路由 Agent] 使用快速格式检测...")
         
         # 使用工具进行基础分析
         file_analysis = analyze_file_structure(file_path)
@@ -92,7 +95,7 @@ class RouterAgent:
             "based_on_analysis": False
         }
 
-        print(f"✓ [路由 Agent] 路由完成: {format_type} -> {agent_type}")
+        logger.info(f"✓ [路由 Agent] 路由完成: {format_type} -> {agent_type}")
         return result
 
     def _quick_format_detection(self, lines: list) -> str:
@@ -173,19 +176,25 @@ class RouterAgent:
             response = self.llm.invoke(messages)
             elapsed_time = time.time() - start_time
 
-            format_type = response.content.strip().lower()
-            print(f"⏱️  [路由 Agent] LLM格式分析耗时: {elapsed_time:.2f}秒")
+            # 确保 response.content 是字符串类型
+            content = response.content
+            if isinstance(content, str):
+                format_type = content.strip().lower()
+            else:
+                # 如果 content 是列表，提取第一个字符串元素
+                format_type = str(content[0]).strip().lower() if content else "unknown"
+            logger.debug(f"⏱️  [路由 Agent] LLM格式分析耗时: {elapsed_time:.2f}秒")
 
             # 验证返回的格式类型
             valid_types = ["tabular", "key_value", "description"]
             if format_type in valid_types:
                 return format_type
             else:
-                print(f"⚠️ [路由 Agent] LLM返回无效格式类型: {format_type}，使用默认分析")
+                logger.warning(f"⚠️ [路由 Agent] LLM返回无效格式类型: {format_type}，使用默认分析")
                 return "unknown"
 
         except Exception as e:
-            print(f"⚠️ [路由 Agent] LLM格式分析失败: {e}，使用默认分析")
+            logger.warning(f"⚠️ [路由 Agent] LLM格式分析失败: {e}，使用默认分析", exc_info=True)
             return "unknown"
 
     def _get_agent_for_format(self, format_type: str) -> str:

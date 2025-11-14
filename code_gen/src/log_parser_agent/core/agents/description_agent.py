@@ -2,13 +2,14 @@
 描述性格式专用 Agent：专门处理描述性文本的日志文件
 """
 import time
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.language_models import BaseChatModel
 
 from ..tools import generate_code_template
 from ..tools.code_extractor import clean_code_response
 from ..memory import ConversationMemory
+from ..utils.logger import get_logger
 from ..templates.agents.description.prompts import (
     DESCRIPTION_AGENT_SYSTEM_PROMPT,
     DESCRIPTION_AGENT_USER_PROMPT_TEMPLATE,
@@ -19,11 +20,13 @@ from ..templates.agents.critic.prompts import (
     CRITIC_OPTIMIZATION_PROMPT_TEMPLATE
 )
 
+logger = get_logger(__name__)
+
 
 class DescriptionAgent:
     """描述性格式专用 Agent"""
 
-    def __init__(self, llm: BaseChatModel, memory: ConversationMemory = None):
+    def __init__(self, llm: BaseChatModel, memory: Optional[ConversationMemory] = None):
         """
         初始化描述性格式专用 Agent
 
@@ -37,8 +40,8 @@ class DescriptionAgent:
     def generate(
         self, 
         analysis_result: Dict[str, Any],
-        validation_errors: list = None,
-        previous_code: str = None
+        validation_errors: Optional[list] = None,
+        previous_code: Optional[str] = None
     ) -> str:
         """
         生成专门处理描述性格式的 Python 代码
@@ -55,9 +58,9 @@ class DescriptionAgent:
         is_correction_mode = validation_errors and previous_code
         
         if is_correction_mode:
-            print("📝 [描述 Agent] 开始修正代码...")
+            logger.info("📝 [描述 Agent] 开始修正代码...")
         else:
-            print("📝 [描述 Agent] 开始生成描述性格式专用代码...")
+            logger.info("📝 [描述 Agent] 开始生成描述性格式专用代码...")
 
         # 使用工具生成基础模板
         file_analysis = analysis_result["file_analysis"]
@@ -67,6 +70,8 @@ class DescriptionAgent:
 
         # 使用专门的描述性优化逻辑
         if is_correction_mode:
+            # 类型断言：is_correction_mode 确保这两个参数不为 None
+            assert validation_errors is not None and previous_code is not None
             optimized_code = self._llm_correct_description_code(
                 base_code, 
                 analysis_result,
@@ -76,7 +81,7 @@ class DescriptionAgent:
         else:
             optimized_code = self._llm_optimize_description_code(base_code, analysis_result)
 
-        print("✓ [描述 Agent] 描述性专用代码生成完成")
+        logger.info("✓ [描述 Agent] 描述性专用代码生成完成")
         return optimized_code
 
     def _llm_optimize_description_code(self, base_code: str, analysis_result: Dict[str, Any]) -> str:
@@ -112,14 +117,14 @@ class DescriptionAgent:
             start_time = time.time()
             response = self.llm.invoke(messages)
             elapsed_time = time.time() - start_time
-            print(f"⏱️  [描述 Agent] LLM代码优化耗时: {elapsed_time:.2f}秒")
+            logger.debug(f"⏱️  [描述 Agent] LLM代码优化耗时: {elapsed_time:.2f}秒")
 
             # 尝试计算token数量
             try:
                 from ..utils.token_counter import count_tokens
                 prompt_tokens = count_tokens(system_prompt + user_prompt)
                 response_tokens = count_tokens(response.content)
-                print(f"📊 [描述 Agent] Token统计 - 输入: {prompt_tokens:,}, 输出: {response_tokens:,}")
+                logger.debug(f"📊 [描述 Agent] Token统计 - 输入: {prompt_tokens:,}, 输出: {response_tokens:,}")
             except Exception:
                 pass
 
@@ -128,7 +133,7 @@ class DescriptionAgent:
             return cleaned_code
 
         except Exception as e:
-            print(f"⚠️ [描述 Agent] LLM优化失败: {e}，返回原始代码")
+            logger.warning(f"⚠️ [描述 Agent] LLM优化失败: {e}，返回原始代码", exc_info=True)
             return base_code
 
     def _detect_sentences(self, pattern_info: Dict[str, Any]) -> bool:
@@ -217,14 +222,14 @@ class DescriptionAgent:
             start_time = time.time()
             response = self.llm.invoke(messages)
             elapsed_time = time.time() - start_time
-            print(f"⏱️  [描述 Agent] LLM代码修正耗时: {elapsed_time:.2f}秒")
+            logger.debug(f"⏱️  [描述 Agent] LLM代码修正耗时: {elapsed_time:.2f}秒")
             
             # 提取纯代码
             cleaned_code = clean_code_response(response.content)
             return cleaned_code
             
         except Exception as e:
-            print(f"⚠️ [描述 Agent] LLM修正失败: {e}，返回原始代码")
+            logger.warning(f"⚠️ [描述 Agent] LLM修正失败: {e}，返回原始代码", exc_info=True)
             return base_code
     
     def optimize_section(self, section_code: str, feedback: str, full_code_context: str) -> str:
@@ -239,7 +244,7 @@ class DescriptionAgent:
         Returns:
             优化后的代码块
         """
-        print("📝 [描述 Agent] 开始分块优化描述性代码...")
+        logger.info("📝 [描述 Agent] 开始分块优化描述性代码...")
         
         system_prompt = CRITIC_AGENT_SYSTEM_PROMPT
         
@@ -259,7 +264,7 @@ class DescriptionAgent:
             start_time = time.time()
             response = self.llm.invoke(messages)
             elapsed_time = time.time() - start_time
-            print(f"⏱️  [描述 Agent] 分块优化耗时: {elapsed_time:.2f}秒")
+            logger.debug(f"⏱️  [描述 Agent] 分块优化耗时: {elapsed_time:.2f}秒")
             
             # 清理响应内容，移除可能的代码块标记
             optimized_code = response.content.strip()
@@ -275,5 +280,5 @@ class DescriptionAgent:
             return optimized_code
             
         except Exception as e:
-            print(f"⚠️ [描述 Agent] 分块优化失败: {e}，返回原始代码块")
+            logger.warning(f"⚠️ [描述 Agent] 分块优化失败: {e}，返回原始代码块", exc_info=True)
             return section_code

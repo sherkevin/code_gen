@@ -1,0 +1,16 @@
+[tool.pyright]
+# 告诉 pyright 在查找导入时，也应该搜索 'src' 目录
+# 路径相对于 pyproject.toml 文件所在目录
+extraPaths = ["src"]
+
+# 顺便，你也可以告诉 pyright 应该分析哪些目录
+include = ["src", "handler", "tests"]
+
+# 排除不需要分析的目录
+exclude = ["**/__pycache__", "**/.*"]
+
+[tool.pylance]
+# Pylance (VSCode 插件) 通常会读取 pyright 的设置, 
+# 但显式添加也没坏处
+extraPaths = ["src"]
+

@@ -2,13 +2,16 @@
 LangGraph 工作流定义 - 路由Agent架构
 """
 import os
-from typing import TypedDict, Annotated, Literal
+from typing import TypedDict, Annotated, Literal, Optional
 from langgraph.graph import StateGraph, END
 from langgraph.graph.message import add_messages
 from langchain_core.messages import BaseMessage, HumanMessage
 
 from .core.agents import AnalyzerAgent, RouterAgent, TabularAgent, KVAgent, DescriptionAgent, ValidatorAgent
 from .core.memory import ConversationMemory
+from .core.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class AgentState(TypedDict):
@@ -34,9 +37,9 @@ def create_workflow(
     kv_agent: KVAgent,
     description_agent: DescriptionAgent,
     validator: ValidatorAgent,
-    memory: ConversationMemory = None,
+    memory: Optional[ConversationMemory] = None,
     fast_mode: bool = False,
-) -> StateGraph:
+):
     """
     创建 LangGraph 工作流 - 路由Agent架构
 
@@ -72,7 +75,7 @@ def create_workflow(
     if fast_mode:
         # 快速模式：跳过验证，直接完成
         workflow.add_edge("generate", "finalize")
-        print("⚡ [工作流] 快速模式：跳过验证阶段")
+        logger.info("⚡ [工作流] 快速模式：跳过验证阶段")
     else:
         # 标准模式：generate -> validate -> (regenerate/finalize)
         workflow.add_edge("generate", "validate")
@@ -107,7 +110,7 @@ def route_node(router: RouterAgent):
         ))
         state["next_step"] = "generate"
 
-        print(f"✓ [路由 Agent] 路由完成: {routing_result['format_type']} -> {routing_result['agent_type']}")
+        logger.info(f"✓ [路由 Agent] 路由完成: {routing_result['format_type']} -> {routing_result['agent_type']}")
         return state
 
     return node
@@ -116,18 +119,23 @@ def route_node(router: RouterAgent):
 def analyze_node(analyzer: AnalyzerAgent):
     """分析节点 - 首先执行分析"""
     def node(state: AgentState) -> AgentState:
-        print("🔍 [分析 Agent] 开始分析日志文件...")
+        logger.info("🔍 [分析 Agent] 开始分析日志文件...")
         file_path = state["file_path"]
         
-        analysis_result = analyzer.analyze(file_path)
+        try:
+            analysis_result = analyzer.analyze(file_path)
+            
+            state["analysis_result"] = analysis_result
+            state["messages"].append(HumanMessage(
+                content=f"分析完成。文件类型: {analysis_result['pattern_info']['pattern_type']}"
+            ))
+            state["next_step"] = "route"
+            
+            logger.info(f"✓ [分析 Agent] 分析完成: {analysis_result['pattern_info']['pattern_type']}")
+        except Exception as e:
+            logger.error(f"✗ [分析 Agent] 分析失败: {e}", exc_info=True)
+            raise
         
-        state["analysis_result"] = analysis_result
-        state["messages"].append(HumanMessage(
-            content=f"分析完成。文件类型: {analysis_result['pattern_info']['pattern_type']}"
-        ))
-        state["next_step"] = "route"
-        
-        print(f"✓ [分析 Agent] 分析完成: {analysis_result['pattern_info']['pattern_type']}")
         return state
     
     return node
@@ -154,7 +162,7 @@ def generate_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_ag
             emoji = "📝"
         else:
             # 降级到通用Agent（如果有的话）
-            print(f"⚠️ [路由] 未知Agent类型: {agent_type}，使用通用处理")
+            logger.warning(f"⚠️ [路由] 未知Agent类型: {agent_type}，使用通用处理")
             agent = tabular_agent  # 默认使用表格Agent
             agent_name = "通用 Agent"
             emoji = "🤖"
@@ -165,27 +173,32 @@ def generate_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_ag
         is_correction_mode = validation_errors and previous_code
 
         if is_correction_mode:
-            print(f"{emoji} [{agent_name}] 开始修正代码（基于验证错误）...")
+            logger.info(f"{emoji} [{agent_name}] 开始修正代码（基于验证错误）...")
         else:
-            print(f"{emoji} [{agent_name}] 开始生成 Python 代码...")
+            logger.info(f"{emoji} [{agent_name}] 开始生成 Python 代码...")
 
         analysis_result = state["analysis_result"]
         
-        # 传递修正参数
-        if is_correction_mode:
-            generated_code = agent.generate(
-                analysis_result,
-                validation_errors=validation_errors,
-                previous_code=previous_code
-            )
-        else:
-            generated_code = agent.generate(analysis_result)
+        try:
+            # 传递修正参数
+            if is_correction_mode:
+                generated_code = agent.generate(
+                    analysis_result,
+                    validation_errors=validation_errors,
+                    previous_code=previous_code
+                )
+            else:
+                generated_code = agent.generate(analysis_result)
 
-        state["generated_code"] = generated_code
-        state["messages"].append(HumanMessage(content=f"{agent_name}代码生成完成"))
-        state["next_step"] = "validate"
+            state["generated_code"] = generated_code
+            state["messages"].append(HumanMessage(content=f"{agent_name}代码生成完成"))
+            state["next_step"] = "validate"
 
-        print(f"✓ [{agent_name}] 代码生成完成")
+            logger.info(f"✓ [{agent_name}] 代码生成完成")
+        except Exception as e:
+            logger.error(f"✗ [{agent_name}] 代码生成失败: {e}", exc_info=True)
+            raise
+        
         return state
 
     return node
@@ -194,44 +207,50 @@ def generate_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_ag
 def validate_node(validator: ValidatorAgent):
     """验证节点 - 使用确定性验证"""
     def node(state: AgentState) -> AgentState:
-        print("✅ [验证 Agent] 开始验证生成的代码...")
+        logger.info("✅ [验证 Agent] 开始验证生成的代码...")
         
         generated_code = state["generated_code"]
         file_path = state["file_path"]
         
-        # 使用确定性验证，传入文件路径用于测试
-        validation_result = validator.validate(generated_code, file_path)
-        
-        state["validation_result"] = validation_result
-        
-        # 提取错误信息
-        errors = validation_result.get("errors", [])
-        stderr = validation_result.get("stderr", "")
-        
-        if stderr:
-            errors.append(f"执行错误: {stderr[:500]}")  # 限制长度
-        
-        state["validation_errors"] = errors
-        state["previous_code"] = generated_code
-        
-        # 保存部分成功的结果
-        if validation_result.get("partial_success", False):
-            state["partial_results"] = {
-                "successful_blocks": validation_result.get("successful_blocks", []),
-                "stdout": validation_result.get("stdout", "")
-            }
-        
-        state["messages"].append(HumanMessage(
-            content=f"验证完成。有效: {validation_result.get('overall_valid', False)}, 错误数: {len(errors)}"
-        ))
-        
-        if validation_result.get("overall_valid", False):
-            print("✓ [验证 Agent] 代码验证通过")
-            state["next_step"] = "finalize"
-        else:
-            error_summary = "; ".join(errors[:3])  # 只显示前3个错误
-            print(f"⚠ [验证 Agent] 代码验证未通过: {error_summary}")
-            state["next_step"] = "generate"
+        try:
+            # 使用确定性验证，传入文件路径用于测试
+            validation_result = validator.validate(generated_code, file_path)
+            
+            state["validation_result"] = validation_result
+            
+            # 提取错误信息
+            errors = validation_result.get("errors", [])
+            stderr = validation_result.get("stderr", "")
+            
+            if stderr:
+                errors.append(f"执行错误: {stderr[:500]}")  # 限制长度
+            
+            state["validation_errors"] = errors
+            state["previous_code"] = generated_code
+            
+            # 保存部分成功的结果
+            if validation_result.get("partial_success", False):
+                state["partial_results"] = {
+                    "successful_blocks": validation_result.get("successful_blocks", []),
+                    "stdout": validation_result.get("stdout", "")
+                }
+            
+            state["messages"].append(HumanMessage(
+                content=f"验证完成。有效: {validation_result.get('overall_valid', False)}, 错误数: {len(errors)}"
+            ))
+            
+            if validation_result.get("overall_valid", False):
+                logger.info("✓ [验证 Agent] 代码验证通过")
+                state["next_step"] = "finalize"
+            else:
+                error_summary = "; ".join(errors[:3])  # 只显示前3个错误
+                logger.warning(f"⚠ [验证 Agent] 代码验证未通过: {error_summary}")
+                if len(errors) > 3:
+                    logger.debug(f"完整错误列表: {errors}")
+                state["next_step"] = "generate"
+        except Exception as e:
+            logger.error(f"✗ [验证 Agent] 验证过程出错: {e}", exc_info=True)
+            raise
         
         return state
     
@@ -240,7 +259,7 @@ def validate_node(validator: ValidatorAgent):
 
 def finalize_node(state: AgentState) -> AgentState:
     """最终化节点：保存生成的代码"""
-    print("📝 [最终化] 保存生成的代码...")
+    logger.info("📝 [最终化] 保存生成的代码...")
     
     output_path = state["output_path"]
     generated_code = state["generated_code"]
@@ -250,16 +269,18 @@ def finalize_node(state: AgentState) -> AgentState:
         output_dir = os.path.dirname(output_path)
         if output_dir and not os.path.exists(output_dir):
             os.makedirs(output_dir, exist_ok=True)
+            logger.debug(f"创建输出目录: {output_dir}")
         
         # 保存代码
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(generated_code)
         
-        print(f"✓ [最终化] 代码已保存到: {output_path}")
+        logger.info(f"✓ [最终化] 代码已保存到: {output_path}")
         state["messages"].append(HumanMessage(content=f"代码已保存到 {output_path}"))
     except Exception as e:
-        print(f"✗ [最终化] 保存代码失败: {e}")
+        logger.error(f"✗ [最终化] 保存代码失败: {e}", exc_info=True)
         state["messages"].append(HumanMessage(content=f"保存失败: {e}"))
+        raise
     
     state["next_step"] = "finalize"
     return state
@@ -293,13 +314,13 @@ def should_regenerate(state: AgentState) -> Literal["regenerate", "finalize"]:
     if errors:
         if regenerate_count < max_retries:
             state["regenerate_count"] = regenerate_count + 1
-            print(f"🔄 [工作流] 第 {regenerate_count + 1} 次重新生成（最多 {max_retries} 次）")
+            logger.info(f"🔄 [工作流] 第 {regenerate_count + 1} 次重新生成（最多 {max_retries} 次）")
             return "regenerate"
         else:
-            print(f"⚠️ [工作流] 已达到最大重试次数 ({max_retries})，停止重新生成")
+            logger.warning(f"⚠️ [工作流] 已达到最大重试次数 ({max_retries})，停止重新生成")
             # 如果有部分成功，仍然保存结果
             if partial_success:
-                print("ℹ️ [工作流] 检测到部分成功，将保存部分结果")
+                logger.info("ℹ️ [工作流] 检测到部分成功，将保存部分结果")
     
     # 默认完成（即使有小问题）
     return "finalize"

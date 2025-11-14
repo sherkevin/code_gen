@@ -305,12 +305,21 @@ def execute_and_validate(
     except Exception as e:
         result["errors"].append(f"执行过程出错: {str(e)}")
     finally:
-        # 清理临时文件
-        try:
-            if os.path.exists(temp_code_path):
-                os.unlink(temp_code_path)
-        except Exception:
-            pass
+        # 清理临时文件（增强错误处理）
+        if 'temp_code_path' in locals():
+            try:
+                if os.path.exists(temp_code_path):
+                    os.unlink(temp_code_path)
+            except OSError as e:
+                # 记录清理失败但不影响主流程
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.warning(f"清理临时文件失败: {temp_code_path}, 错误: {e}")
+            except Exception as e:
+                # 捕获其他可能的异常
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.error(f"清理临时文件时发生未知错误: {temp_code_path}, 错误: {e}", exc_info=True)
     
     return result
 

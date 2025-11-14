@@ -2,11 +2,11 @@
 文件分析工具：分析日志文件结构，检测模式
 """
 import re
-from typing import Dict, List, Any, Tuple
+from typing import Dict, List, Any, Tuple, Optional
 from collections import Counter
 
 
-def analyze_file_structure(file_path: str, sample_lines: int = None) -> Dict[str, Any]:
+def analyze_file_structure(file_path: str, sample_lines: Optional[int] = None) -> Dict[str, Any]:
     """
     分析日志文件结构（优化采样：前100行、中间100行、后50行）
     

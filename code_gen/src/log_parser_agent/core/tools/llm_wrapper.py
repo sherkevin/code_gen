@@ -22,10 +22,14 @@ class LoggingLLMWrapper(BaseChatModel):
             logger: 对话记录器
             agent_name: Agent名称
         """
+        # 先调用父类初始化（不传递参数，避免 Pydantic 验证问题）
         super().__init__()
-        self.llm = llm
-        self.logger = logger
-        self.agent_name = agent_name
+        
+        # 使用 object.__setattr__ 绕过 Pydantic 的字段验证
+        # 这样可以安全地设置自定义字段，而不会触发 Pydantic 的验证
+        object.__setattr__(self, 'llm', llm)
+        object.__setattr__(self, 'logger', logger)
+        object.__setattr__(self, 'agent_name', agent_name)
     
     def _generate(
         self,
@@ -54,7 +58,18 @@ class LoggingLLMWrapper(BaseChatModel):
         
         # 记录对话
         if self.logger:
-            response_content = response.content if hasattr(response, "content") else str(response)
+            # 提取响应内容，确保是字符串类型
+            if hasattr(response, "content"):
+                content = response.content
+                if isinstance(content, str):
+                    response_content = content
+                elif isinstance(content, list):
+                    # 如果是列表，转换为字符串
+                    response_content = "\n".join(str(item) for item in content)
+                else:
+                    response_content = str(content)
+            else:
+                response_content = str(response)
             
             # 提取元数据
             metadata = {}

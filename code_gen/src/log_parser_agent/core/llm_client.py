@@ -1,11 +1,12 @@
 """
 LLM 客户端封装，用于 LangGraph 集成多个提供商 (chrisapi, aliyun 等)
 """
-import os
-import tomli
-from typing import Optional, Dict, Any
+from typing import Optional
 from langchain_core.language_models import BaseChatModel
 from langchain_openai import ChatOpenAI
+
+from .utils.config import load_llm_config
+from .utils.logger import get_logger
 
 # 启用LLM缓存以减少重复调用
 try:
@@ -26,25 +27,7 @@ except Exception:
     # 如果缓存设置失败，继续执行（不影响主要功能）
     pass
 
-
-def load_llm_config(config_path: Optional[str] = None) -> Dict[str, Any]:
-    """加载 LLM 配置文件"""
-    if config_path is None:
-        # 从当前文件位置找到项目根目录
-        # __file__ 位于: src/log_parser_agent/core/llm_client.py
-        # 需要向上3级到项目根目录，然后进入 config/
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        # 向上3级: core -> log_parser_agent -> src -> 项目根
-        project_root = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
-        config_path = os.path.join(project_root, "config", "llm_config.toml")
-    
-    if not os.path.exists(config_path):
-        raise FileNotFoundError(f"配置文件未找到: {config_path}")
-    
-    with open(config_path, "rb") as f:
-        config = tomli.load(f)
-    
-    return config
+logger = get_logger(__name__)
 
 
 def create_llm(config_path: Optional[str] = None) -> BaseChatModel:
@@ -99,19 +82,19 @@ def test_llm_connection(config_path: Optional[str] = None) -> bool:
     try:
         llm = create_llm(config_path)
         response = llm.invoke("Hello, please respond with 'OK' if you can see this message.")
-        print(f"LLM 测试响应: {response.content}")
+        logger.info(f"LLM 测试响应: {response.content}")
         return True
     except Exception as e:
-        print(f"LLM 连接测试失败: {e}")
+        logger.error(f"LLM 连接测试失败: {e}", exc_info=True)
         return False
 
 
 if __name__ == "__main__":
     # 测试 LLM 连接
-    print("正在测试 LLM 连接...")
+    logger.info("正在测试 LLM 连接...")
     success = test_llm_connection()
     if success:
-        print("✓ LLM 连接测试成功")
+        logger.info("✓ LLM 连接测试成功")
     else:
-        print("✗ LLM 连接测试失败")
+        logger.error("✗ LLM 连接测试失败")
 

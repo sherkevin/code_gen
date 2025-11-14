@@ -14,6 +14,7 @@ ETL/
 │       ├── cli.py                 # 命令行入口
 │       ├── main.py                 # 模块入口
 │       ├── workflow.py             # LangGraph 工作流
+│       ├── critic_cli.py          # Critic命令入口
 │       └── core/                   # 核心功能模块
 │           ├── __init__.py
 │           ├── llm_client.py      # LLM 客户端
@@ -27,7 +28,8 @@ ETL/
 │           ├── templates/          # 提示词模板系统
 │           │   ├── common/         # 核心转换规则
 │           │   │   ├── prompt.py       # 通用转换规则
-│           │   │   └── output.json     # 输出格式模板
+│           │   │   ├── output.json     # 输出格式模板
+│           │   │   └── critic.md       # Critic反馈模板
 │           │   └── agents/         # 按Agent类别分类
 │           │       ├── router/
 │           │       │   └── prompts.py    # 路由Agent提示词
@@ -41,9 +43,24 @@ ETL/
 │           │   ├── file_analyzer.py
 │           │   ├── pattern_detector.py
 │           │   ├── code_generator.py
-│           │   └── code_validator.py
+│           │   ├── code_validator.py
+│           │   ├── code_extractor.py    # 代码提取工具
+│           │   ├── code_parser.py       # 代码块解析工具
+│           │   ├── critic_parser.py      # Critic反馈解析工具
+│           │   ├── conversation_logger.py # 对话记录工具
+│           │   └── llm_wrapper.py       # LLM包装器（自动记录）
+│           ├── utils/              # 工具函数模块
+│           │   ├── logger.py            # 日志配置模块
+│           │   ├── path_utils.py        # 路径工具模块
+│           │   └── config.py            # 配置管理模块
 │           └── memory/            # 记忆系统
 │               └── conversation_memory.py
+├── handler/                       # 外部API接口模块
+│   ├── handler.py                # 主要API接口实现
+│   │   ├── generate_script()      # 生成转换器脚本接口
+│   │   ├── convert_file()         # 使用脚本转换文件接口
+│   │   └── optimize_script()     # 根据反馈优化脚本接口
+│   └── handler_test.py           # Handler模块测试文件
 ├── config/                        # 配置文件
 │   └── llm_config.toml            # LLM 配置
 ├── converters/                    # 生成的转换器代码
@@ -60,10 +77,13 @@ ETL/
 │   └── desensitized/              # 脱敏后的文件（用于外网 Agent 处理）
 ├── output/                        # 输出数据目录
 │   └── json/                      # 转换后的 JSON 文件
+├── log/                           # 日志目录
+│   └── {filename}_{timestamp}.log # 对话记录日志文件
 ├── scripts/                       # 工具脚本
 │   └── desensitize.py             # 数据脱敏脚本
 ├── tests/                         # 测试目录
 ├── docs/                          # 文档目录
+│   └── 设计文档.md                # 详细设计文档
 ├── requirements.txt               # 依赖列表
 ├── setup.py                      # 安装配置
 └── README.md                     # 本文件
@@ -766,19 +786,359 @@ cat log/test_mask_20250114_153045.log | jq '.conversations[0]'
 - **普通重试限制**：普通情况下最多重试3次
 - **递归限制**：工作流递归限制提升至50次
 
+## 日志系统
+
+系统使用统一的日志系统记录运行信息，便于调试和问题排查。
+
+### 日志配置
+
+- **日志级别**：支持 DEBUG、INFO、WARNING、ERROR 四个级别
+- **输出位置**：同时输出到控制台和日志文件
+- **日志文件**：默认保存在 `log/` 目录，文件名为 `log_parser_agent.log`
+- **日志轮转**：自动轮转，单个文件最大10MB，保留5个备份
+
+### 日志级别说明
+
+- **DEBUG**：详细的调试信息（如Token统计、耗时统计）
+- **INFO**：一般信息（如工作流进度、Agent状态）
+- **WARNING**：警告信息（如LLM调用失败、部分成功）
+- **ERROR**：错误信息（如文件读取失败、代码生成失败）
+
+### 查看日志
+
+```bash
+# 查看最新日志
+tail -f log/log_parser_agent.log
+
+# 查看错误日志
+grep ERROR log/log_parser_agent.log
+
+# 查看特定Agent的日志
+grep "\[表格 Agent\]" log/log_parser_agent.log
+```
+
+## 故障排查
+
+### 常见问题
+
+#### 1. LLM初始化失败
+
+**症状**：提示 "LLM 初始化失败"
+
+**可能原因**：
+- 配置文件路径错误
+- API密钥未配置或无效
+- 网络连接问题
+
+**解决方法**：
+```bash
+# 检查配置文件是否存在
+ls config/llm_config.toml
+
+# 测试LLM连接
+python -c "from log_parser_agent.core.llm_client import test_llm_connection; test_llm_connection()"
+
+# 检查配置文件内容
+cat config/llm_config.toml
+```
+
+#### 2. 代码生成失败
+
+**症状**：工作流执行失败，提示代码生成错误
+
+**可能原因**：
+- 输入文件格式异常
+- LLM响应格式不正确
+- 代码提取失败
+
+**解决方法**：
+```bash
+# 启用详细输出查看详细错误
+log-parser-agent input_file.rpt -v
+
+# 查看日志文件获取详细错误信息
+tail -100 log/log_parser_agent.log
+
+# 检查输入文件格式
+head -50 input_file.rpt
+```
+
+#### 3. 验证失败
+
+**症状**：代码验证未通过，多次重试后仍失败
+
+**可能原因**：
+- 生成的代码存在语法错误
+- 代码逻辑错误
+- 输入文件格式与预期不符
+
+**解决方法**：
+```bash
+# 使用特定模式查看详细验证信息
+log-parser-agent input_file.rpt --specific -v
+
+# 查看验证错误详情
+grep "验证" log/log_parser_agent.log
+
+# 手动测试生成的代码
+python converters/by_name/xxx/xxx_converter.py input_file.rpt output.json
+```
+
+#### 4. 路径计算错误
+
+**症状**：输出路径不正确或文件保存失败
+
+**可能原因**：
+- 项目根目录识别错误
+- 路径权限问题
+
+**解决方法**：
+```bash
+# 检查输出目录权限
+ls -ld converters/by_name/
+
+# 手动指定输出路径
+log-parser-agent input_file.rpt -o custom/path/converter.py
+```
+
+#### 5. 临时文件清理失败
+
+**症状**：日志中出现临时文件清理警告
+
+**可能原因**：
+- 文件系统权限问题
+- 文件被其他进程占用
+
+**解决方法**：
+- 检查日志中的具体错误信息
+- 手动清理临时文件（通常在系统临时目录）
+- 检查磁盘空间是否充足
+
+### 调试技巧
+
+1. **启用详细输出**：使用 `-v` 参数查看详细执行过程
+2. **查看日志文件**：检查 `log/log_parser_agent.log` 获取详细错误信息
+3. **检查对话记录**：查看 `log/{filename}_{timestamp}.log` 了解LLM交互详情
+4. **使用特定模式**：使用 `--specific` 模式获取完整的验证和修正流程
+
 ## 注意事项
 
 1. 系统支持多个LLM提供商（阿里云百炼、chrisapi等），通过配置文件动态切换
 2. 生成的代码针对特定的日志格式优化，可能需要根据实际情况调整
 3. 记忆系统可以存储成功模式，提高后续生成代码的质量
 4. 验证系统使用确定性执行验证，确保代码能够实际运行
+5. 日志系统自动记录所有运行信息，便于问题排查和性能分析
+
+## Handler模块：外部API接口
+
+Handler模块提供了三个统一的API接口，用于外部系统集成和程序化调用。
+
+### 模块位置
+
+```
+handler/
+├── handler.py          # 主要API接口实现
+└── handler_test.py     # 测试文件
+```
+
+### 接口说明
+
+#### 1. generate_script - 生成转换器脚本
+
+根据输入的日志文件，自动生成Python转换器脚本。
+
+```python
+from handler.handler import generate_script
+
+# 基本用法：快速模式生成脚本
+success, script_path = generate_script("data/desensitized/test_mask.rpt")
+if success:
+    print(f"脚本生成成功: {script_path}")
+else:
+    print(f"脚本生成失败: {script_path}")
+
+# 特定模式，指定输出路径
+success, script_path = generate_script(
+    "data/desensitized/test_mask.rpt",
+    mode="specific",
+    output_path="converters/custom/my_converter.py"
+)
+```
+
+**参数说明**：
+- `input_file`: 待处理的日志文件路径（相对于项目根目录）
+- `mode`: 处理模式，`"fast"`（快速，默认）或 `"specific"`（完整验证）
+- `output_path`: 脚本输出路径（可选，默认自动生成）
+- `config_path`: LLM配置文件路径（可选，默认使用 `config/llm_config.toml`）
+- `verbose`: 是否启用详细输出（默认False）
+
+**返回值**：
+- `(True, script_path)`: 成功时返回脚本路径
+- `(False, error_message)`: 失败时返回错误信息
+
+#### 2. convert_file - 使用脚本转换文件
+
+执行生成的转换器脚本，将日志文件转换为JSON格式。
+
+```python
+from handler.handler import convert_file
+
+# 基本用法：使用默认输出路径
+success, output_file = convert_file(
+    "converters/by_name/test_mask/test_mask_converter.py",
+    "data/input/test_mask.rpt"
+)
+if success:
+    print(f"转换成功: {output_file}")
+else:
+    print(f"转换失败: {output_file}")
+
+# 指定输出路径
+success, output_file = convert_file(
+    "converters/by_name/test_mask/test_mask_converter.py",
+    "data/input/test_mask.rpt",
+    output_path="output/json/custom_output.json"
+)
+```
+
+**参数说明**：
+- `script_path`: 转换器脚本路径（相对于项目根目录）
+- `input_file`: 待转换的原始日志文件路径（相对于项目根目录）
+- `output_path`: 转换后的JSON文件输出路径（可选，默认 `output/json/{filename}.json`）
+- `verbose`: 是否启用详细输出（默认False）
+
+**返回值**：
+- `(True, output_file_path)`: 成功时返回输出文件路径
+- `(False, error_message)`: 失败时返回错误信息
+
+#### 3. optimize_script - 根据反馈优化脚本
+
+根据评判反馈优化现有转换器脚本，支持自动格式推断。
+
+```python
+from handler.handler import optimize_script
+
+# 基本用法：快速模式优化
+success, optimized_script = optimize_script(
+    "feedback/critic_feedback.md",
+    "converters/by_name/test_mask/test_mask_converter.py"
+)
+if success:
+    print(f"优化成功: {optimized_script}")
+else:
+    print(f"优化失败: {optimized_script}")
+
+# 特定模式，启用详细输出
+success, optimized_script = optimize_script(
+    "feedback/critic_feedback.md",
+    "converters/by_name/test_mask/test_mask_converter.py",
+    mode="specific",
+    verbose=True
+)
+```
+
+**参数说明**：
+- `feedback_file`: 评判反馈文件路径（Markdown格式，相对于项目根目录）
+- `script_path`: 待优化的转换器脚本路径（相对于项目根目录）
+- `mode`: 优化模式，`"fast"`（快速，默认）或 `"specific"`（包含验证）
+- `output_path`: 优化后的脚本输出路径（可选，默认自动创建新版本）
+- `config_path`: LLM配置文件路径（可选）
+- `verbose`: 是否启用详细输出（默认False）
+
+**返回值**：
+- `(True, optimized_script_path)`: 成功时返回优化后的脚本路径
+- `(False, error_message)`: 失败时返回错误信息
+
+**自动格式推断功能**：
+- 如果代码中没有代码块标记，系统会自动：
+  1. 从转换器脚本路径推断原始输入文件路径
+  2. 使用格式分类器识别原始文件的格式类型
+  3. 根据格式类型自动选择对应的Agent（TabularAgent/KVAgent/DescriptionAgent）
+  4. 如果找不到原始文件，会从代码内容中推断格式类型
+
+### 使用示例
+
+完整的使用流程示例：
+
+```python
+from handler.handler import generate_script, convert_file, optimize_script
+
+# 1. 生成转换器脚本
+success, script_path = generate_script(
+    "data/desensitized/test_mask.rpt",
+    mode="fast",
+    verbose=True
+)
+if not success:
+    print(f"生成失败: {script_path}")
+    exit(1)
+
+print(f"脚本生成成功: {script_path}")
+
+# 2. 使用脚本转换文件
+success, output_file = convert_file(
+    script_path,
+    "data/input/test_mask.rpt",
+    verbose=True
+)
+if not success:
+    print(f"转换失败: {output_file}")
+    exit(1)
+
+print(f"转换成功: {output_file}")
+
+# 3. 根据反馈优化脚本
+success, optimized_script = optimize_script(
+    "feedback/critic_feedback.md",
+    script_path,
+    mode="specific",
+    verbose=True
+)
+if not success:
+    print(f"优化失败: {optimized_script}")
+    exit(1)
+
+print(f"优化成功: {optimized_script}")
+```
+
+### 测试
+
+使用 pytest 运行测试文件验证所有接口：
+
+```bash
+# 运行所有测试
+pytest handler/handler_test.py -v
+
+# 运行特定测试类
+pytest handler/handler_test.py::TestGenerateScript -v
+
+# 运行特定测试方法
+pytest handler/handler_test.py::TestGenerateScript::test_generate_script_fast_mode -v
+
+# 显示详细输出
+pytest handler/handler_test.py -v -s
+
+# 直接运行测试文件（使用pytest）
+python handler/handler_test.py
+```
+
+**测试说明**：
+- 测试使用 `data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt` 作为测试文件
+- 测试会自动创建测试反馈文件 `handler/test_feedback.md`
+- 测试包括三个主要接口的功能测试和错误处理测试
+- 测试还包括集成测试，验证完整的工作流程
+
+### 注意事项
+
+1. **路径格式**：所有路径参数都是相对于项目根目录的路径
+2. **错误处理**：所有函数都返回 `(bool, str)` 元组，便于统一错误处理
+3. **日志系统**：使用统一的日志系统，支持详细输出模式
+4. **版本管理**：自动处理文件版本，避免覆盖现有文件
+5. **格式推断**：`optimize_script` 支持自动格式推断，即使代码中没有代码块标记也能正常工作
 
 ## 测试 LLM 连接
 
 ```bash
 python -c "from log_parser_agent.core.llm_client import test_llm_connection; test_llm_connection()"
 ```
-
-
-python converters/final.py data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt output/json/FQGINE_DidnSidn_VofnChens_39540294_493204.json
 

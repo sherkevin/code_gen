@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from .cli import find_next_version_path
+from .core.utils.path_utils import find_next_version_path
 from .core.llm_client import create_llm
 from .core.agents import TabularAgent, KVAgent, DescriptionAgent
 from .core.tools.code_parser import (
@@ -19,6 +19,11 @@ from .core.tools.critic_parser import (
     has_feedback,
     get_feedback_summary
 )
+from .core.utils.logger import setup_logger, get_logger
+from .core.utils.path_utils import get_config_path
+import logging
+
+logger = get_logger(__name__)
 
 
 def main():
@@ -65,13 +70,20 @@ def main():
     
     args = parser.parse_args()
     
+    # 初始化日志系统
+    setup_logger(
+        name="critic",
+        log_level=logging.DEBUG if args.verbose else logging.INFO,
+        console_level=logging.DEBUG if args.verbose else logging.INFO
+    )
+    
     # 检查输入文件
     if not os.path.exists(args.converter_file):
-        print(f"错误: 转换器文件不存在: {args.converter_file}")
+        logger.error(f"转换器文件不存在: {args.converter_file}")
         sys.exit(1)
     
     if not os.path.exists(args.feedback):
-        print(f"错误: 反馈文件不存在: {args.feedback}")
+        logger.error(f"反馈文件不存在: {args.feedback}")
         sys.exit(1)
     
     # 读取转换器代码
@@ -79,7 +91,7 @@ def main():
         with open(args.converter_file, "r", encoding="utf-8") as f:
             original_code = f.read()
     except Exception as e:
-        print(f"错误: 无法读取转换器文件: {e}")
+        logger.error(f"无法读取转换器文件: {e}", exc_info=True)
         sys.exit(1)
     
     # 读取评判反馈
@@ -87,48 +99,44 @@ def main():
         with open(args.feedback, "r", encoding="utf-8") as f:
             feedback_content = f.read()
     except Exception as e:
-        print(f"错误: 无法读取反馈文件: {e}")
+        logger.error(f"无法读取反馈文件: {e}", exc_info=True)
         sys.exit(1)
     
     # 解析代码块
-    if args.verbose:
-        print("📋 [Critic] 解析代码块...")
+    logger.info("📋 [Critic] 解析代码块...")
     sections = parse_code_sections(original_code)
     
     if not sections:
-        print("⚠️  警告: 未找到代码块标记，代码可能不是由本系统生成的")
-        print("   提示: 代码块标记格式为 # SECTION: XXX_START / # SECTION: XXX_END")
+        logger.warning("⚠️  警告: 未找到代码块标记，代码可能不是由本系统生成的")
+        logger.info("   提示: 代码块标记格式为 # SECTION: XXX_START / # SECTION: XXX_END")
     
     # 解析评判反馈
-    if args.verbose:
-        print("📋 [Critic] 解析评判反馈...")
+    logger.info("📋 [Critic] 解析评判反馈...")
     feedback_dict = parse_critic_feedback(feedback_content)
     
     if not has_feedback(feedback_dict):
-        print("⚠️  警告: 未找到有效的评判反馈内容")
+        logger.warning("⚠️  警告: 未找到有效的评判反馈内容")
         sys.exit(1)
     
     if args.verbose:
-        print("📊 [Critic] 反馈摘要:")
-        print(get_feedback_summary(feedback_dict))
-        print()
+        logger.info("📊 [Critic] 反馈摘要:")
+        logger.info(get_feedback_summary(feedback_dict))
     
     # 初始化LLM
     try:
         # 确定配置文件路径
-        config_path = args.config
-        if not config_path:
-            current_file = os.path.abspath(__file__)
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(current_file)))
-            default_config = os.path.join(project_root, "config", "llm_config.toml")
-            if os.path.exists(default_config):
-                config_path = default_config
+        config_path = None
+        if args.config:
+            try:
+                config_path = str(get_config_path(args.config))
+            except FileNotFoundError:
+                logger.warning(f"指定的配置文件不存在: {args.config}，将使用默认配置")
+                config_path = None
         
         llm = create_llm(config_path)
-        if args.verbose:
-            print("✓ [Critic] LLM 初始化成功")
+        logger.info("✓ [Critic] LLM 初始化成功")
     except Exception as e:
-        print(f"✗ [Critic] LLM 初始化失败: {e}")
+        logger.error(f"✗ [Critic] LLM 初始化失败: {e}", exc_info=True)
         sys.exit(1)
     
     # 初始化Agents
@@ -140,15 +148,13 @@ def main():
     optimized_code = original_code
     optimized_sections = []
     
-    if args.verbose:
-        print("\n" + "=" * 60)
-        print("开始优化代码块")
-        print("=" * 60 + "\n")
+    logger.info("=" * 60)
+    logger.info("开始优化代码块")
+    logger.info("=" * 60)
     
     # 根据反馈优化对应的代码块
     if feedback_dict.get("table") and "table" in sections:
-        if args.verbose:
-            print("📊 [Critic] 优化表格代码块...")
+        logger.info("📊 [Critic] 优化表格代码块...")
         section_code = extract_section_code(optimized_code, "table")
         if section_code:
             optimized_section = tabular_agent.optimize_section(
@@ -160,8 +166,7 @@ def main():
             optimized_sections.append("table")
     
     if feedback_dict.get("kv") and "kv" in sections:
-        if args.verbose:
-            print("🔑 [Critic] 优化KV代码块...")
+        logger.info("🔑 [Critic] 优化KV代码块...")
         section_code = extract_section_code(optimized_code, "kv")
         if section_code:
             optimized_section = kv_agent.optimize_section(
@@ -173,8 +178,7 @@ def main():
             optimized_sections.append("kv")
     
     if feedback_dict.get("description") and "description" in sections:
-        if args.verbose:
-            print("📝 [Critic] 优化描述性代码块...")
+        logger.info("📝 [Critic] 优化描述性代码块...")
         section_code = extract_section_code(optimized_code, "description")
         if section_code:
             optimized_section = description_agent.optimize_section(
@@ -187,8 +191,7 @@ def main():
     
     # 如果有整体评价，所有Agent都参与优化
     if feedback_dict.get("overall"):
-        if args.verbose:
-            print("🌐 [Critic] 根据整体评价优化所有相关代码块...")
+        logger.info("🌐 [Critic] 根据整体评价优化所有相关代码块...")
         
         overall_feedback = feedback_dict["overall"]
         
@@ -238,31 +241,30 @@ def main():
         # 自动创建新版本
         output_path = find_next_version_path(args.converter_file)
         if output_path != args.converter_file:
-            if args.verbose:
-                print(f"信息: 自动创建新版本: {output_path}")
+            logger.info(f"信息: 自动创建新版本: {output_path}")
     
     # 保存优化后的代码
     try:
         output_dir = os.path.dirname(output_path)
         if output_dir and not os.path.exists(output_dir):
             os.makedirs(output_dir, exist_ok=True)
+            logger.debug(f"创建输出目录: {output_dir}")
         
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(optimized_code)
         
-        if args.verbose:
-            print("\n" + "=" * 60)
-            print("优化完成")
-            print("=" * 60)
+        logger.info("=" * 60)
+        logger.info("优化完成")
+        logger.info("=" * 60)
         
-        print(f"✓ [Critic] 代码优化成功: {output_path}")
+        logger.info(f"✓ [Critic] 代码优化成功: {output_path}")
         if optimized_sections:
-            print(f"   已优化的代码块: {', '.join(optimized_sections)}")
+            logger.info(f"   已优化的代码块: {', '.join(optimized_sections)}")
         else:
-            print("   注意: 未找到对应的代码块进行优化")
+            logger.warning("   注意: 未找到对应的代码块进行优化")
         
     except Exception as e:
-        print(f"✗ [Critic] 保存文件失败: {e}")
+        logger.error(f"✗ [Critic] 保存文件失败: {e}", exc_info=True)
         sys.exit(1)
 
 

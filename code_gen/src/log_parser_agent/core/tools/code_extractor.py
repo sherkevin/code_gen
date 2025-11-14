@@ -18,85 +18,136 @@ def extract_python_code(llm_response: str) -> str:
     # 移除前后空白
     content = llm_response.strip()
     
-    # 尝试提取markdown代码块
+    if not content:
+        return ""
+    
+    # 策略1: 优先提取markdown代码块
     # 匹配 ```python ... ``` 或 ``` ... ```
     code_block_pattern = r"```(?:python)?\s*\n(.*?)\n```"
     matches = re.findall(code_block_pattern, content, re.DOTALL)
     if matches:
         # 返回最后一个代码块（通常是最完整的）
-        return matches[-1].strip()
+        extracted = matches[-1].strip()
+        # 验证提取的代码是否包含Python关键字
+        if re.search(r'\b(import|from|def|class|if|for|while|try|except)\b', extracted):
+            return extracted
     
-    # 如果没有markdown代码块，尝试查找Python代码的开始标记
-    # 查找第一个def、import、class或"""（文档字符串开始）
-    python_start_patterns = [
-        r"(import\s+\w+)",
-        r"(from\s+\w+\s+import)",
-        r"(def\s+\w+)",
-        r"(class\s+\w+)",
-        r'("""[\s\S]*?""")',
-        r"('''[\s\S]*?''')",
-    ]
+    # 策略2: 逐行查找Python代码的开始位置
+    # 跳过所有包含中文标点的说明文字行
+    lines = content.split('\n')
+    code_start_idx = None
     
-    start_pos = None
-    for pattern in python_start_patterns:
-        match = re.search(pattern, content)
-        if match:
-            start_pos = match.start()
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        # 跳过空行
+        if not stripped:
+            continue
+        
+        # 检查是否是Python代码的开始
+        # 1. 以Python关键字开头（最可靠）
+        if re.match(r'^\s*(import|from|def|class|if|for|while|try|except|#|@)', stripped):
+            code_start_idx = i
             break
-    
-    if start_pos is not None:
-        # 从第一个Python关键字开始提取
-        code = content[start_pos:]
         
-        # 移除末尾可能的说明文字（查找最后一个有效的Python结构）
-        # 尝试找到最后一个完整的代码块
-        # 查找最后一个def、class或if __name__ == "__main__":
-        end_patterns = [
-            r'(if\s+__name__\s*==\s*["\']__main__["\']:[\s\S]*?)$',
-            r'(if\s+__name__\s*==\s*["\']__main__["\']:[\s\S]*?)(?=\n\n|\n[^\s])',
-        ]
+        # 2. 以引号开头（字符串或文档字符串）
+        if stripped.startswith(('"', "'")):
+            code_start_idx = i
+            break
         
-        for pattern in end_patterns:
-            match = re.search(pattern, code, re.MULTILINE)
-            if match:
-                code = code[:match.end()]
+        # 3. 不包含中文标点，且看起来像代码
+        if not any(c in stripped for c in ['，', '。', '：', '；', '（', '）', '【', '】', '《', '》']):
+            # 检查是否包含Python关键字或操作符
+            if re.search(r'\b(import|from|def|class|if|for|while|try|except|return|yield|pass|break|continue|raise|assert)\b', stripped) or \
+               re.search(r'[=+\-*/%<>!&|()[\]{}:;,]', stripped):
+                code_start_idx = i
                 break
+    
+    if code_start_idx is not None:
+        # 从第一个代码行开始提取
+        code_lines = lines[code_start_idx:]
         
-        # 移除末尾的非代码内容（如果最后几行不是有效的Python）
-        lines = code.split('\n')
-        cleaned_lines = []
-        in_code = False
-        
-        for i, line in enumerate(lines):
+        # 过滤掉代码中间混入的说明文字行
+        filtered_lines = []
+        for line in code_lines:
             stripped = line.strip()
+            # 跳过空行
+            if not stripped:
+                filtered_lines.append(line)
+                continue
             
-            # 跳过明显的说明文字行
-            if not in_code:
-                # 检查是否是Python代码的开始
-                if any(stripped.startswith(keyword) for keyword in ['import', 'from', 'def', 'class', '"', "'", '#']):
-                    in_code = True
-                    cleaned_lines.append(line)
-                elif stripped and not any(c in stripped for c in ['，', '。', '：', '；']):  # 跳过包含中文标点的行
-                    # 可能是代码，但需要检查
-                    if re.match(r'^[a-zA-Z_#\s"\'\[\]{}():,=]+$', stripped):
-                        in_code = True
-                        cleaned_lines.append(line)
-            else:
-                # 已经在代码中，继续添加
-                cleaned_lines.append(line)
-                
-                # 检查是否是代码的结束（遇到明显的说明文字）
-                if stripped and i < len(lines) - 1:
-                    # 如果下一行是明显的说明文字，停止
-                    next_line = lines[i + 1].strip() if i + 1 < len(lines) else ""
-                    if next_line and any(c in next_line for c in ['，', '。', '：', '；']) and not next_line.startswith('#'):
-                        # 检查当前行是否是代码的合理结束
-                        if any(stripped.endswith(end) for end in [':', ')', ']', '}', '"""', "'''"]):
-                            break
+            # 跳过明显的说明文字行（包含中文标点且不是注释）
+            if any(c in stripped for c in ['，', '。', '：', '；', '（', '）', '【', '】', '《', '》']):
+                if not stripped.startswith('#'):
+                    # 检查是否是代码的一部分（如字符串中的中文）
+                    # 如果不在引号内，则跳过
+                    if not (stripped.startswith(('"', "'")) or stripped.endswith(('"', "'"))):
+                        continue
+            
+            filtered_lines.append(line)
         
-        return '\n'.join(cleaned_lines) if cleaned_lines else code
+        # 查找代码的结束位置（从后往前查找）
+        code_end_idx = len(filtered_lines)
+        
+        for i in range(len(filtered_lines) - 1, -1, -1):
+            line = filtered_lines[i].strip()
+            if not line:
+                continue
+            
+            # 如果遇到明显的说明文字（包含中文标点且不是注释），停止
+            if any(c in line for c in ['，', '。', '：', '；', '（', '）', '【', '】']) and not line.startswith('#'):
+                # 检查上一行是否是代码的合理结束
+                if i > 0:
+                    prev_line = filtered_lines[i - 1].strip()
+                    if any(prev_line.endswith(end) for end in [':', ')', ']', '}', '"""', "'''", 'pass', 'break', 'continue', 'return']):
+                        code_end_idx = i
+                        break
+                else:
+                    code_end_idx = i
+                    break
+        
+        code_lines = filtered_lines[:code_end_idx]
+        extracted_code = '\n'.join(code_lines).strip()
+        
+        # 验证提取的代码是否有效（至少包含一个Python关键字）
+        if re.search(r'\b(import|from|def|class|if|for|while|try|except)\b', extracted_code):
+            return extracted_code
+    
+    # 策略3: 如果都找不到，尝试提取所有看起来像代码的行
+    code_lines = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        
+        # 跳过明显的说明文字行（包含中文标点且不是注释）
+        if any(c in stripped for c in ['，', '。', '：', '；', '（', '）', '【', '】', '《', '》']):
+            if not stripped.startswith('#'):
+                continue
+        
+        # 如果包含Python关键字或操作符，认为是代码
+        if re.search(r'\b(import|from|def|class|if|for|while|try|except|return|yield|pass|break|continue|raise|assert)\b', stripped) or \
+           re.search(r'[=+\-*/%<>!&|()[\]{}:;,]', stripped):
+            code_lines.append(line)
+    
+    if code_lines:
+        extracted = '\n'.join(code_lines).strip()
+        # 再次验证
+        if re.search(r'\b(import|from|def|class|if|for|while|try|except)\b', extracted):
+            return extracted
     
     # 如果都找不到，返回原始内容（让后续验证处理）
+    # 但先尝试移除明显的中文说明文字
+    cleaned_lines = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped and any(c in stripped for c in ['，', '。', '：', '；', '（', '）', '【', '】', '《', '》']):
+            if not stripped.startswith('#'):
+                continue
+        cleaned_lines.append(line)
+    
+    if cleaned_lines:
+        return '\n'.join(cleaned_lines).strip()
+    
     return content
 
 
@@ -120,5 +171,14 @@ def clean_code_response(response: str) -> str:
     if code.startswith('\xef\xbb\xbf'):
         code = code[3:]
     
+    # 最后检查：如果代码开头仍然包含中文标点，尝试移除第一行
+    lines = code.split('\n')
+    if lines:
+        first_line = lines[0].strip()
+        if first_line and any(c in first_line for c in ['，', '。', '：', '；', '（', '）', '【', '】', '《', '》']):
+            if not first_line.startswith('#'):
+                # 移除第一行，重新提取
+                code = '\n'.join(lines[1:]).strip()
+                code = extract_python_code(code)
+    
     return code.strip()
-

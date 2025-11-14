@@ -4,6 +4,7 @@
 from typing import Dict, Any, Optional
 
 from ..tools.code_validator import execute_and_validate, validate_generated_code
+from ..tools.code_extractor import clean_code_response
 
 
 class ValidatorAgent:
@@ -43,8 +44,12 @@ class ValidatorAgent:
         
         start_time = time.time()
         
+        # 确保代码已经被正确提取（二次保护）
+        # 如果代码包含中文标点，说明可能没有被正确提取
+        cleaned_code = clean_code_response(code)
+        
         # 使用确定性执行验证
-        validation_result = execute_and_validate(code, test_file_path)
+        validation_result = execute_and_validate(cleaned_code, test_file_path)
         
         elapsed_time = time.time() - start_time
         print(f"⏱️  [性能] 验证阶段耗时: {elapsed_time:.2f}秒")

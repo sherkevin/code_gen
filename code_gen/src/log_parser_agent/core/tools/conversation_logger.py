@@ -82,7 +82,9 @@ class ConversationLogger:
             
             return True
         except Exception as e:
-            print(f"⚠️ [对话记录] 保存失败: {e}")
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.warning(f"⚠️ [对话记录] 保存失败: {e}", exc_info=True)
             return False
     
     def get_log_file_path(self, input_file_path: str) -> str:

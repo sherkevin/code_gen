@@ -2,13 +2,14 @@
 键值对格式专用 Agent：专门处理键值对结构的日志文件
 """
 import time
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.language_models import BaseChatModel
 
 from ..tools import generate_code_template
 from ..tools.code_extractor import clean_code_response
 from ..memory import ConversationMemory
+from ..utils.logger import get_logger
 from ..templates.agents.kv.prompts import (
     KV_AGENT_SYSTEM_PROMPT,
     KV_AGENT_USER_PROMPT_TEMPLATE,
@@ -19,11 +20,13 @@ from ..templates.agents.critic.prompts import (
     CRITIC_OPTIMIZATION_PROMPT_TEMPLATE
 )
 
+logger = get_logger(__name__)
+
 
 class KVAgent:
     """键值对格式专用 Agent"""
 
-    def __init__(self, llm: BaseChatModel, memory: ConversationMemory = None):
+    def __init__(self, llm: BaseChatModel, memory: Optional[ConversationMemory] = None):
         """
         初始化键值对格式专用 Agent
 
@@ -37,8 +40,8 @@ class KVAgent:
     def generate(
         self, 
         analysis_result: Dict[str, Any],
-        validation_errors: list = None,
-        previous_code: str = None
+        validation_errors: Optional[list] = None,
+        previous_code: Optional[str] = None
     ) -> str:
         """
         生成专门处理键值对格式的 Python 代码
@@ -55,9 +58,9 @@ class KVAgent:
         is_correction_mode = validation_errors and previous_code
         
         if is_correction_mode:
-            print("🔑 [KV Agent] 开始修正代码...")
+            logger.info("🔑 [KV Agent] 开始修正代码...")
         else:
-            print("🔑 [KV Agent] 开始生成键值对格式专用代码...")
+            logger.info("🔑 [KV Agent] 开始生成键值对格式专用代码...")
 
         # 使用工具生成基础模板
         file_analysis = analysis_result["file_analysis"]
@@ -67,6 +70,8 @@ class KVAgent:
 
         # 使用专门的键值对优化逻辑
         if is_correction_mode:
+            # 类型断言：is_correction_mode 确保这两个参数不为 None
+            assert validation_errors is not None and previous_code is not None
             optimized_code = self._llm_correct_kv_code(
                 base_code, 
                 analysis_result,
@@ -76,7 +81,7 @@ class KVAgent:
         else:
             optimized_code = self._llm_optimize_kv_code(base_code, analysis_result)
 
-        print("✓ [KV Agent] 键值对专用代码生成完成")
+        logger.info("✓ [KV Agent] 键值对专用代码生成完成")
         return optimized_code
 
     def _llm_optimize_kv_code(self, base_code: str, analysis_result: Dict[str, Any]) -> str:
@@ -112,14 +117,14 @@ class KVAgent:
             start_time = time.time()
             response = self.llm.invoke(messages)
             elapsed_time = time.time() - start_time
-            print(f"⏱️  [KV Agent] LLM代码优化耗时: {elapsed_time:.2f}秒")
+            logger.debug(f"⏱️  [KV Agent] LLM代码优化耗时: {elapsed_time:.2f}秒")
 
             # 尝试计算token数量
             try:
                 from ..utils.token_counter import count_tokens
                 prompt_tokens = count_tokens(system_prompt + user_prompt)
                 response_tokens = count_tokens(response.content)
-                print(f"📊 [KV Agent] Token统计 - 输入: {prompt_tokens:,}, 输出: {response_tokens:,}")
+                logger.debug(f"📊 [KV Agent] Token统计 - 输入: {prompt_tokens:,}, 输出: {response_tokens:,}")
             except Exception:
                 pass
 
@@ -128,7 +133,7 @@ class KVAgent:
             return cleaned_code
 
         except Exception as e:
-            print(f"⚠️ [KV Agent] LLM优化失败: {e}，返回原始代码")
+            logger.warning(f"⚠️ [KV Agent] LLM优化失败: {e}，返回原始代码", exc_info=True)
             return base_code
 
     def _detect_hierarchy(self, pattern_info: Dict[str, Any]) -> bool:
@@ -202,14 +207,14 @@ class KVAgent:
             start_time = time.time()
             response = self.llm.invoke(messages)
             elapsed_time = time.time() - start_time
-            print(f"⏱️  [KV Agent] LLM代码修正耗时: {elapsed_time:.2f}秒")
+            logger.debug(f"⏱️  [KV Agent] LLM代码修正耗时: {elapsed_time:.2f}秒")
             
             # 提取纯代码
             cleaned_code = clean_code_response(response.content)
             return cleaned_code
             
         except Exception as e:
-            print(f"⚠️ [KV Agent] LLM修正失败: {e}，返回原始代码")
+            logger.warning(f"⚠️ [KV Agent] LLM修正失败: {e}，返回原始代码", exc_info=True)
             return base_code
     
     def optimize_section(self, section_code: str, feedback: str, full_code_context: str) -> str:
@@ -224,7 +229,7 @@ class KVAgent:
         Returns:
             优化后的代码块
         """
-        print("🔑 [KV Agent] 开始分块优化键值对代码...")
+        logger.info("🔑 [KV Agent] 开始分块优化键值对代码...")
         
         system_prompt = CRITIC_AGENT_SYSTEM_PROMPT
         
@@ -244,7 +249,7 @@ class KVAgent:
             start_time = time.time()
             response = self.llm.invoke(messages)
             elapsed_time = time.time() - start_time
-            print(f"⏱️  [KV Agent] 分块优化耗时: {elapsed_time:.2f}秒")
+            logger.debug(f"⏱️  [KV Agent] 分块优化耗时: {elapsed_time:.2f}秒")
             
             # 清理响应内容，移除可能的代码块标记
             optimized_code = response.content.strip()
@@ -260,5 +265,5 @@ class KVAgent:
             return optimized_code
             
         except Exception as e:
-            print(f"⚠️ [KV Agent] 分块优化失败: {e}，返回原始代码块")
+            logger.warning(f"⚠️ [KV Agent] 分块优化失败: {e}，返回原始代码块", exc_info=True)
             return section_code

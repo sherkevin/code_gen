@@ -2,7 +2,7 @@
 代码生成 Agent：基于分析结果生成完整 Python 脚本
 """
 import time
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.language_models import BaseChatModel
 
@@ -13,7 +13,7 @@ from ..memory import ConversationMemory
 class GeneratorAgent:
     """代码生成 Agent"""
     
-    def __init__(self, llm: BaseChatModel, memory: ConversationMemory = None):
+    def __init__(self, llm: BaseChatModel, memory: Optional[ConversationMemory] = None):
         """
         初始化代码生成 Agent
         
@@ -141,7 +141,14 @@ class GeneratorAgent:
             response = self.llm.invoke(messages)
             elapsed_time = time.time() - start_time
             print(f"⏱️  [性能] LLM调用耗时: {elapsed_time:.2f}秒")
-            code = response.content.strip()
+            
+            # 确保 response.content 是字符串类型
+            content = response.content
+            if isinstance(content, str):
+                code = content.strip()
+            else:
+                # 如果 content 是列表，提取第一个字符串元素
+                code = str(content[0]).strip() if content else ""
             
             # 移除可能的 markdown 代码块标记
             if code.startswith("```python"):
