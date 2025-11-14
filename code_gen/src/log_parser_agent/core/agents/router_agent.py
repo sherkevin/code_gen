@@ -5,6 +5,10 @@ from typing import Dict, Any, Literal
 from langchain_core.language_models import BaseChatModel
 
 from ..tools import analyze_file_structure, detect_pattern_type
+from ..templates.agents.router.prompts import (
+    ROUTER_AGENT_SYSTEM_PROMPT,
+    ROUTER_AGENT_USER_PROMPT_TEMPLATE
+)
 
 
 class RouterAgent:
@@ -19,18 +23,53 @@ class RouterAgent:
         """
         self.llm = llm
 
-    def route(self, file_path: str) -> Dict[str, Any]:
+    def route(self, file_path: str, analysis_result: Dict[str, Any] = None) -> Dict[str, Any]:
         """
-        根据文件格式进行路由选择
+        根据文件格式进行路由选择（基于分析结果）
 
         Args:
             file_path: 文件路径
+            analysis_result: 分析Agent的结果（优先使用）
 
         Returns:
             路由结果，包含格式类型和推荐的Agent
         """
-        print("🔀 [路由 Agent] 开始分析文件格式...")
+        print("🔀 [路由 Agent] 开始路由选择...")
 
+        # 优先使用分析结果
+        if analysis_result and "pattern_info" in analysis_result:
+            pattern_type = analysis_result["pattern_info"].get("pattern_type", "")
+            
+            # 将pattern_type映射到format_type
+            format_type_mapping = {
+                "key_value": "key_value",
+                "tabular": "tabular",
+                "descriptive": "description",
+                "mixed": "unknown"  # 混合格式需要特殊处理
+            }
+            
+            format_type = format_type_mapping.get(pattern_type, "unknown")
+            
+            if format_type != "unknown":
+                print(f"✓ [路由 Agent] 基于分析结果路由: {pattern_type} -> {format_type}")
+                
+                # 根据格式类型确定推荐的Agent
+                agent_type = self._get_agent_for_format(format_type)
+                
+                result = {
+                    "format_type": format_type,
+                    "agent_type": agent_type,
+                    "file_analysis": analysis_result.get("file_analysis", {}),
+                    "confidence": 0.9,  # 基于分析结果的置信度较高
+                    "based_on_analysis": True
+                }
+                
+                print(f"✓ [路由 Agent] 路由完成: {format_type} -> {agent_type}")
+                return result
+        
+        # 如果没有分析结果或分析结果不明确，使用快速检测
+        print("🔀 [路由 Agent] 使用快速格式检测...")
+        
         # 使用工具进行基础分析
         file_analysis = analyze_file_structure(file_path)
         lines = file_analysis.get("sample_lines", [])
@@ -49,10 +88,11 @@ class RouterAgent:
             "format_type": format_type,
             "agent_type": agent_type,
             "file_analysis": file_analysis,
-            "confidence": self._calculate_confidence(format_type, lines)
+            "confidence": self._calculate_confidence(format_type, lines),
+            "based_on_analysis": False
         }
 
-        print(f"✓ [路由 Agent] 格式识别完成: {format_type} -> {agent_type}")
+        print(f"✓ [路由 Agent] 路由完成: {format_type} -> {agent_type}")
         return result
 
     def _quick_format_detection(self, lines: list) -> str:
@@ -112,24 +152,14 @@ class RouterAgent:
         """使用LLM进行深入格式分析"""
         import time
 
-        system_prompt = """你是一个文件格式分析专家。你的任务是分析日志文件的格式类型。
-
-请根据文件内容判断属于以下哪种格式：
-1. tabular - 主要包含表格数据，使用+、-、|等符号构成表格
-2. key_value - 主要包含键值对格式，如"key: value"或"key = value"
-3. description - 主要是描述性文本、句子或段落
-
-请只返回格式类型，不要其他解释。"""
+        system_prompt = ROUTER_AGENT_SYSTEM_PROMPT
 
         # 准备分析数据
         sample_content = "\n".join(lines[:30])  # 只分析前30行
 
-        user_prompt = f"""请分析以下文件内容的格式类型：
-
-文件内容预览：
-{sample_content}
-
-请返回格式类型（tabular/key_value/description）："""
+        user_prompt = ROUTER_AGENT_USER_PROMPT_TEMPLATE.format(
+            content_preview=sample_content
+        )
 
         try:
             from langchain_core.messages import SystemMessage, HumanMessage

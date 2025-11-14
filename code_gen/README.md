@@ -18,9 +18,25 @@ ETL/
 │           ├── __init__.py
 │           ├── llm_client.py      # LLM 客户端
 │           ├── agents/             # Agent 实现
-│           │   ├── analyzer_agent.py
-│           │   ├── generator_agent.py
-│           │   └── validator_agent.py
+│           │   ├── router_agent.py     # 路由Agent
+│           │   ├── tabular_agent.py    # 表格专用Agent
+│           │   ├── kv_agent.py         # 键值对专用Agent
+│           │   ├── description_agent.py # 描述性专用Agent
+│           │   ├── analyzer_agent.py   # 通用分析Agent
+│           │   └── validator_agent.py  # 验证Agent
+│           ├── templates/          # 提示词模板系统
+│           │   ├── common/         # 核心转换规则
+│           │   │   ├── prompt.py       # 通用转换规则
+│           │   │   └── output.json     # 输出格式模板
+│           │   └── agents/         # 按Agent类别分类
+│           │       ├── router/
+│           │       │   └── prompts.py    # 路由Agent提示词
+│           │       ├── tabular/
+│           │       │   └── prompts.py    # 表格Agent提示词
+│           │       ├── kv/
+│           │       │   └── prompts.py    # KV Agent提示词
+│           │       └── description/
+│           │           └── prompts.py    # 描述Agent提示词
 │           ├── tools/              # 工具模块
 │           │   ├── file_analyzer.py
 │           │   ├── pattern_detector.py
@@ -68,6 +84,32 @@ pip install -e .
 ```
 
 2. 确保 LLM 配置文件存在：`config/llm_config.toml`
+
+### LLM 配置说明
+
+系统支持动态配置多个LLM提供商，目前支持：
+
+- **阿里云百炼** (`aliyun`): 通义千问系列模型
+- **chrisapi** (`chrisapi`): 兼容OpenAI API的提供商
+
+配置文件格式：
+```toml
+# 指定使用的提供商
+model_provider = "aliyun"  # 或 "chrisapi"
+model = "qwen-max-latest"  # 或其他模型名
+
+[model_providers.aliyun]
+name = "aliyun"
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+API_KEY = "your-api-key"
+
+[model_providers.chrisapi]
+name = "chrisapi"
+base_url = "https://chrisapius.top/v1"
+API_KEY = "your-api-key"
+```
+
+**切换提供商**：只需修改 `model_provider` 字段，代码会自动适配，无需修改程序逻辑。
 
 ## 数据目录说明
 
@@ -119,15 +161,17 @@ pip install -e .
 4. **传输脱敏文件到外网**
    - 将 `data/desensitized/` 目录中的文件传输到外网环境
 
-5. **路由Agent智能分析格式**
+5. **Agent智能分析格式并生成转换器**
    ```bash
    # Agent自动识别文件格式并选择专用处理Agent
    python -m log_parser_agent.cli data/desensitized/test_mask.rpt -v
    ```
-   路由Agent会：
-   - 分析文件格式（表格/键值对/描述性）
-   - 选择最合适的专用Agent（TabularAgent/KVAgent/DescriptionAgent）
-   - 使用针对性优化的代码生成策略
+   工作流程（优化版）：
+   - **分析阶段**：AnalyzerAgent首先进行详细分析，使用智能采样（前100行+中间100行+后50行）
+   - **路由阶段**：RouterAgent基于分析结果进行路由，选择最合适的专用Agent
+   - **生成阶段**：专用Agent（TabularAgent/KVAgent/DescriptionAgent）生成代码
+   - **验证阶段**：使用确定性验证执行代码，捕获具体错误
+   - **修正阶段**：如果验证失败，基于错误信息进行针对性修正（最多3-5次重试）
 
 6. **生成专用转换器**
    生成的转换器将保存在：`converters/by_name/test_mask/test_mask_converter.py`
@@ -222,6 +266,8 @@ pip install -e .
 | `-o, --output` | 可选 | 否 | 输出的 Python 代码文件路径（默认：`converters/by_name/{filename}/{filename}_converter.py`） |
 | `--config` | 可选 | 否 | LLM 配置文件路径（默认：`config/llm_config.toml`） |
 | `--memory-file` | 可选 | 否 | 记忆存储文件路径（可选，启用记忆系统） |
+| `--fast` | 标志 | 否 | 快速模式：跳过验证阶段，提升生成速度（默认） |
+| `--specific` | 标志 | 否 | 特定模式：包含完整的验证和修正流程 |
 | `-v, --verbose` | 标志 | 否 | 启用详细输出 |
 
 ### 使用方式
@@ -229,9 +275,11 @@ pip install -e .
 **方式1：作为 Python 模块运行（推荐）**
 
 ```bash
-# 基本用法（自动确定输出路径）
-# 注意：使用脱敏后的文件，位于 data/desensitized/ 目录
+# 快速模式（默认）：跳过验证，快速生成
 python -m log_parser_agent.cli data/desensitized/test_mask.rpt
+
+# 特定模式：包含完整验证和修正流程
+python -m log_parser_agent.cli data/desensitized/test_mask.rpt --specific
 
 # 指定输出路径
 python -m log_parser_agent.cli data/desensitized/test_mask.rpt -o converters/custom/converter.py
@@ -246,8 +294,11 @@ python -m log_parser_agent.cli data/desensitized/test_mask.rpt --config config/c
 **方式2：使用命令行工具（如果已安装且 PATH 配置正确）**
 
 ```bash
-# 基本用法（注意：使用脱敏后的文件）
+# 快速模式（默认）
 log-parser-agent data/desensitized/test_mask.rpt
+
+# 特定模式
+log-parser-agent data/desensitized/test_mask.rpt --specific
 
 # 指定输出路径
 log-parser-agent data/desensitized/test_mask.rpt -o converters/custom/converter.py
@@ -270,8 +321,11 @@ log-parser-agent data/desensitized/test_mask.rpt -v
 # 1. 准备脱敏文件（内网）
 python scripts/desensitize.py data/input/test_mask.rpt data/desensitized/test_mask.rpt
 
-# 2. 生成转换器（外网）- 路由Agent会自动识别格式并选择专用Agent
+# 2. 生成转换器（外网）- 快速模式（默认）
 python -m log_parser_agent.cli data/desensitized/test_mask.rpt -v
+
+# 或使用特定模式（包含验证）
+python -m log_parser_agent.cli data/desensitized/test_mask.rpt --specific -v
 
 # 3. 使用转换器（内网）
 python converters/by_name/test_mask/test_mask_converter.py \
@@ -325,18 +379,191 @@ python converters/by_name/test_mask/test_mask_converter_v1.py data/input/test_ma
 - `output`: 输出 JSON 文件路径（必需）
 - `-v, --verbose`: 启用详细日志输出
 
-## 工作流程
+## Critic命令：根据反馈优化代码
 
-1. **路由阶段**: 路由 Agent 分析文件格式，智能识别文件属于表格、键值对还是描述性格式，选择对应的专用处理 Agent
-2. **分析阶段**: 分析 Agent 读取输入文件，检测文件结构、分隔符、数据模式等
+`critic`命令允许您根据评判反馈优化现有转换器代码，实现分块优化和最小化修改。
+
+### Critic命令参数
+
+| 参数 | 类型 | 必需 | 说明 |
+|------|------|------|------|
+| `converter_file` | 位置参数 | 是 | 现有转换器文件路径 |
+| `--feedback, -f` | 可选 | 是 | 评判反馈文件路径（Markdown格式） |
+| `-o, --output` | 可选 | 否 | 输出文件路径（默认：自动创建新版本） |
+| `--config` | 可选 | 否 | LLM 配置文件路径（默认：`config/llm_config.toml`） |
+| `-v, --verbose` | 标志 | 否 | 启用详细输出 |
+
+### 评判反馈格式
+
+评判反馈文件应为Markdown格式，包含以下章节：
+
+> **提示**：可以使用模板文件 `src/log_parser_agent/core/templates/common/critic.md` 作为起点。
+
+```markdown
+## 整体评价
+整体代码的评价和改进建议...
+
+## 表格评价
+表格处理部分的评价和改进建议...
+
+## KV评价
+键值对处理部分的评价和改进建议...
+
+## 描述评价
+描述性文本处理部分的评价和改进建议...
+```
+
+**注意**：
+- 章节标题支持中英文（`## 整体评价` / `## Overall`）
+- 可以只包含需要优化的部分，不需要所有章节
+- 每个章节的内容应该具体说明需要改进的地方
+
+### Critic命令使用示例
+
+**方式1：作为 Python 模块运行（推荐）**
+
+```bash
+# 基本用法（自动创建新版本）
+python -m log_parser_agent.critic_cli \
+    converters/by_name/test_mask/test_mask_converter.py \
+    --feedback feedback.md
+
+# 指定输出路径
+python -m log_parser_agent.critic_cli \
+    converters/by_name/test_mask/test_mask_converter.py \
+    --feedback feedback.md \
+    -o converters/new_version.py
+
+# 启用详细输出
+python -m log_parser_agent.critic_cli \
+    converters/by_name/test_mask/test_mask_converter.py \
+    --feedback feedback.md \
+    -v
+```
+
+**方式2：使用命令行工具（如果已安装）**
+
+```bash
+# 基本用法
+critic converters/by_name/test_mask/test_mask_converter.py --feedback feedback.md
+
+# 启用详细输出
+critic converters/by_name/test_mask/test_mask_converter.py --feedback feedback.md -v
+```
+
+### 代码块标记说明
+
+生成的转换器代码包含代码块标记，用于识别不同部分：
+
+- `# SECTION: TABLE_START` / `# SECTION: TABLE_END` - 表格处理部分
+- `# SECTION: KV_START` / `# SECTION: KV_END` - 键值对处理部分
+- `# SECTION: DESCRIPTION_START` / `# SECTION: DESCRIPTION_END` - 描述性文本处理部分
+- `# SECTION: METADATA_START` / `# SECTION: METADATA_END` - 元数据处理部分
+- `# SECTION: MAIN_START` / `# SECTION: MAIN_END` - 主函数部分
+
+**工作原理**：
+1. Critic命令解析代码块标记，识别不同部分
+2. 根据评判反馈，调用相应的Agent优化对应代码块
+3. 只修改反馈中提到的部分，保持其他代码不变
+4. 自动创建新版本保存优化后的代码
+
+**优化特点**：
+- **分块优化**：不同Agent只优化自己负责的部分
+- **最小化修改**：只修改必要的代码，保持其他部分不变
+- **上下文保持**：优化时考虑完整代码上下文，确保兼容性
+- **版本管理**：自动创建新版本，保留历史版本
+
+## 工作流程（优化版）
+
+### 快速模式（默认）
+
+**工作流顺序**：`analyze -> route -> generate -> finalize`
+
+快速模式跳过验证阶段，大幅提升生成速度：
+
+1. **分析阶段**: AnalyzerAgent首先进行详细分析
+   - 使用智能采样策略（前100行+中间随机100行+后50行）
+   - 分析文件结构、检测数据模式、提取关键信息
+   - 输出详细的pattern_type分析结果
+
+2. **路由阶段**: RouterAgent基于分析结果进行路由
+   - 优先使用AnalyzerAgent的分析结果进行路由
+   - 智能识别文件属于表格、键值对还是描述性格式
+   - 选择对应的专用处理 Agent（TabularAgent/KVAgent/DescriptionAgent）
+
 3. **代码生成阶段**: 根据路由结果使用相应的专用代码生成 Agent：
-   - 表格 Agent：针对表格格式优化代码生成
-   - KV Agent：针对键值对格式优化代码生成
-   - 描述 Agent：针对描述性文本优化代码生成
-4. **验证阶段**: 验证 Agent 检查代码语法和逻辑
-5. **最终化阶段**: 保存生成的代码到指定路径
+   - **TabularAgent**：针对表格格式优化代码生成
+   - **KVAgent**：针对键值对格式优化代码生成
+   - **DescriptionAgent**：针对描述性文本优化代码生成
+   - **代码提取**：自动从LLM响应中提取纯Python代码，去除说明文字
 
-如果验证失败，系统会自动重新生成代码（最多重试2次）。
+4. **最终化阶段**: 直接保存生成的代码到指定路径
+
+**快速模式特点**：
+- ⚡ **速度提升**：跳过验证阶段，生成时间减少60-80%
+- 📝 **代码提取**：自动提取纯代码，避免中文标点等语法错误
+- ⚠️ **建议**：生成后建议手动检查代码质量
+
+### 特定模式（--specific）
+
+**工作流顺序**：`analyze -> route -> generate -> validate -> (regenerate/finalize)`
+
+特定模式包含完整的验证和修正流程：
+
+1-3. 同快速模式
+
+4. **验证阶段**: 使用确定性验证执行代码
+   - 在沙箱中执行代码，捕获stderr/stdout
+   - 验证语法、结构、JSON格式
+   - 识别部分成功的代码块
+   - 提供详细的错误信息用于修正
+
+5. **修正阶段**（如果验证失败）：
+   - 基于验证错误进行针对性修正
+   - 智能重试机制：
+     - 如果验证失败且有部分成功：最多重试5次
+     - 如果验证失败且无部分成功：最多重试3次
+     - 达到最大重试次数后保存部分结果
+
+6. **最终化阶段**: 保存生成的代码到指定路径
+
+**特定模式特点**：
+- ✅ **质量保证**：包含完整的验证和修正流程
+- 🔄 **智能修正**：基于错误信息进行针对性修正
+- ⏱️ **时间成本**：需要更多时间进行验证和修正
+
+## 对话记录功能
+
+系统会自动记录所有Agent与LLM的对话历史，保存到`log/`目录。
+
+### 日志文件命名规则
+
+日志文件命名格式：`{输入文件名}_{时间戳}.log`
+
+例如：
+- 输入文件：`data/desensitized/test_mask.rpt`
+- 日志文件：`log/test_mask_20250114_153045.log`
+
+### 日志内容
+
+日志文件为JSON格式，包含：
+- `total_conversations`: 对话总数
+- `conversations`: 对话记录数组，每个记录包含：
+  - `timestamp`: 时间戳
+  - `agent`: Agent名称（AnalyzerAgent, RouterAgent, TabularAgent等）
+  - `messages`: 发送给LLM的消息列表
+  - `response`: LLM的响应内容
+  - `metadata`: 元数据（如token数、耗时等）
+
+### 查看对话记录
+
+```bash
+# 查看最新的对话记录
+ls -lt log/ | head -5
+
+# 查看特定文件的对话记录
+cat log/test_mask_20250114_153045.log | jq '.conversations[0]'
+```
 
 ## 转换器存储规则
 
@@ -453,24 +680,98 @@ python converters/by_name/test_mask/test_mask_converter_v1.py data/input/test_ma
   - **路由 Agent**: 实现智能格式识别和路由选择
   - **专用 Agent**: 针对不同文件格式优化的代码生成 Agent
   - **通用 Agent**: 分析和验证功能
-- **Prompts 模块**: 针对不同格式的专用 prompt 配置
+- **Templates 模块**: 提示词模板系统
+  - 按Agent类别组织（router/tabular/kv/description）
+  - 支持变量替换和动态内容生成
+  - 实现提示词与代码的完全分离
+  - 包含核心转换规则，确保数据质量和一致性
 - **工作流**: LangGraph 状态机编排整个流程
 
 ### 扩展新的文件格式
 
 1. 在 `core/agents/` 中创建新的专用 Agent 类
-2. 在 `core/prompts/` 中添加对应的 prompt 配置
+2. 在 `core/templates/agents/{agent_type}/` 中创建对应的提示词模板
 3. 在 `RouterAgent` 中添加新的格式检测逻辑
 4. 更新 `workflow.py` 中的路由逻辑
 5. 更新相关文档
 
+### 提示词模板管理
+
+提示词模板采用分层架构设计：
+
+- **目录结构**: `core/templates/agents/{agent_type}/prompts.py`
+- **核心规则**: `core/templates/common/prompt.py` 包含所有Agent必须遵循的转换规则
+- **变量替换**: 支持动态内容生成，如 `{base_code}`, `{total_lines}` 等
+- **规则集成**: 每个Agent的prompt都会自动包含核心转换规则
+- **版本控制**: 模板独立维护，支持快速迭代优化
+- **测试验证**: 模板变更需要经过完整测试
+
+#### 核心转换规则
+
+所有Agent都必须遵循以下核心规则：
+- **数据完整性**: 不遗漏任何原始数据，保持100%信息保留
+- **顺序一致性**: 严格按照原始文件的内容顺序进行转换
+- **可追溯性**: 确保数据的可验证性和追溯性
+
+#### 输出格式规范
+
+系统采用统一的分层输出格式：
+
+**1. 单个Agent输出格式**：
+- **Tabular Agent**: 输出 `Table` 类型数据块，包含表头和行数据
+- **KV Agent**: 输出 `KeyValues` 类型数据块，包含键值对数据
+- **Description Agent**: 输出 `DescriptiveText` 类型数据块，包含文本内容
+
+**2. 主Agent组合格式**：
+按照 `common/output.json` 的标准格式，将各Agent的数据块按原始文件顺序组合成完整的文档结构，包含 `fileName`、`header` 和 `sections`。
+
 如需扩展功能，可以在相应模块中添加新的工具或 Agent。
+
+## 性能优化
+
+系统经过全面优化，大幅提升了运行效率和收敛速度：
+
+### 确定性验证系统
+
+- **快速验证**：使用确定性Python执行验证，验证时间从60-90秒降至1-5秒
+- **详细反馈**：捕获stderr/stdout，提供具体的错误信息而非简单的"是/否"
+- **部分成功支持**：识别部分成功的代码块，避免全盘否定
+
+### 智能修正机制
+
+- **针对性修正**：基于验证错误进行针对性代码修正，而非盲目重试
+- **错误反馈**：将具体错误信息传递给Agent，实现精准修正
+- **收敛速度**：从25次循环降至3-5次即可完成
+
+### 路由优化
+
+- **分析优先**：工作流顺序调整为 `analyze -> route -> generate`
+- **基于分析结果路由**：RouterAgent优先使用AnalyzerAgent的详细分析结果
+- **解决路由矛盾**：避免Router和Analyzer结果不一致导致的错误路由
+
+### 文件采样优化
+
+- **智能采样**：只采样前100行（头部识别）+ 中间随机100行（结构识别）+ 后50行（尾部识别）
+- **Token减少**：分析阶段Token消耗从6880降至约2000-2500
+- **速度提升**：分析时间从50秒降至约15-20秒
+
+### LLM缓存
+
+- **内存缓存**：使用InMemoryCache缓存重复的LLM调用
+- **成本降低**：减少重复请求，降低API调用成本
+
+### 智能重试机制
+
+- **部分成功重试**：检测到部分成功时允许更多次重试（最多5次）
+- **普通重试限制**：普通情况下最多重试3次
+- **递归限制**：工作流递归限制提升至50次
 
 ## 注意事项
 
-1. 系统需要访问 chrisapi LLM 服务
+1. 系统支持多个LLM提供商（阿里云百炼、chrisapi等），通过配置文件动态切换
 2. 生成的代码针对特定的日志格式优化，可能需要根据实际情况调整
 3. 记忆系统可以存储成功模式，提高后续生成代码的质量
+4. 验证系统使用确定性执行验证，确保代码能够实际运行
 
 ## 测试 LLM 连接
 

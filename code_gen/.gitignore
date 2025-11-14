@@ -36,6 +36,7 @@ env/
 !package*.json
 .memory/
 memory.json
+Critic/*
 
 # 生成的转换器（可选，如果不希望提交）
 # converters/

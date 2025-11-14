@@ -7,7 +7,17 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.language_models import BaseChatModel
 
 from ..tools import generate_code_template
+from ..tools.code_extractor import clean_code_response
 from ..memory import ConversationMemory
+from ..templates.agents.kv.prompts import (
+    KV_AGENT_SYSTEM_PROMPT,
+    KV_AGENT_USER_PROMPT_TEMPLATE,
+    KV_AGENT_CORRECTION_PROMPT_TEMPLATE
+)
+from ..templates.agents.critic.prompts import (
+    CRITIC_AGENT_SYSTEM_PROMPT,
+    CRITIC_OPTIMIZATION_PROMPT_TEMPLATE
+)
 
 
 class KVAgent:
@@ -24,17 +34,30 @@ class KVAgent:
         self.llm = llm
         self.memory = memory
 
-    def generate(self, analysis_result: Dict[str, Any]) -> str:
+    def generate(
+        self, 
+        analysis_result: Dict[str, Any],
+        validation_errors: list = None,
+        previous_code: str = None
+    ) -> str:
         """
         生成专门处理键值对格式的 Python 代码
 
         Args:
             analysis_result: 分析结果（来自 AnalyzerAgent）
+            validation_errors: 验证错误列表（用于修正模式）
+            previous_code: 上一次生成的代码（用于修正模式）
 
         Returns:
             Python 代码字符串
         """
-        print("🔑 [KV Agent] 开始生成键值对格式专用代码...")
+        # 判断是否为修正模式
+        is_correction_mode = validation_errors and previous_code
+        
+        if is_correction_mode:
+            print("🔑 [KV Agent] 开始修正代码...")
+        else:
+            print("🔑 [KV Agent] 开始生成键值对格式专用代码...")
 
         # 使用工具生成基础模板
         file_analysis = analysis_result["file_analysis"]
@@ -43,31 +66,22 @@ class KVAgent:
         base_code = generate_code_template(file_analysis, pattern_info)
 
         # 使用专门的键值对优化逻辑
-        optimized_code = self._llm_optimize_kv_code(base_code, analysis_result)
+        if is_correction_mode:
+            optimized_code = self._llm_correct_kv_code(
+                base_code, 
+                analysis_result,
+                validation_errors,
+                previous_code
+            )
+        else:
+            optimized_code = self._llm_optimize_kv_code(base_code, analysis_result)
 
         print("✓ [KV Agent] 键值对专用代码生成完成")
         return optimized_code
 
     def _llm_optimize_kv_code(self, base_code: str, analysis_result: Dict[str, Any]) -> str:
         """使用 LLM 优化键值对格式代码"""
-        system_prompt = """你是一个专业的 Python 开发专家，专门处理键值对格式的日志文件转换。
-
-你的任务是优化和增强键值对格式日志文件转换为 JSON 的转换代码。
-
-键值对格式特点：
-1. 数据以"key: value"或"key = value"格式呈现
-2. 通常有层次结构，不同缩进表示不同层级
-3. 可能包含嵌套对象或数组
-4. 值类型多样：字符串、数字、布尔值、列表等
-
-优化重点：
-1. 正确解析键值对，支持多种分隔符（:、=、->等）
-2. 处理缩进和层次结构
-3. 智能识别数据类型（字符串、数字、布尔值等）
-4. 处理多行值和复杂值格式
-5. 保持键值对的完整性和结构
-
-请基于以下分析结果优化代码："""
+        system_prompt = KV_AGENT_SYSTEM_PROMPT
 
         # 提取键值对相关信息
         file_analysis = analysis_result["file_analysis"]
@@ -82,17 +96,12 @@ class KVAgent:
             "sample_structure": self._extract_kv_structure(pattern_info)
         }
 
-        user_prompt = f"""请优化以下键值对格式转换代码：
-
-文件分析信息：
-- 文件总行数: {file_analysis.get('total_lines', 0)}
-- 检测到的分隔符: {file_analysis.get('delimiters', [])}
-- 键值对摘要: {kv_summary}
-
-原始代码模板：
-{base_code}
-
-请生成优化后的完整Python代码，专门处理键值对格式文件。"""
+        user_prompt = KV_AGENT_USER_PROMPT_TEMPLATE.format(
+            total_lines=file_analysis.get('total_lines', 0),
+            delimiters=file_analysis.get('delimiters', []),
+            kv_summary=kv_summary,
+            base_code=base_code
+        )
 
         try:
             messages = [
@@ -114,7 +123,9 @@ class KVAgent:
             except Exception:
                 pass
 
-            return response.content
+            # 提取纯代码
+            cleaned_code = clean_code_response(response.content)
+            return cleaned_code
 
         except Exception as e:
             print(f"⚠️ [KV Agent] LLM优化失败: {e}，返回原始代码")
@@ -163,3 +174,91 @@ class KVAgent:
         kv_pairs = pattern_info.get("key_value_pairs", [])[:5]
         sample_lines = pattern_info.get("sample_lines", [])[:5]
         return "\n".join(sample_lines)
+    
+    def _llm_correct_kv_code(
+        self, 
+        base_code: str, 
+        analysis_result: Dict[str, Any],
+        validation_errors: list,
+        previous_code: str
+    ) -> str:
+        """使用 LLM 修正键值对格式代码"""
+        system_prompt = KV_AGENT_SYSTEM_PROMPT
+        
+        # 格式化错误信息
+        errors_text = "\n".join([f"- {error}" for error in validation_errors[:10]])
+        
+        user_prompt = KV_AGENT_CORRECTION_PROMPT_TEMPLATE.format(
+            previous_code=previous_code[:2000],
+            validation_errors=errors_text
+        )
+        
+        try:
+            messages = [
+                SystemMessage(content=system_prompt),
+                HumanMessage(content=user_prompt),
+            ]
+            
+            start_time = time.time()
+            response = self.llm.invoke(messages)
+            elapsed_time = time.time() - start_time
+            print(f"⏱️  [KV Agent] LLM代码修正耗时: {elapsed_time:.2f}秒")
+            
+            # 提取纯代码
+            cleaned_code = clean_code_response(response.content)
+            return cleaned_code
+            
+        except Exception as e:
+            print(f"⚠️ [KV Agent] LLM修正失败: {e}，返回原始代码")
+            return base_code
+    
+    def optimize_section(self, section_code: str, feedback: str, full_code_context: str) -> str:
+        """
+        根据反馈优化代码块（分块优化模式）
+        
+        Args:
+            section_code: 需要优化的代码块
+            feedback: 评判反馈内容
+            full_code_context: 完整代码上下文
+            
+        Returns:
+            优化后的代码块
+        """
+        print("🔑 [KV Agent] 开始分块优化键值对代码...")
+        
+        system_prompt = CRITIC_AGENT_SYSTEM_PROMPT
+        
+        user_prompt = CRITIC_OPTIMIZATION_PROMPT_TEMPLATE.format(
+            section_type="键值对处理部分 (KV)",
+            full_code_context=full_code_context[:3000],  # 限制上下文长度
+            section_code=section_code,
+            feedback=feedback
+        )
+        
+        try:
+            messages = [
+                SystemMessage(content=system_prompt),
+                HumanMessage(content=user_prompt),
+            ]
+            
+            start_time = time.time()
+            response = self.llm.invoke(messages)
+            elapsed_time = time.time() - start_time
+            print(f"⏱️  [KV Agent] 分块优化耗时: {elapsed_time:.2f}秒")
+            
+            # 清理响应内容，移除可能的代码块标记
+            optimized_code = response.content.strip()
+            # 移除可能的markdown代码块标记
+            if optimized_code.startswith("```python"):
+                optimized_code = optimized_code[9:]
+            if optimized_code.startswith("```"):
+                optimized_code = optimized_code[3:]
+            if optimized_code.endswith("```"):
+                optimized_code = optimized_code[:-3]
+            optimized_code = optimized_code.strip()
+            
+            return optimized_code
+            
+        except Exception as e:
+            print(f"⚠️ [KV Agent] 分块优化失败: {e}，返回原始代码块")
+            return section_code

@@ -3,6 +3,10 @@
 """
 import ast
 import sys
+import subprocess
+import tempfile
+import os
+import json
 from typing import Dict, List, Tuple, Any, Optional
 
 
@@ -181,4 +185,132 @@ def validate_generated_code(code: str) -> Dict[str, Any]:
         report["warnings"].append("代码缺少必要的组件")
     
     return report
+
+
+def execute_and_validate(
+    code: str, 
+    test_file_path: Optional[str] = None,
+    timeout: int = 30
+) -> Dict[str, Any]:
+    """
+    执行代码并验证输出
+    
+    Args:
+        code: Python代码字符串
+        test_file_path: 测试文件路径（如果代码需要输入文件）
+        timeout: 执行超时时间（秒）
+        
+    Returns:
+        验证结果字典，包含：
+        - overall_valid: 是否完全有效
+        - syntax_valid: 语法是否有效
+        - execution_success: 执行是否成功
+        - stderr: 标准错误输出
+        - stdout: 标准输出
+        - json_valid: JSON格式是否有效
+        - errors: 错误列表
+        - partial_success: 是否有部分成功
+        - successful_blocks: 成功的块类型列表
+    """
+    result = {
+        "overall_valid": False,
+        "syntax_valid": False,
+        "execution_success": False,
+        "stderr": "",
+        "stdout": "",
+        "json_valid": False,
+        "errors": [],
+        "partial_success": False,
+        "successful_blocks": [],
+    }
+    
+    # 1. 语法验证
+    syntax_ok, syntax_error, _ = validate_python_syntax(code)
+    result["syntax_valid"] = syntax_ok
+    if not syntax_ok:
+        result["errors"].append(f"语法错误: {syntax_error}")
+        return result
+    
+    # 2. 创建临时文件保存代码
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False, encoding='utf-8') as f:
+        temp_code_path = f.name
+        f.write(code)
+    
+    try:
+        # 3. 执行代码
+        # 如果代码需要输入文件，使用test_file_path作为参数
+        cmd = [sys.executable, temp_code_path]
+        if test_file_path and os.path.exists(test_file_path):
+            cmd.append(test_file_path)
+        
+        process = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            cwd=os.path.dirname(temp_code_path) if temp_code_path else None
+        )
+        
+        result["stdout"] = process.stdout
+        result["stderr"] = process.stderr
+        result["execution_success"] = process.returncode == 0
+        
+        # 4. 解析错误信息
+        if process.returncode != 0:
+            # 提取具体错误类型和位置
+            stderr_lines = process.stderr.split('\n')
+            for line in stderr_lines:
+                if 'Error' in line or 'Exception' in line:
+                    result["errors"].append(line.strip())
+                elif 'File' in line and 'line' in line:
+                    result["errors"].append(line.strip())
+        
+        # 5. 验证JSON输出
+        if result["execution_success"] and result["stdout"]:
+            try:
+                # 尝试解析JSON输出
+                json_output = json.loads(result["stdout"])
+                result["json_valid"] = True
+                
+                # 检查输出结构是否符合预期格式
+                if isinstance(json_output, dict):
+                    # 检查是否有sections或blocks
+                    if "sections" in json_output:
+                        # 识别成功的块类型
+                        for section in json_output.get("sections", []):
+                            for block in section.get("blocks", []):
+                                block_type = block.get("blockType", "")
+                                if block_type:
+                                    result["successful_blocks"].append(block_type)
+                    
+                    # 如果有成功的块，标记为部分成功
+                    if result["successful_blocks"]:
+                        result["partial_success"] = True
+                
+            except json.JSONDecodeError as e:
+                result["json_valid"] = False
+                result["errors"].append(f"JSON解析错误: {str(e)}")
+            except Exception as e:
+                result["errors"].append(f"输出验证错误: {str(e)}")
+        
+        # 6. 综合判断
+        result["overall_valid"] = (
+            result["syntax_valid"] and 
+            result["execution_success"] and 
+            result["json_valid"]
+        )
+        
+    except subprocess.TimeoutExpired:
+        result["errors"].append(f"代码执行超时（超过{timeout}秒）")
+    except Exception as e:
+        result["errors"].append(f"执行过程出错: {str(e)}")
+    finally:
+        # 清理临时文件
+        try:
+            if os.path.exists(temp_code_path):
+                os.unlink(temp_code_path)
+        except Exception:
+            pass
+    
+    return result
 

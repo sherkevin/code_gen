@@ -13,6 +13,8 @@ from .core.agents import (
     AnalyzerAgent, RouterAgent, TabularAgent, KVAgent, DescriptionAgent, ValidatorAgent
 )
 from .core.memory import ConversationMemory
+from .core.tools.conversation_logger import ConversationLogger
+from .core.tools.llm_wrapper import LoggingLLMWrapper
 
 
 def find_next_version_path(base_path: str) -> str:
@@ -105,8 +107,11 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 示例:
-  # 自动确定输出路径
+  # 快速模式（默认）：跳过验证，快速生成
   %(prog)s data/desensitized/test_mask.rpt
+  
+  # 特定模式：包含完整验证和修正流程
+  %(prog)s data/desensitized/test_mask.rpt --specific
   
   # 指定输出路径
   %(prog)s data/desensitized/test_mask.rpt -o converters/custom/converter.py
@@ -139,8 +144,23 @@ def main():
         action="store_true",
         help="启用详细输出",
     )
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument(
+        "--fast",
+        action="store_true",
+        help="快速模式：跳过验证阶段，提升生成速度（默认）",
+    )
+    mode_group.add_argument(
+        "--specific",
+        action="store_true",
+        help="特定模式：包含完整的验证和修正流程",
+    )
     
     args = parser.parse_args()
+    
+    # 默认使用fast模式（如果两个都没指定）
+    if not args.fast and not args.specific:
+        args.fast = True
     
     # 检查输入文件
     if not os.path.exists(args.input):
@@ -191,12 +211,26 @@ def main():
     
     # 初始化 LLM
     try:
-        llm = create_llm(config_path)
+        base_llm = create_llm(config_path)
         if args.verbose:
             print("✓ LLM 初始化成功")
     except Exception as e:
         print(f"✗ LLM 初始化失败: {e}")
         sys.exit(1)
+    
+    # 初始化对话记录器
+    conversation_logger = ConversationLogger()
+    log_file_path = conversation_logger.get_log_file_path(args.input)
+    if args.verbose:
+        print(f"📝 [对话记录] 日志将保存到: {log_file_path}")
+    
+    # 为每个Agent创建带日志记录的LLM包装器
+    analyzer_llm = LoggingLLMWrapper(base_llm, conversation_logger, "AnalyzerAgent")
+    router_llm = LoggingLLMWrapper(base_llm, conversation_logger, "RouterAgent")
+    tabular_llm = LoggingLLMWrapper(base_llm, conversation_logger, "TabularAgent")
+    kv_llm = LoggingLLMWrapper(base_llm, conversation_logger, "KVAgent")
+    description_llm = LoggingLLMWrapper(base_llm, conversation_logger, "DescriptionAgent")
+    validator_llm = LoggingLLMWrapper(base_llm, conversation_logger, "ValidatorAgent")
     
     # 初始化记忆系统
     memory = None
@@ -205,17 +239,18 @@ def main():
         if args.verbose:
             print("✓ 记忆系统初始化成功")
     
-    # 初始化 Agents
-    analyzer = AnalyzerAgent(llm)
-    router = RouterAgent(llm)
-    tabular_agent = TabularAgent(llm, memory)
-    kv_agent = KVAgent(llm, memory)
-    description_agent = DescriptionAgent(llm, memory)
-    validator = ValidatorAgent(llm)
+    # 初始化 Agents（使用带日志记录的LLM）
+    analyzer = AnalyzerAgent(analyzer_llm)
+    router = RouterAgent(router_llm)
+    tabular_agent = TabularAgent(tabular_llm, memory)
+    kv_agent = KVAgent(kv_llm, memory)
+    description_agent = DescriptionAgent(description_llm, memory)
+    validator = ValidatorAgent(validator_llm)
 
     # 创建工作流
     workflow = create_workflow(
-        analyzer, router, tabular_agent, kv_agent, description_agent, validator, memory
+        analyzer, router, tabular_agent, kv_agent, description_agent, validator, memory,
+        fast_mode=args.fast
     )
     
     # 初始化状态
@@ -226,8 +261,11 @@ def main():
         analysis_result={},
         generated_code="",
         validation_result={},
+        validation_errors=[],
+        previous_code="",
+        partial_results={},
         messages=[],
-        next_step="route",
+        next_step="analyze",  # 从analyze开始
         regenerate_count=0,
     )
     
@@ -238,11 +276,21 @@ def main():
         print("=" * 60 + "\n")
     
     try:
-        final_state = workflow.invoke(initial_state)
+        # 设置递归限制和配置
+        config = {
+            "recursion_limit": 50,  # 增加递归限制
+        }
+        final_state = workflow.invoke(initial_state, config=config)
         
         # 保存记忆
         if memory:
             memory.save()
+        
+        # 保存对话记录
+        if conversation_logger.conversations:
+            conversation_logger.save(log_file_path)
+            if args.verbose:
+                print(f"📝 [对话记录] 已保存 {len(conversation_logger.conversations)} 条对话记录")
         
         # 输出结果
         if args.verbose:
@@ -250,22 +298,29 @@ def main():
             print("工作流执行完成")
             print("=" * 60)
         
-        validation = final_state.get("validation_result", {})
-        if validation.get("overall_valid", False):
-            print(f"✓ 代码生成成功: {output_path}")
+        if args.fast:
+            # 快速模式：直接输出成功
+            print(f"✓ 代码生成成功（快速模式）: {output_path}")
             if args.verbose:
-                print("\n验证报告:")
-                print(f"  语法验证: {'通过' if validation.get('syntax_valid') else '失败'}")
-                print(f"  结构检查: {'通过' if validation.get('valid') else '失败'}")
-                if validation.get("warnings"):
-                    print(f"  警告: {validation['warnings']}")
+                print("  注意: 快速模式跳过了验证阶段，建议手动检查生成的代码")
         else:
-            print(f"⚠ 代码已生成但存在警告: {output_path}")
-            if args.verbose:
-                if validation.get("errors"):
-                    print(f"  错误: {validation['errors']}")
-                if validation.get("warnings"):
-                    print(f"  警告: {validation['warnings']}")
+            # 标准模式：检查验证结果
+            validation = final_state.get("validation_result", {})
+            if validation.get("overall_valid", False):
+                print(f"✓ 代码生成成功: {output_path}")
+                if args.verbose:
+                    print("\n验证报告:")
+                    print(f"  语法验证: {'通过' if validation.get('syntax_valid') else '失败'}")
+                    print(f"  结构检查: {'通过' if validation.get('valid') else '失败'}")
+                    if validation.get("warnings"):
+                        print(f"  警告: {validation['warnings']}")
+            else:
+                print(f"⚠ 代码已生成但存在警告: {output_path}")
+                if args.verbose:
+                    if validation.get("errors"):
+                        print(f"  错误: {validation['errors']}")
+                    if validation.get("warnings"):
+                        print(f"  警告: {validation['warnings']}")
         
     except Exception as e:
         print(f"\n✗ 工作流执行失败: {e}")

@@ -58,6 +58,7 @@ def setup_logging():
     )
 
 
+# SECTION: KV_START
 def parse_key_value_line(line: str) -> Dict[str, str]:
     """
     解析键值对行（支持一行中包含多个键值对）
@@ -108,8 +109,10 @@ def parse_key_value_line(line: str) -> Dict[str, str]:
                 result[key] = value
     
     return result
+# SECTION: KV_END
 
 
+# SECTION: TABLE_START
 def parse_tabular_line(line: str) -> List[str]:
     """
     解析表格行（用 | 分隔的列）
@@ -170,8 +173,10 @@ def parse_tabular_line(line: str) -> List[str]:
             return parts
     
     return []
+# SECTION: TABLE_END
 
 
+# SECTION: METADATA_START
 def convert_to_json(input_path: str, output_path: str) -> None:
     """
     将日志文件转换为 JSON
@@ -414,8 +419,10 @@ def convert_to_json(input_path: str, output_path: str) -> None:
     except Exception as e:
         logging.error(f"写入 JSON 文件时出错: {e}")
         raise
+# SECTION: METADATA_END
 
 
+# SECTION: MAIN_START
 def main():
     """主函数"""
     parser = argparse.ArgumentParser(
@@ -446,6 +453,7 @@ def main():
 if __name__ == "__main__":
     setup_logging()
     main()
+# SECTION: MAIN_END
 '''
     return code
 
@@ -478,6 +486,7 @@ def setup_logging():
     )
 
 
+# SECTION: TABLE_START
 def convert_to_json(input_path: str, output_path: str) -> None:
     """
     将日志文件转换为 JSON
@@ -541,8 +550,10 @@ def convert_to_json(input_path: str, output_path: str) -> None:
     except Exception as e:
         logging.error(f"写入 JSON 文件时出错: {{e}}")
         raise
+# SECTION: TABLE_END
 
 
+# SECTION: MAIN_START
 def main():
     """主函数"""
     parser = argparse.ArgumentParser(
@@ -573,6 +584,7 @@ def main():
 if __name__ == "__main__":
     setup_logging()
     main()
+# SECTION: MAIN_END
 '''
     return code
 
@@ -599,6 +611,7 @@ def setup_logging():
     )
 
 
+# SECTION: DESCRIPTION_START
 def parse_hierarchical_structure(lines: List[str]) -> List[Dict[str, Any]]:
     """
     解析层次结构
@@ -637,8 +650,10 @@ def parse_hierarchical_structure(lines: List[str]) -> List[Dict[str, Any]]:
         stack.append(item)
     
     return structure
+# SECTION: DESCRIPTION_END
 
 
+# SECTION: METADATA_START
 def convert_to_json(input_path: str, output_path: str) -> None:
     """
     将日志文件转换为 JSON
@@ -677,8 +692,10 @@ def convert_to_json(input_path: str, output_path: str) -> None:
     except Exception as e:
         logging.error(f"写入 JSON 文件时出错: {e}")
         raise
+# SECTION: METADATA_END
 
 
+# SECTION: MAIN_START
 def main():
     """主函数"""
     parser = argparse.ArgumentParser(
@@ -709,6 +726,7 @@ def main():
 if __name__ == "__main__":
     setup_logging()
     main()
+# SECTION: MAIN_END
 '''
     return code
 
@@ -741,6 +759,7 @@ def setup_logging():
     )
 
 
+# SECTION: DESCRIPTION_START
 def parse_line(line: str) -> Dict[str, Any]:
     """
     解析单行数据
@@ -781,8 +800,10 @@ def parse_line(line: str) -> Dict[str, Any]:
     # 默认作为文本
     result["type"] = "text"
     return result
+# SECTION: DESCRIPTION_END
 
 
+# SECTION: METADATA_START
 def convert_to_json(input_path: str, output_path: str) -> None:
     """
     将日志文件转换为 JSON
@@ -826,8 +847,10 @@ def convert_to_json(input_path: str, output_path: str) -> None:
     except Exception as e:
         logging.error(f"写入 JSON 文件时出错: {e}")
         raise
+# SECTION: METADATA_END
 
 
+# SECTION: MAIN_START
 def main():
     """主函数"""
     parser = argparse.ArgumentParser(
@@ -858,6 +881,7 @@ def main():
 if __name__ == "__main__":
     setup_logging()
     main()
+# SECTION: MAIN_END
 '''
     return code
 

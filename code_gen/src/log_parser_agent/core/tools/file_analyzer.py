@@ -6,17 +6,19 @@ from typing import Dict, List, Any, Tuple
 from collections import Counter
 
 
-def analyze_file_structure(file_path: str, sample_lines: int = 100) -> Dict[str, Any]:
+def analyze_file_structure(file_path: str, sample_lines: int = None) -> Dict[str, Any]:
     """
-    分析日志文件结构
+    分析日志文件结构（优化采样：前100行、中间100行、后50行）
     
     Args:
         file_path: 文件路径
-        sample_lines: 采样行数
+        sample_lines: 已废弃，保留以保持兼容性
         
     Returns:
         分析结果字典
     """
+    import random
+    
     analysis = {
         "file_path": file_path,
         "total_lines": 0,
@@ -37,27 +39,50 @@ def analyze_file_structure(file_path: str, sample_lines: int = 100) -> Dict[str,
     }
     
     try:
+        # 首先读取所有行以获取总行数
         with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-            lines = []
-            for i, line in enumerate(f):
-                if i < sample_lines:
-                    lines.append(line.rstrip("\n\r"))
-                analysis["total_lines"] += 1
-            
-            analysis["sample_lines"] = lines[:sample_lines]
+            all_lines = [line.rstrip("\n\r") for line in f]
+            analysis["total_lines"] = len(all_lines)
+        
+        # 优化采样策略：前100行 + 中间随机100行 + 后50行
+        sample_lines_list = []
+        
+        # 1. 前100行（头部识别）
+        sample_lines_list.extend(all_lines[:100])
+        
+        # 2. 中间随机100行（结构识别）
+        if analysis["total_lines"] > 200:
+            middle_start = 100
+            middle_end = max(100, analysis["total_lines"] - 50)
+            if middle_end > middle_start:
+                # 随机选择中间区域的100行
+                middle_indices = random.sample(
+                    range(middle_start, middle_end),
+                    min(100, middle_end - middle_start)
+                )
+                middle_indices.sort()
+                for idx in middle_indices:
+                    sample_lines_list.append(all_lines[idx])
+        
+        # 3. 后50行（尾部识别）
+        if analysis["total_lines"] > 150:
+            sample_lines_list.extend(all_lines[-50:])
+        
+        analysis["sample_lines"] = sample_lines_list
+        
     except Exception as e:
         analysis["error"] = str(e)
         return analysis
     
     # 检测分隔符
-    delimiters = _detect_delimiters(lines)
+    delimiters = _detect_delimiters(sample_lines_list)
     analysis["delimiters"] = delimiters
     
     # 检测模式
-    analysis["patterns"] = _detect_patterns(lines)
+    analysis["patterns"] = _detect_patterns(sample_lines_list)
     
     # 检测数据类型
-    analysis["data_types"] = _detect_data_types(lines)
+    analysis["data_types"] = _detect_data_types(sample_lines_list)
     
     return analysis
 

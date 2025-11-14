@@ -22,6 +22,7 @@ setup(
     entry_points={
         "console_scripts": [
             "log-parser-agent=log_parser_agent.cli:main",
+            "critic=log_parser_agent.critic_cli:main",
         ],
     },
 )
