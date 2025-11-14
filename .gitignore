@@ -27,7 +27,11 @@ env/
 
 # IDE
 .vscode/
+.cursor/
 .idea/
+.gitee
+.gitignore
+.git
 *.swp
 *.swo
 
@@ -42,8 +46,8 @@ Critic/*
 # converters/
 
 # 输出文件
-output/json/*.json
-!output/json/.gitkeep
+# output/json/*.json
+# !output/json/.gitkeep
 
 # 数据文件（可选）
 # data/desensitized/*
