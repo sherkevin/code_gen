@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "source_file": "data/desensitized/test_mask.rpt",
+    "total_lines": 6,
+    "parsed_lines": 4,
+    "key_value_pairs": 3,
+    "tables_count": 1
+  },
+  "data": [
+    {
+      "Udax": "IHHEXD",
+      "Vxrc": "9674",
+      "Nbacgh": "8.9"
+    }
+  ],
+  "tables": [
+    {
+      "header": [
+        "AR",
+        "GW",
+        "Uwrnho"
+      ],
+      "rows": [
+        {
+          "AR": "Si",
+          "GW": "Z",
+          "Uwrnho": "00"
+        },
+        {
+          "AR": "Yzf",
+          "GW": "W",
+          "Uwrnho": "54.5"
+        }
+      ]
+    }
+  ]
+}

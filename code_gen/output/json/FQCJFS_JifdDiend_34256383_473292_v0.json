@@ -1,0 +1,439 @@
+{
+  "format_version": "1.0",
+  "metadata": {
+    "source_file": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/data/desensitized/FQCJFS_JifdDiend_34256383_473292.rpt",
+    "total_lines": 57,
+    "parsed_lines": 31,
+    "key_value_pairs": 17,
+    "tables_count": 2,
+    "sections_count": 8,
+    "warnings": []
+  },
+  "sections": [
+    {
+      "title": "Izkp Ahtpm Tlbnshvmni",
+      "separator": "-------------------- Izkp Ahtpm Tlbnshvmni --------------------",
+      "line_number": 7,
+      "data": [
+        {
+          "Szp VC PF Bingevej": "U",
+          "line_number": 9
+        },
+        {
+          "Szp Onenkqk": "L",
+          "line_number": 10
+        },
+        {
+          "Lqgzs jp Szp": "Qyhn",
+          "line_number": 11
+        },
+        {
+          "BZ Etrk Hsrpgdbx Wxgbmucway Bjsosyhcanr": "L",
+          "line_number": 12
+        },
+        {
+          "BZ Etrk Hsrpgdbx Wxgbmucway Pxwkmk Bjsosyhcanr": "U",
+          "line_number": 13
+        },
+        {
+          "BZ Etrk Hsrpgdbx Wxgbmucway Bviy Bjsosyhcanr": "L",
+          "line_number": 14
+        },
+        {
+          "BZ Etrk Hsrpgdbx Bjgdrwjb Bjsosyhcanr": "L",
+          "line_number": 16
+        },
+        {
+          "BZ Etrk Hsrpgdbx Bjgdrwjb Pxwkmk Bjsosyhcanr": "U",
+          "line_number": 17
+        },
+        {
+          "BZ Etrk Hsrpgdbx Bjgdrwjb Bviy Bjsosyhcanr": "L",
+          "line_number": 18
+        },
+        {
+          "Pprhqc PF Vjciqsib Pxze": "L",
+          "line_number": 20
+        },
+        {
+          "Onenkqk BV": "E11800FM2009",
+          "line_number": 21
+        },
+        {
+          "Cgxsng Onenkqk rpucv Izkp": "U",
+          "line_number": 22
+        }
+      ],
+      "tables": []
+    },
+    {
+      "title": "Izkp  Wktwkmx",
+      "separator": "------------------------ Izkp  Wktwkmx ------------------------",
+      "line_number": 24,
+      "data": [],
+      "tables": []
+    },
+    {
+      "title": "",
+      "separator": "+-------------------------------+----------------+----------------+----------------+--------------------------------+--------------------------------+",
+      "line_number": 30,
+      "data": [],
+      "tables": []
+    },
+    {
+      "title": "",
+      "separator": "+===============================+================+================+================+================================+================================+",
+      "line_number": 32,
+      "data": [],
+      "tables": [
+        {
+          "header": [
+            "",
+            "FMOVX1",
+            "",
+            ""
+          ],
+          "rows": [
+            {
+              "": "866825.479968",
+              "FMOVX1": "BZ nxyy sifzrwnt X        [gw]",
+              "column_5": "-2.676596",
+              "column_6": "[851076.998,049709.148]",
+              "column_7": "[-3.103,0.896]",
+              "column_8": ""
+            },
+            {
+              "": "-94599.980413",
+              "FMOVX1": "BZ nxyy sifzrwnt L        [gw]",
+              "column_5": "-8.842030",
+              "column_6": "[-59075.095,-44451.289]",
+              "column_7": "[-4.501,9.094]",
+              "column_8": ""
+            },
+            {
+              "": "",
+              "FMOVX1": "FMOVX2",
+              "column_5": "",
+              "column_6": "",
+              "column_7": "",
+              "column_8": ""
+            },
+            {
+              "": "343778.958684",
+              "FMOVX1": "BZ nxyy sifzrwnt X        [gw]",
+              "column_5": "-6.081253",
+              "column_6": "[389866.143,781423.301]",
+              "column_7": "[-6.684,0.340]",
+              "column_8": ""
+            },
+            {
+              "": "-59630.856232",
+              "FMOVX1": "BZ nxyy sifzrwnt L        [gw]",
+              "column_5": "-4.510277",
+              "column_6": "[-61614.552,-95672.555]",
+              "column_7": "[-2.791,4.941]",
+              "column_8": ""
+            }
+          ],
+          "title": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "title": "",
+      "separator": "+-------------------------------+----------------+----------------+----------------+--------------------------------+--------------------------------+",
+      "line_number": 39,
+      "data": [],
+      "tables": []
+    },
+    {
+      "title": "",
+      "separator": "+-------------------------+----------------+----------------+----------------+--------------------------------+--------------------------------+",
+      "line_number": 43,
+      "data": [],
+      "tables": []
+    },
+    {
+      "title": "",
+      "separator": "+=========================+================+================+================+================================+================================+",
+      "line_number": 45,
+      "data": [],
+      "tables": [
+        {
+          "header": [
+            "",
+            "FMOVX1",
+            "",
+            ""
+          ],
+          "rows": [
+            {
+              "": "1.8817",
+              "FMOVX1": "BZ H0               [gw]",
+              "column_5": "1.0571",
+              "column_6": "[-948.505,076.465]",
+              "column_7": "[-05.730,74.573]",
+              "column_8": ""
+            },
+            {
+              "": "38.6862",
+              "FMOVX1": "BZ Yz0            [hfar]",
+              "column_5": "-5.1926",
+              "column_6": "[-411.326,687.392]",
+              "column_7": "[-20.563,30.238]",
+              "column_8": ""
+            },
+            {
+              "": "27.2312",
+              "FMOVX1": "zurz              [hfar]",
+              "column_5": "9.7842",
+              "column_6": "[-596.033,414.524]",
+              "column_7": "[-14.307,82.495]",
+              "column_8": ""
+            },
+            {
+              "": "",
+              "FMOVX1": "FMOVX2",
+              "column_5": "",
+              "column_6": "",
+              "column_7": "",
+              "column_8": ""
+            },
+            {
+              "": "39.2456",
+              "FMOVX1": "BZ H0               [gw]",
+              "column_5": "4.6762",
+              "column_6": "[-925.268,399.202]",
+              "column_7": "[-20.296,43.069]",
+              "column_8": ""
+            },
+            {
+              "": "60.1898",
+              "FMOVX1": "BZ Yz0            [hfar]",
+              "column_5": "5.5967",
+              "column_6": "[-499.398,771.034]",
+              "column_7": "[-88.841,37.096]",
+              "column_8": ""
+            },
+            {
+              "": "88.7435",
+              "FMOVX1": "zurz              [hfar]",
+              "column_5": "-1.2557",
+              "column_6": "[-383.849,830.000]",
+              "column_7": "[-19.080,76.739]",
+              "column_8": ""
+            }
+          ],
+          "title": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "title": "",
+      "separator": "+-------------------------+----------------+----------------+----------------+--------------------------------+--------------------------------+",
+      "line_number": 54,
+      "data": [],
+      "tables": []
+    }
+  ],
+  "data": [
+    {
+      "Zwxonnfpj Bjsosyhcanr": "Gjrmy Dkdjz Etrk Hsrpgdbx Bjsosyhcanr tn Xbequsvh Fdzj",
+      "line_number": 1
+    },
+    {
+      "ZSDY                 Wtmu": "09/04/2025",
+      "Silm": "58:91:08 ~ 55:29:71",
+      "line_number": 2
+    },
+    {
+      "REH800           Eoomvim BV": "7563",
+      "Vgvrhcf": "9.4",
+      "line_number": 3
+    },
+    {
+      "Szp VC PF Bingevej": "U",
+      "line_number": 9
+    },
+    {
+      "Szp Onenkqk": "L",
+      "line_number": 10
+    },
+    {
+      "Lqgzs jp Szp": "Qyhn",
+      "line_number": 11
+    },
+    {
+      "BZ Etrk Hsrpgdbx Wxgbmucway Bjsosyhcanr": "L",
+      "line_number": 12
+    },
+    {
+      "BZ Etrk Hsrpgdbx Wxgbmucway Pxwkmk Bjsosyhcanr": "U",
+      "line_number": 13
+    },
+    {
+      "BZ Etrk Hsrpgdbx Wxgbmucway Bviy Bjsosyhcanr": "L",
+      "line_number": 14
+    },
+    {
+      "BZ Etrk Hsrpgdbx Bjgdrwjb Bjsosyhcanr": "L",
+      "line_number": 16
+    },
+    {
+      "BZ Etrk Hsrpgdbx Bjgdrwjb Pxwkmk Bjsosyhcanr": "U",
+      "line_number": 17
+    },
+    {
+      "BZ Etrk Hsrpgdbx Bjgdrwjb Bviy Bjsosyhcanr": "L",
+      "line_number": 18
+    },
+    {
+      "Pprhqc PF Vjciqsib Pxze": "L",
+      "line_number": 20
+    },
+    {
+      "Onenkqk BV": "E11800FM2009",
+      "line_number": 21
+    },
+    {
+      "Cgxsng Onenkqk rpucv Izkp": "U",
+      "line_number": 22
+    }
+  ],
+  "tables": [
+    {
+      "header": [
+        "",
+        "FMOVX1",
+        "",
+        ""
+      ],
+      "rows": [
+        {
+          "": "866825.479968",
+          "FMOVX1": "BZ nxyy sifzrwnt X        [gw]",
+          "column_5": "-2.676596",
+          "column_6": "[851076.998,049709.148]",
+          "column_7": "[-3.103,0.896]",
+          "column_8": ""
+        },
+        {
+          "": "-94599.980413",
+          "FMOVX1": "BZ nxyy sifzrwnt L        [gw]",
+          "column_5": "-8.842030",
+          "column_6": "[-59075.095,-44451.289]",
+          "column_7": "[-4.501,9.094]",
+          "column_8": ""
+        },
+        {
+          "": "",
+          "FMOVX1": "FMOVX2",
+          "column_5": "",
+          "column_6": "",
+          "column_7": "",
+          "column_8": ""
+        },
+        {
+          "": "343778.958684",
+          "FMOVX1": "BZ nxyy sifzrwnt X        [gw]",
+          "column_5": "-6.081253",
+          "column_6": "[389866.143,781423.301]",
+          "column_7": "[-6.684,0.340]",
+          "column_8": ""
+        },
+        {
+          "": "-59630.856232",
+          "FMOVX1": "BZ nxyy sifzrwnt L        [gw]",
+          "column_5": "-4.510277",
+          "column_6": "[-61614.552,-95672.555]",
+          "column_7": "[-2.791,4.941]",
+          "column_8": ""
+        }
+      ],
+      "title": "",
+      "description": ""
+    },
+    {
+      "header": [
+        "",
+        "FMOVX1",
+        "",
+        ""
+      ],
+      "rows": [
+        {
+          "": "1.8817",
+          "FMOVX1": "BZ H0               [gw]",
+          "column_5": "1.0571",
+          "column_6": "[-948.505,076.465]",
+          "column_7": "[-05.730,74.573]",
+          "column_8": ""
+        },
+        {
+          "": "38.6862",
+          "FMOVX1": "BZ Yz0            [hfar]",
+          "column_5": "-5.1926",
+          "column_6": "[-411.326,687.392]",
+          "column_7": "[-20.563,30.238]",
+          "column_8": ""
+        },
+        {
+          "": "27.2312",
+          "FMOVX1": "zurz              [hfar]",
+          "column_5": "9.7842",
+          "column_6": "[-596.033,414.524]",
+          "column_7": "[-14.307,82.495]",
+          "column_8": ""
+        },
+        {
+          "": "",
+          "FMOVX1": "FMOVX2",
+          "column_5": "",
+          "column_6": "",
+          "column_7": "",
+          "column_8": ""
+        },
+        {
+          "": "39.2456",
+          "FMOVX1": "BZ H0               [gw]",
+          "column_5": "4.6762",
+          "column_6": "[-925.268,399.202]",
+          "column_7": "[-20.296,43.069]",
+          "column_8": ""
+        },
+        {
+          "": "60.1898",
+          "FMOVX1": "BZ Yz0            [hfar]",
+          "column_5": "5.5967",
+          "column_6": "[-499.398,771.034]",
+          "column_7": "[-88.841,37.096]",
+          "column_8": ""
+        },
+        {
+          "": "88.7435",
+          "FMOVX1": "zurz              [hfar]",
+          "column_5": "-1.2557",
+          "column_6": "[-383.849,830.000]",
+          "column_7": "[-19.080,76.739]",
+          "column_8": ""
+        }
+      ],
+      "title": "",
+      "description": ""
+    }
+  ],
+  "footer": [
+    {
+      "line_number": 57,
+      "text": "JJs foc Ngpol."
+    }
+  ],
+  "footer_text": [
+    {
+      "line_number": 57,
+      "text": "JJs foc Ngpol."
+    }
+  ]
+}

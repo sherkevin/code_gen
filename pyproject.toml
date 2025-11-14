@@ -1,0 +1,16 @@
+[tool.pyright]
+# 告诉 pyright 在查找导入时，也应该搜索 'code_gen/src' 目录
+# 路径相对于工作区根目录
+extraPaths = ["code_gen/src"]
+
+# 告诉 pyright 应该分析哪些目录
+include = ["code_gen/src", "code_gen/handler", "code_gen/tests"]
+
+# 排除不需要分析的目录
+exclude = ["**/__pycache__", "**/.*"]
+
+[tool.pylance]
+# Pylance (VSCode 插件) 通常会读取 pyright 的设置, 
+# 但显式添加也没坏处
+extraPaths = ["code_gen/src"]
+
