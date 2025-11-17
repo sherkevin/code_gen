@@ -1,6 +1,8 @@
 """
 分析 Agent：分析日志文件结构，检测模式
 """
+import re
+import json
 from typing import Dict, Any, Optional
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.language_models import BaseChatModel
@@ -18,7 +20,6 @@ from ..tools import (
 )
 from ..tools.table_detector import classify_file_format  # type: ignore[attr-defined]
 from ..utils.logger import get_logger
-import json
 
 logger = get_logger(__name__)
 
@@ -43,9 +44,15 @@ class AnalyzerAgent:
         # 创建工具字典（用于工具调用）
         self.tool_map = {tool.name: tool for tool in self.tools}
         
-        # 如果启用工具，绑定到LLM
+        # 如果启用工具，尝试绑定到LLM
         if self.enable_llm_tools:
-            self.llm_with_tools = llm.bind_tools(self.tools)
+            try:
+                self.llm_with_tools = llm.bind_tools(self.tools)
+                logger.debug("✓ [分析 Agent] LLM工具绑定成功")
+            except (NotImplementedError, AttributeError) as e:
+                logger.warning(f"⚠️ [分析 Agent] LLM不支持工具绑定: {e}，将禁用工具调用功能")
+                self.enable_llm_tools = False
+                self.llm_with_tools = llm
         else:
             self.llm_with_tools = llm
     
@@ -358,4 +365,244 @@ class AnalyzerAgent:
         # 综合基础置信度和特征分数
         final_confidence = (base_confidence * 0.6 + feature_score * 0.4)
         return min(final_confidence, 1.0)
+    
+    def split_into_blocks(self, file_path: str) -> Dict[str, Any]:
+        """
+        将文件拆分为格式块
+        
+        Args:
+            file_path: 文件路径
+            
+        Returns:
+            包含blocks列表的字典，每个块格式：
+            {
+                "blockType": "KeyValues" | "Table" | "DescriptiveText",
+                "content": str,  # 块内容（原始文本）
+                "id": int,  # 块ID（全局唯一，从1开始递增，不按section分组）
+                "start_line": int,  # 起始行号（1-based）
+                "end_line": int,  # 结束行号（1-based）
+                "section_metadata": {
+                    "section_title": str | None,
+                    "section_separator_line": int | None,
+                    "section_id": int  # section ID（全局唯一，从1开始递增）
+                }
+            }
+            
+        Note:
+            - section_id: 全局唯一，从1开始递增（文件开头是section_id=1）
+            - block_id: 全局唯一，从1开始递增（不同section的block在同一个计数空间）
+        """
+        logger.info(f"🔍 [分析 Agent] 开始拆分文件为块: {file_path}")
+        
+        try:
+            # 读取文件所有行
+            with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+                all_lines = f.readlines()
+            
+            # 识别section边界
+            lines_text = [line.rstrip("\n\r") for line in all_lines]
+            sections_info = analyze_sections(lines_text)
+            
+            # 构建section映射：行号 -> section信息
+            # section_id 全局唯一，从1开始递增
+            section_map = {}
+            current_section_id = 1  # 从1开始（文件开头是第一个section）
+            current_section = {
+                "section_title": None,
+                "section_separator_line": None,
+                "section_id": current_section_id,  # 文件开头是section_id=1
+            }
+            
+            for i, line in enumerate(all_lines, 1):  # 1-based line numbers
+                stripped = line.strip()
+                
+                # 检查是否是section分隔符
+                is_separator = False
+                section_title = None
+                
+                if len(stripped) > 10:
+                    separator_chars = sum(1 for c in stripped if c in "-=+")
+                    if separator_chars >= len(stripped) * 0.5:
+                        is_separator = True
+                        # 提取section标题
+                        title_match = re.search(r"[-=+]{3,}\s*([^-=+]+?)\s*[-=+]{3,}", stripped)
+                        if title_match:
+                            section_title = title_match.group(1).strip()
+                            # 创建新section（section_id递增）
+                            current_section_id += 1
+                            current_section = {
+                                "section_title": section_title,
+                                "section_separator_line": i,
+                                "section_id": current_section_id,
+                            }
+                            section_map[i] = current_section
+                        else:
+                            # 纯分隔符，没有标题，也创建新section
+                            current_section_id += 1
+                            current_section = {
+                                "section_title": None,
+                                "section_separator_line": i,
+                                "section_id": current_section_id,
+                            }
+                            section_map[i] = current_section
+                
+                # 如果不是分隔符，继承当前section
+                if not is_separator:
+                    section_map[i] = current_section
+            
+            # 按格式拆分块
+            # block_id 全局唯一，从1开始递增（不按section分组）
+            blocks = []
+            current_block = None
+            block_id = 0  # 从0开始，第一次创建块时+1变成1
+            
+            for i, line in enumerate(all_lines, 1):  # 1-based
+                stripped = line.strip()
+                
+                # 跳过分隔符行
+                if len(stripped) > 10:
+                    separator_chars = sum(1 for c in stripped if c in "-=+")
+                    if separator_chars >= len(stripped) * 0.5:
+                        # 如果当前有块，先保存
+                        if current_block:
+                            current_block["end_line"] = i - 1
+                            current_block["content"] = "\n".join(current_block["content_lines"])
+                            del current_block["content_lines"]
+                            blocks.append(current_block)
+                            current_block = None
+                        continue
+                
+                # 检测当前行的格式类型
+                line_format = self._detect_line_format(line)
+                
+                # 获取当前行的section信息（应该总是存在，因为我们已经初始化了section_map）
+                section_info = section_map.get(i)
+                if section_info is None:
+                    # 如果不存在，使用第一个section（文件开头）
+                    section_info = {
+                        "section_title": None,
+                        "section_separator_line": None,
+                        "section_id": 1,  # 文件开头是section_id=1
+                    }
+                
+                # 如果格式变化或section变化，创建新块
+                if current_block is None:
+                    # 创建新块（block_id全局唯一，从1开始递增）
+                    block_id += 1
+                    current_block = {
+                        "blockType": self._format_to_block_type(line_format),
+                        "id": block_id,
+                        "start_line": i,
+                        "end_line": i,
+                        "section_metadata": section_info.copy(),
+                        "content_lines": [line.rstrip("\n\r")],
+                    }
+                elif (current_block["blockType"] != self._format_to_block_type(line_format) or
+                      current_block["section_metadata"]["section_id"] != section_info["section_id"]):
+                    # 格式变化或section变化，保存当前块，创建新块
+                    current_block["end_line"] = i - 1
+                    current_block["content"] = "\n".join(current_block["content_lines"])
+                    del current_block["content_lines"]
+                    blocks.append(current_block)
+                    
+                    # 创建新块（block_id全局唯一，继续递增）
+                    block_id += 1
+                    current_block = {
+                        "blockType": self._format_to_block_type(line_format),
+                        "id": block_id,
+                        "start_line": i,
+                        "end_line": i,
+                        "section_metadata": section_info.copy(),
+                        "content_lines": [line.rstrip("\n\r")],
+                    }
+                else:
+                    # 格式相同，继续添加到当前块
+                    current_block["content_lines"].append(line.rstrip("\n\r"))
+                    current_block["end_line"] = i
+            
+            # 保存最后一个块
+            if current_block:
+                current_block["content"] = "\n".join(current_block["content_lines"])
+                del current_block["content_lines"]
+                blocks.append(current_block)
+            
+            logger.info(f"✓ [分析 Agent] 文件拆分为 {len(blocks)} 个块")
+            
+            return {
+                "blocks": blocks,
+                "total_blocks": len(blocks),
+                "file_path": file_path,
+            }
+            
+        except Exception as e:
+            logger.error(f"❌ [分析 Agent] 块拆分失败: {e}", exc_info=True)
+            raise
+    
+    def _detect_line_format(self, line: str) -> str:
+        """
+        检测单行的格式类型
+        
+        Args:
+            line: 文件行
+            
+        Returns:
+            格式类型: "key_value", "tabular", "description"
+        """
+        stripped = line.strip()
+        
+        # 跳过空行和分隔符
+        if not stripped or stripped.startswith(("+", "-", "=", "#")):
+            return "description"
+        
+        # 检测键值对（优先）
+        kv_pattern1 = re.compile(r'^[^\s:]+[:\s]+[:\s]+.*$')  # key: value
+        kv_pattern2 = re.compile(r'^[^\s=]+\s*=\s*.+$')  # key=value
+        kv_matches = len(re.findall(r"[A-Za-z_][A-Za-z0-9_]*\s*[:=]\s*", stripped))
+        
+        if kv_matches > 0:
+            # 检查是否是表格行（包含|分隔符）
+            if '|' in stripped and stripped.count('|') >= 2:
+                # 如果包含键值对特征和表格特征，优先判断为键值对
+                # 但需要检查冒号前是否有字母（键的特征）
+                colon_pos = stripped.find(":")
+                if colon_pos > 0:
+                    before_colon = stripped[:colon_pos].strip()
+                    if re.search(r"[A-Za-z_][A-Za-z0-9_]*\s*$", before_colon):
+                        return "key_value"
+            else:
+                return "key_value"
+        
+        # 检测表格
+        table_row_pattern = re.compile(r'^\s*\|.*\|.*\|')  # 至少两个|
+        if table_row_pattern.match(stripped):
+            return "tabular"
+        
+        # 检测其他表格分隔符（制表符、逗号等）
+        separators = ["\t", ",", ";"]
+        for sep in separators:
+            parts = stripped.split(sep)
+            if len(parts) >= 3:
+                # 检查是否所有部分都有内容
+                if all(len(p.strip()) > 0 for p in parts[:3]):
+                    return "tabular"
+        
+        # 默认描述性文本
+        return "description"
+    
+    def _format_to_block_type(self, format_type: str) -> str:
+        """
+        将格式类型转换为blockType
+        
+        Args:
+            format_type: 格式类型 ("key_value", "tabular", "description")
+            
+        Returns:
+            blockType: "KeyValues", "Table", "DescriptiveText"
+        """
+        mapping = {
+            "key_value": "KeyValues",
+            "tabular": "Table",
+            "description": "DescriptiveText",
+        }
+        return mapping.get(format_type, "DescriptiveText")
 

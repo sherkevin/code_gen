@@ -10,11 +10,13 @@
   },
   "sections": [
     {
+      "id": "int section的唯一标识符，全局唯一，从1开始递增",
       "sectionTitle": "string (区块标题, 例如 'Xrqt Gkhvg')",
       "blocks": [
         {
           "blockType": "KeyValues",
           "title": "string (可选的KV子标题)",
+          "id": "int block的唯一标识符，全局唯一，从1开始递增（不同section的block在同一个计数空间）",
           "data": {
             "keyA": "valueA",
             "keyB": "valueB"
@@ -23,6 +25,7 @@
         {
           "blockType": "Table",
           "title": "string (可选的表格标题)",
+          "id": "int block的唯一标识符，全局唯一，从1开始递增（不同section的block在同一个计数空间）",
           "headers": ["col1", "col2", "col3"],
           "rows": [
             {
@@ -39,6 +42,7 @@
         },
         {
           "blockType": "DescriptiveText",
+          "id": "int block的唯一标识符，全局唯一，从1开始递增（不同section的block在同一个计数空间）",
           "text": "string (任意的描述性文本)"
         }
       ]

@@ -128,3 +128,525 @@
 2025-11-14 17:10:33 - roll_test - INFO - roll_test.py:142 - 是否达到阈值: False
 2025-11-14 17:10:33 - roll_test - INFO - roll_test.py:143 - 输出文件: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v1.py
 2025-11-14 17:10:33 - roll_test - INFO - roll_test.py:148 - 对话记录已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/roll_test_FQGINE_DidnSidn_VofnChens_39540294_493204.log
+2025-11-17 15:45:57 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 15:45:58 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 15:45:58 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_154558.log
+2025-11-17 15:48:42 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 15:48:42 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 15:48:42 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_154842.log
+2025-11-17 15:52:22 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 15:52:22 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 15:52:22 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_155222.log
+2025-11-17 15:53:27 - src.log_parser_agent.core.agents.analyzer_agent - WARNING - analyzer_agent.py:53 - ⚠️ [分析 Agent] LLM不支持工具绑定: ，将禁用工具调用功能
+2025-11-17 15:54:13 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 15:54:13 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 15:54:13 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_155413.log
+2025-11-17 15:54:13 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 15:54:13 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 15:54:13 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 15:54:13 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 15:54:42 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 15:54:43 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 15:54:43 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_155443.log
+2025-11-17 15:54:43 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 15:54:43 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 15:54:43 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 15:54:43 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 15:55:20 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:306 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 15:55:20 - src.log_parser_agent.workflow - INFO - workflow.py:126 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-17 15:55:20 - src.log_parser_agent.workflow - INFO - workflow.py:127 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 15:55:20 - src.log_parser_agent.workflow - INFO - workflow.py:141 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-17 15:55:20 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:391 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt
+2025-11-17 15:55:20 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:517 - ✓ [分析 Agent] 文件拆分为 173 个块
+2025-11-17 15:55:20 - src.log_parser_agent.workflow - INFO - workflow.py:155 - ✓ [块拆分] 文件拆分为 173 个块
+2025-11-17 15:55:20 - src.log_parser_agent.workflow - INFO - workflow.py:168 - 📦 [块分组] 开始按类型分组块...
+2025-11-17 15:55:20 - src.log_parser_agent.workflow - INFO - workflow.py:185 - ✓ [块分组] 块分组完成: KeyValues(40), DescriptiveText(37), Table(96)
+2025-11-17 15:55:20 - log_parser_agent - ERROR - cli.py:265 - 工作流执行失败: No module named 'src.core'
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 203, in node
+    from ..core.utils.path_utils import get_project_root
+ModuleNotFoundError: No module named 'src.core'
+2025-11-17 15:55:20 - log_parser_agent - ERROR - cli.py:423 - 工作流执行失败: No module named 'src.core'
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 409, in main
+    final_state = execute_workflow(workflow, initial_state, logger)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 203, in node
+    from ..core.utils.path_utils import get_project_root
+ModuleNotFoundError: No module named 'src.core'
+2025-11-17 15:59:07 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 15:59:07 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 15:59:07 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_155907.log
+2025-11-17 15:59:07 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 15:59:07 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 15:59:07 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 15:59:07 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 15:59:29 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:306 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 15:59:29 - src.log_parser_agent.workflow - INFO - workflow.py:126 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-17 15:59:29 - src.log_parser_agent.workflow - INFO - workflow.py:127 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 15:59:29 - src.log_parser_agent.workflow - INFO - workflow.py:141 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-17 15:59:29 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:395 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt
+2025-11-17 15:59:29 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:529 - ✓ [分析 Agent] 文件拆分为 173 个块
+2025-11-17 15:59:29 - src.log_parser_agent.workflow - INFO - workflow.py:155 - ✓ [块拆分] 文件拆分为 173 个块
+2025-11-17 15:59:29 - src.log_parser_agent.workflow - INFO - workflow.py:168 - 📦 [块分组] 开始按类型分组块...
+2025-11-17 15:59:29 - src.log_parser_agent.workflow - INFO - workflow.py:185 - ✓ [块分组] 块分组完成: KeyValues(40), DescriptiveText(37), Table(96)
+2025-11-17 15:59:29 - log_parser_agent - ERROR - cli.py:265 - 工作流执行失败: No module named 'src.core'
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 203, in node
+    from ..core.utils.path_utils import get_project_root
+ModuleNotFoundError: No module named 'src.core'
+2025-11-17 15:59:29 - log_parser_agent - ERROR - cli.py:423 - 工作流执行失败: No module named 'src.core'
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 409, in main
+    final_state = execute_workflow(workflow, initial_state, logger)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 203, in node
+    from ..core.utils.path_utils import get_project_root
+ModuleNotFoundError: No module named 'src.core'
+2025-11-17 16:00:31 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 16:00:31 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 16:00:31 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_160031.log
+2025-11-17 16:00:31 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 16:00:31 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 16:00:31 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 16:00:32 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 16:01:38 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 16:01:39 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 16:01:39 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_160139.log
+2025-11-17 16:01:39 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 16:01:39 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 16:01:39 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 16:01:39 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 16:01:56 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:306 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:01:56 - src.log_parser_agent.workflow - INFO - workflow.py:126 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-17 16:01:56 - src.log_parser_agent.workflow - INFO - workflow.py:127 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:01:56 - src.log_parser_agent.workflow - INFO - workflow.py:141 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-17 16:01:57 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:395 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt
+2025-11-17 16:01:57 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:529 - ✓ [分析 Agent] 文件拆分为 173 个块
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:155 - ✓ [块拆分] 文件拆分为 173 个块
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:168 - 📦 [块分组] 开始按类型分组块...
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:185 - ✓ [块分组] 块分组完成: KeyValues(40), DescriptiveText(37), Table(96)
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:01:57 - src.log_parser_agent.core.agents.kv_agent - INFO - kv_agent.py:70 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [KV Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/keyvalues_20251117_160157.py
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:01:57 - src.log_parser_agent.core.agents.description_agent - INFO - description_agent.py:70 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [描述 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/descriptivetext_20251117_160157.py
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:01:57 - src.log_parser_agent.core.agents.tabular_agent - INFO - tabular_agent.py:70 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [表格 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/table_20251117_160157.py
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:263 - ✓ [生成] 所有脚本生成完成，共 3 个
+2025-11-17 16:01:57 - src.log_parser_agent.workflow - INFO - workflow.py:275 - 🔗 [脚本合并] 开始合并脚本...
+2025-11-17 16:02:07 - src.log_parser_agent.workflow - INFO - workflow.py:298 - ✓ [脚本合并] 脚本合并完成
+2025-11-17 16:02:07 - src.log_parser_agent.workflow - INFO - workflow.py:363 - 📝 [最终化] 保存合并后的代码...
+2025-11-17 16:02:07 - src.log_parser_agent.workflow - INFO - workflow.py:388 - ✓ [最终化] 代码已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 16:02:07 - log_parser_agent - INFO - cli.py:262 - 工作流执行完成
+2025-11-17 16:02:07 - log_parser_agent - INFO - cli.py:302 - 已保存 1 条对话记录到 /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_160139.log
+2025-11-17 16:02:07 - log_parser_agent - INFO - cli.py:311 - 代码生成成功（快速模式）: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v2.py
+2025-11-17 16:02:07 - log_parser_agent - INFO - cli.py:313 - 注意: 快速模式跳过了验证阶段，建议手动检查生成的代码
+2025-11-17 16:06:36 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v3.py
+2025-11-17 16:06:36 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 16:06:36 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_160636.log
+2025-11-17 16:06:36 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 16:06:37 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 16:06:37 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 16:06:37 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 16:07:08 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:306 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:126 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:127 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:141 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-17 16:07:08 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:395 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt
+2025-11-17 16:07:08 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:529 - ✓ [分析 Agent] 文件拆分为 173 个块
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:155 - ✓ [块拆分] 文件拆分为 173 个块
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:168 - 📦 [块分组] 开始按类型分组块...
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:185 - ✓ [块分组] 块分组完成: KeyValues(40), DescriptiveText(37), Table(96)
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:07:08 - src.log_parser_agent.core.agents.kv_agent - INFO - kv_agent.py:70 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [KV Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/keyvalues_20251117_160708.py
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:07:08 - src.log_parser_agent.core.agents.description_agent - INFO - description_agent.py:70 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [描述 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/descriptivetext_20251117_160708.py
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:07:08 - src.log_parser_agent.core.agents.tabular_agent - INFO - tabular_agent.py:70 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [表格 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/table_20251117_160708.py
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:263 - ✓ [生成] 所有脚本生成完成，共 3 个
+2025-11-17 16:07:08 - src.log_parser_agent.workflow - INFO - workflow.py:275 - 🔗 [脚本合并] 开始合并脚本...
+2025-11-17 16:07:18 - src.log_parser_agent.workflow - INFO - workflow.py:298 - ✓ [脚本合并] 脚本合并完成
+2025-11-17 16:07:18 - src.log_parser_agent.workflow - INFO - workflow.py:363 - 📝 [最终化] 保存合并后的代码...
+2025-11-17 16:07:18 - src.log_parser_agent.workflow - INFO - workflow.py:388 - ✓ [最终化] 代码已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v3.py
+2025-11-17 16:07:18 - log_parser_agent - INFO - cli.py:262 - 工作流执行完成
+2025-11-17 16:07:18 - log_parser_agent - INFO - cli.py:302 - 已保存 1 条对话记录到 /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_160636.log
+2025-11-17 16:07:18 - log_parser_agent - INFO - cli.py:311 - 代码生成成功（快速模式）: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v3.py
+2025-11-17 16:07:18 - log_parser_agent - INFO - cli.py:313 - 注意: 快速模式跳过了验证阶段，建议手动检查生成的代码
+2025-11-17 16:22:46 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v4.py
+2025-11-17 16:22:46 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 16:22:46 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_162246.log
+2025-11-17 16:22:46 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 16:22:46 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 16:22:46 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 16:22:46 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 16:23:24 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:306 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:23:24 - src.log_parser_agent.workflow - INFO - workflow.py:126 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-17 16:23:24 - src.log_parser_agent.workflow - INFO - workflow.py:127 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:23:24 - src.log_parser_agent.workflow - INFO - workflow.py:141 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-17 16:23:24 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:395 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt
+2025-11-17 16:23:25 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:529 - ✓ [分析 Agent] 文件拆分为 173 个块
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:155 - ✓ [块拆分] 文件拆分为 173 个块
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:168 - 📦 [块分组] 开始按类型分组块...
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:185 - ✓ [块分组] 块分组完成: KeyValues(40), DescriptiveText(37), Table(96)
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:23:25 - src.log_parser_agent.core.agents.kv_agent - INFO - kv_agent.py:70 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [KV Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/keyvalues_20251117_162325.py
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:23:25 - src.log_parser_agent.core.agents.description_agent - INFO - description_agent.py:70 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [描述 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/descriptivetext_20251117_162325.py
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:23:25 - src.log_parser_agent.core.agents.tabular_agent - INFO - tabular_agent.py:70 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [表格 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/table_20251117_162325.py
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:263 - ✓ [生成] 所有脚本生成完成，共 3 个
+2025-11-17 16:23:25 - src.log_parser_agent.workflow - INFO - workflow.py:275 - 🔗 [脚本合并] 开始合并脚本...
+2025-11-17 16:23:52 - src.log_parser_agent.workflow - INFO - workflow.py:298 - ✓ [脚本合并] 脚本合并完成
+2025-11-17 16:23:52 - src.log_parser_agent.workflow - INFO - workflow.py:363 - 📝 [最终化] 保存合并后的代码...
+2025-11-17 16:23:52 - src.log_parser_agent.workflow - INFO - workflow.py:388 - ✓ [最终化] 代码已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v4.py
+2025-11-17 16:23:52 - log_parser_agent - INFO - cli.py:262 - 工作流执行完成
+2025-11-17 16:23:52 - log_parser_agent - INFO - cli.py:302 - 已保存 1 条对话记录到 /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_162246.log
+2025-11-17 16:23:52 - log_parser_agent - INFO - cli.py:311 - 代码生成成功（快速模式）: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v4.py
+2025-11-17 16:23:52 - log_parser_agent - INFO - cli.py:313 - 注意: 快速模式跳过了验证阶段，建议手动检查生成的代码
+2025-11-17 16:29:41 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v5.py
+2025-11-17 16:29:42 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 16:29:42 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_162942.log
+2025-11-17 16:29:42 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 16:29:42 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 16:29:42 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 16:29:42 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 16:30:13 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:306 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:126 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:127 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:141 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-17 16:30:13 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:395 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt
+2025-11-17 16:30:13 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:529 - ✓ [分析 Agent] 文件拆分为 173 个块
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:155 - ✓ [块拆分] 文件拆分为 173 个块
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:168 - 📦 [块分组] 开始按类型分组块...
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:185 - ✓ [块分组] 块分组完成: KeyValues(40), DescriptiveText(37), Table(96)
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:30:13 - src.log_parser_agent.core.agents.kv_agent - INFO - kv_agent.py:70 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [KV Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/keyvalues_20251117_163013.py
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:30:13 - src.log_parser_agent.core.agents.description_agent - INFO - description_agent.py:70 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [描述 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/descriptivetext_20251117_163013.py
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:30:13 - src.log_parser_agent.core.agents.tabular_agent - INFO - tabular_agent.py:70 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:30:13 - src.log_parser_agent.workflow - ERROR - workflow.py:254 - ✗ [表格 Agent] 生成脚本失败: name 'i' is not defined
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 237, in node
+    generated_code = agent.generate(
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 76, in generate
+    return self._generate_block_based_code(blocks, block_type or "Table")
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 257, in _generate_block_based_code
+    cleaned_headers.append(f"Col{i+1}")
+NameError: name 'i' is not defined
+2025-11-17 16:30:13 - log_parser_agent - ERROR - cli.py:265 - 工作流执行失败: name 'i' is not defined
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 237, in node
+    generated_code = agent.generate(
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 76, in generate
+    return self._generate_block_based_code(blocks, block_type or "Table")
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 257, in _generate_block_based_code
+    cleaned_headers.append(f"Col{i+1}")
+NameError: name 'i' is not defined
+2025-11-17 16:30:13 - log_parser_agent - ERROR - cli.py:423 - 工作流执行失败: name 'i' is not defined
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 409, in main
+    final_state = execute_workflow(workflow, initial_state, logger)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 237, in node
+    generated_code = agent.generate(
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 76, in generate
+    return self._generate_block_based_code(blocks, block_type or "Table")
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 257, in _generate_block_based_code
+    cleaned_headers.append(f"Col{i+1}")
+NameError: name 'i' is not defined
+2025-11-17 16:31:48 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v5.py
+2025-11-17 16:31:48 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 16:31:48 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_163148.log
+2025-11-17 16:31:48 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 16:31:48 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 16:31:48 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 16:31:48 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 16:32:22 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:306 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:126 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:127 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:141 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-17 16:32:22 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:395 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt
+2025-11-17 16:32:22 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:529 - ✓ [分析 Agent] 文件拆分为 173 个块
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:155 - ✓ [块拆分] 文件拆分为 173 个块
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:168 - 📦 [块分组] 开始按类型分组块...
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:185 - ✓ [块分组] 块分组完成: KeyValues(40), DescriptiveText(37), Table(96)
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:32:22 - src.log_parser_agent.core.agents.kv_agent - INFO - kv_agent.py:70 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [KV Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/keyvalues_20251117_163222.py
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:32:22 - src.log_parser_agent.core.agents.description_agent - INFO - description_agent.py:70 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [描述 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/descriptivetext_20251117_163222.py
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:32:22 - src.log_parser_agent.core.agents.tabular_agent - INFO - tabular_agent.py:70 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:32:22 - src.log_parser_agent.workflow - ERROR - workflow.py:254 - ✗ [表格 Agent] 生成脚本失败: name 'i' is not defined
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 237, in node
+    generated_code = agent.generate(
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 76, in generate
+    return self._generate_block_based_code(blocks, block_type or "Table")
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 273, in _generate_block_based_code
+    merged_headers.append(f"Col{{{{i+1}}}}")
+NameError: name 'i' is not defined
+2025-11-17 16:32:22 - log_parser_agent - ERROR - cli.py:265 - 工作流执行失败: name 'i' is not defined
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 237, in node
+    generated_code = agent.generate(
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 76, in generate
+    return self._generate_block_based_code(blocks, block_type or "Table")
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 273, in _generate_block_based_code
+    merged_headers.append(f"Col{{{{i+1}}}}")
+NameError: name 'i' is not defined
+2025-11-17 16:32:22 - log_parser_agent - ERROR - cli.py:423 - 工作流执行失败: name 'i' is not defined
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 409, in main
+    final_state = execute_workflow(workflow, initial_state, logger)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 237, in node
+    generated_code = agent.generate(
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 76, in generate
+    return self._generate_block_based_code(blocks, block_type or "Table")
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 273, in _generate_block_based_code
+    merged_headers.append(f"Col{{{{i+1}}}}")
+NameError: name 'i' is not defined
+2025-11-17 16:32:33 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v5.py
+2025-11-17 16:32:33 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 16:32:33 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_163233.log
+2025-11-17 16:32:33 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 16:32:33 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 16:32:33 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 16:32:33 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 16:33:03 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:306 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:33:03 - src.log_parser_agent.workflow - INFO - workflow.py:126 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-17 16:33:03 - src.log_parser_agent.workflow - INFO - workflow.py:127 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:33:03 - src.log_parser_agent.workflow - INFO - workflow.py:141 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-17 16:33:03 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:395 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt
+2025-11-17 16:33:04 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:529 - ✓ [分析 Agent] 文件拆分为 173 个块
+2025-11-17 16:33:04 - src.log_parser_agent.workflow - INFO - workflow.py:155 - ✓ [块拆分] 文件拆分为 173 个块
+2025-11-17 16:33:04 - src.log_parser_agent.workflow - INFO - workflow.py:168 - 📦 [块分组] 开始按类型分组块...
+2025-11-17 16:33:04 - src.log_parser_agent.workflow - INFO - workflow.py:185 - ✓ [块分组] 块分组完成: KeyValues(40), DescriptiveText(37), Table(96)
+2025-11-17 16:33:04 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:33:04 - src.log_parser_agent.core.agents.kv_agent - INFO - kv_agent.py:70 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:33:04 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [KV Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/keyvalues_20251117_163304.py
+2025-11-17 16:33:04 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:33:04 - src.log_parser_agent.core.agents.description_agent - INFO - description_agent.py:70 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:33:04 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [描述 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/descriptivetext_20251117_163304.py
+2025-11-17 16:33:04 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:33:04 - src.log_parser_agent.core.agents.tabular_agent - INFO - tabular_agent.py:70 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:33:04 - src.log_parser_agent.workflow - ERROR - workflow.py:254 - ✗ [表格 Agent] 生成脚本失败: name 'i' is not defined
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 237, in node
+    generated_code = agent.generate(
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 76, in generate
+    return self._generate_block_based_code(blocks, block_type or "Table")
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 300, in _generate_block_based_code
+    # 如果列数超过表头，使用Col{i+1}格式（避免column_i）
+NameError: name 'i' is not defined
+2025-11-17 16:33:04 - log_parser_agent - ERROR - cli.py:265 - 工作流执行失败: name 'i' is not defined
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 237, in node
+    generated_code = agent.generate(
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 76, in generate
+    return self._generate_block_based_code(blocks, block_type or "Table")
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 300, in _generate_block_based_code
+    # 如果列数超过表头，使用Col{i+1}格式（避免column_i）
+NameError: name 'i' is not defined
+2025-11-17 16:33:04 - log_parser_agent - ERROR - cli.py:423 - 工作流执行失败: name 'i' is not defined
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 409, in main
+    final_state = execute_workflow(workflow, initial_state, logger)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 261, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 237, in node
+    generated_code = agent.generate(
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 76, in generate
+    return self._generate_block_based_code(blocks, block_type or "Table")
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/core/agents/tabular_agent.py", line 300, in _generate_block_based_code
+    # 如果列数超过表头，使用Col{i+1}格式（避免column_i）
+NameError: name 'i' is not defined
+2025-11-17 16:36:10 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v5.py
+2025-11-17 16:36:10 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 16:36:10 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_163610.log
+2025-11-17 16:36:10 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 16:36:10 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 16:36:10 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 16:36:10 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 16:37:03 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v5.py
+2025-11-17 16:37:03 - log_parser_agent - INFO - cli.py:194 - LLM 初始化成功
+2025-11-17 16:37:03 - log_parser_agent - INFO - cli.py:202 - 对话记录日志将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_163703.log
+2025-11-17 16:37:04 - src.log_parser_agent.workflow - INFO - workflow.py:83 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-17 16:37:04 - log_parser_agent - INFO - cli.py:254 - 开始执行日志解析代码生成工作流
+2025-11-17 16:37:04 - src.log_parser_agent.workflow - INFO - workflow.py:106 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-17 16:37:04 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:78 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 1.00)
+2025-11-17 16:37:46 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:306 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:126 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:127 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 1.00)
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:141 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-17 16:37:46 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:395 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt
+2025-11-17 16:37:46 - src.log_parser_agent.core.agents.analyzer_agent - INFO - analyzer_agent.py:529 - ✓ [分析 Agent] 文件拆分为 173 个块
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:155 - ✓ [块拆分] 文件拆分为 173 个块
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:168 - 📦 [块分组] 开始按类型分组块...
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:185 - ✓ [块分组] 块分组完成: KeyValues(40), DescriptiveText(37), Table(96)
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:37:46 - src.log_parser_agent.core.agents.kv_agent - INFO - kv_agent.py:70 - 🔑 [KV Agent] 开始为 40 个 KeyValues 块生成脚本...
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [KV Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/keyvalues_20251117_163746.py
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:37:46 - src.log_parser_agent.core.agents.description_agent - INFO - description_agent.py:70 - 📝 [描述 Agent] 开始为 37 个 DescriptiveText 块生成脚本...
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [描述 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/descriptivetext_20251117_163746.py
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:233 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:37:46 - src.log_parser_agent.core.agents.tabular_agent - INFO - tabular_agent.py:70 - 📊 [表格 Agent] 开始为 96 个 Table 块生成脚本...
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:251 - ✓ [表格 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/table_20251117_163746.py
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:263 - ✓ [生成] 所有脚本生成完成，共 3 个
+2025-11-17 16:37:46 - src.log_parser_agent.workflow - INFO - workflow.py:275 - 🔗 [脚本合并] 开始合并脚本...
+2025-11-17 16:38:29 - src.log_parser_agent.workflow - INFO - workflow.py:298 - ✓ [脚本合并] 脚本合并完成
+2025-11-17 16:38:29 - src.log_parser_agent.workflow - INFO - workflow.py:363 - 📝 [最终化] 保存合并后的代码...
+2025-11-17 16:38:29 - src.log_parser_agent.workflow - INFO - workflow.py:388 - ✓ [最终化] 代码已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v5.py
+2025-11-17 16:38:29 - log_parser_agent - INFO - cli.py:262 - 工作流执行完成
+2025-11-17 16:38:29 - log_parser_agent - INFO - cli.py:302 - 已保存 1 条对话记录到 /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/FQGINE_DidnSidn_VofnChens_39540294_493204_20251117_163703.log
+2025-11-17 16:38:29 - log_parser_agent - INFO - cli.py:311 - 代码生成成功（快速模式）: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQGINE_DidnSidn_VofnChens_39540294_493204/FQGINE_DidnSidn_VofnChens_39540294_493204_converter_v5.py
+2025-11-17 16:38:29 - log_parser_agent - INFO - cli.py:313 - 注意: 快速模式跳过了验证阶段，建议手动检查生成的代码

@@ -2,7 +2,7 @@
 键值对格式专用 Agent：专门处理键值对结构的日志文件
 """
 import time
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.language_models import BaseChatModel
 
@@ -41,7 +41,9 @@ class KVAgent:
         self, 
         analysis_result: Dict[str, Any],
         validation_errors: Optional[list] = None,
-        previous_code: Optional[str] = None
+        previous_code: Optional[str] = None,
+        blocks: Optional[List[Dict[str, Any]]] = None,
+        block_type: Optional[str] = None
     ) -> str:
         """
         生成专门处理键值对格式的 Python 代码
@@ -50,6 +52,8 @@ class KVAgent:
             analysis_result: 分析结果（来自 AnalyzerAgent）
             validation_errors: 验证错误列表（用于修正模式）
             previous_code: 上一次生成的代码（用于修正模式）
+            blocks: 块列表（新架构：基于块生成）
+            block_type: 块类型（新架构）
 
         Returns:
             Python 代码字符串
@@ -57,11 +61,20 @@ class KVAgent:
         # 判断是否为修正模式
         is_correction_mode = validation_errors and previous_code
         
+        # 判断是否为块模式（新架构）
+        is_block_mode = blocks is not None and len(blocks) > 0
+        
         if is_correction_mode:
             logger.info("🔑 [KV Agent] 开始修正代码...")
+        elif is_block_mode:
+            logger.info(f"🔑 [KV Agent] 开始为 {len(blocks)} 个 KeyValues 块生成脚本...")
         else:
             logger.info("🔑 [KV Agent] 开始生成键值对格式专用代码...")
 
+        # 如果使用块模式，生成基于块的脚本
+        if is_block_mode:
+            return self._generate_block_based_code(blocks, block_type or "KeyValues")
+        
         # 使用工具生成基础模板
         file_analysis = analysis_result["file_analysis"]
         pattern_info = analysis_result["pattern_info"]
@@ -83,6 +96,83 @@ class KVAgent:
 
         logger.info("✓ [KV Agent] 键值对专用代码生成完成")
         return optimized_code
+    
+    def _generate_block_based_code(self, blocks: List[Dict[str, Any]], block_type: str) -> str:
+        """
+        基于块生成代码（新架构）
+        
+        Args:
+            blocks: 块列表
+            block_type: 块类型
+            
+        Returns:
+            Python 代码字符串
+        """
+        # 生成处理这些块的函数
+        block_functions = []
+        for block in blocks:
+            block_id = block.get("id")
+            start_line = block.get("start_line")
+            end_line = block.get("end_line")
+            
+            func_name = f"process_{block_type.lower()}_block_{block_id}"
+            func_code = f'''def {func_name}(lines: List[str], start_line: int, end_line: int) -> Dict[str, Any]:
+    """
+    处理 KeyValues 块 {block_id}
+    
+    Args:
+        lines: 文件所有行
+        start_line: 起始行号（1-based）
+        end_line: 结束行号（1-based）
+        
+    Returns:
+        符合 KeyValues output.json 格式的字典
+    """
+    import re
+    
+    result = {{
+        "blockType": "KeyValues",
+        "title": None,
+        "data": {{}},
+    }}
+    
+    # 提取块内容
+    block_lines = lines[start_line - 1:end_line]  # 转换为0-based索引
+    
+    # 解析键值对
+    kv_pattern = re.compile(r"([A-Za-z_][A-Za-z0-9_\\s]+?)\\s*[:=]\\s*")
+    
+    for line in block_lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith(("+", "-", "=", "#")):
+            continue
+        
+        # 匹配键值对
+        matches = list(kv_pattern.finditer(stripped))
+        if matches:
+            for i, match in enumerate(matches):
+                key = match.group(1).strip()
+                value_start = match.end()
+                value_end = matches[i + 1].start() if i + 1 < len(matches) else len(stripped)
+                value = stripped[value_start:value_end].strip().strip("|").strip()
+                
+                if key and value:
+                    result["data"][key] = value
+    
+    return result
+'''
+            block_functions.append(func_code)
+        
+        # 生成完整脚本
+        code = f'''"""
+KeyValues 块处理脚本
+自动生成：处理 {len(blocks)} 个 KeyValues 块
+"""
+from typing import Dict, Any, List
+
+{chr(10).join(block_functions)}
+'''
+        return code
 
     def _llm_optimize_kv_code(self, base_code: str, analysis_result: Dict[str, Any]) -> str:
         """使用 LLM 优化键值对格式代码"""

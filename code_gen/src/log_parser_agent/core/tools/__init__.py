@@ -22,6 +22,7 @@ from .tool_wrapper import (
     create_validator_tools,
     create_all_tools,
 )
+from .script_merger import merge_scripts
 
 __all__ = [
     # 原始工具函数
@@ -45,4 +46,6 @@ __all__ = [
     "create_code_generator_tools",
     "create_validator_tools",
     "create_all_tools",
+    # 脚本合并工具
+    "merge_scripts",
 ]

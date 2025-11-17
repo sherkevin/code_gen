@@ -37,9 +37,15 @@ class RouterAgent:
         # 创建工具字典（用于工具调用）
         self.tool_map = {tool.name: tool for tool in self.tools}
         
-        # 如果启用工具，绑定到LLM
+        # 如果启用工具，尝试绑定到LLM
         if self.enable_llm_tools:
-            self.llm_with_tools = llm.bind_tools(self.tools)
+            try:
+                self.llm_with_tools = llm.bind_tools(self.tools)
+                logger.debug("✓ [路由 Agent] LLM工具绑定成功")
+            except (NotImplementedError, AttributeError) as e:
+                logger.warning(f"⚠️ [路由 Agent] LLM不支持工具绑定: {e}，将禁用工具调用功能")
+                self.enable_llm_tools = False
+                self.llm_with_tools = llm
         else:
             self.llm_with_tools = llm
 

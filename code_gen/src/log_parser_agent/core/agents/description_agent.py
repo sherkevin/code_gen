@@ -2,7 +2,7 @@
 描述性格式专用 Agent：专门处理描述性文本的日志文件
 """
 import time
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.language_models import BaseChatModel
 
@@ -41,7 +41,9 @@ class DescriptionAgent:
         self, 
         analysis_result: Dict[str, Any],
         validation_errors: Optional[list] = None,
-        previous_code: Optional[str] = None
+        previous_code: Optional[str] = None,
+        blocks: Optional[List[Dict[str, Any]]] = None,
+        block_type: Optional[str] = None
     ) -> str:
         """
         生成专门处理描述性格式的 Python 代码
@@ -50,6 +52,8 @@ class DescriptionAgent:
             analysis_result: 分析结果（来自 AnalyzerAgent）
             validation_errors: 验证错误列表（用于修正模式）
             previous_code: 上一次生成的代码（用于修正模式）
+            blocks: 块列表（新架构：基于块生成）
+            block_type: 块类型（新架构）
 
         Returns:
             Python 代码字符串
@@ -57,10 +61,19 @@ class DescriptionAgent:
         # 判断是否为修正模式
         is_correction_mode = validation_errors and previous_code
         
+        # 判断是否为块模式（新架构）
+        is_block_mode = blocks is not None and len(blocks) > 0
+        
         if is_correction_mode:
             logger.info("📝 [描述 Agent] 开始修正代码...")
+        elif is_block_mode:
+            logger.info(f"📝 [描述 Agent] 开始为 {len(blocks)} 个 DescriptiveText 块生成脚本...")
         else:
             logger.info("📝 [描述 Agent] 开始生成描述性格式专用代码...")
+
+        # 如果使用块模式，生成基于块的脚本
+        if is_block_mode:
+            return self._generate_block_based_code(blocks, block_type or "DescriptiveText")
 
         # 使用工具生成基础模板
         file_analysis = analysis_result["file_analysis"]
@@ -83,6 +96,69 @@ class DescriptionAgent:
 
         logger.info("✓ [描述 Agent] 描述性专用代码生成完成")
         return optimized_code
+    
+    def _generate_block_based_code(self, blocks: List[Dict[str, Any]], block_type: str) -> str:
+        """
+        基于块生成代码（新架构）
+        
+        Args:
+            blocks: 块列表
+            block_type: 块类型
+            
+        Returns:
+            Python 代码字符串
+        """
+        # 生成处理这些块的函数
+        block_functions = []
+        for block in blocks:
+            block_id = block.get("id")
+            start_line = block.get("start_line")
+            end_line = block.get("end_line")
+            
+            func_name = f"process_{block_type.lower()}_block_{block_id}"
+            func_code = f'''def {func_name}(lines: List[str], start_line: int, end_line: int) -> Dict[str, Any]:
+    """
+    处理 DescriptiveText 块 {block_id}
+    
+    Args:
+        lines: 文件所有行
+        start_line: 起始行号（1-based）
+        end_line: 结束行号（1-based）
+        
+    Returns:
+        符合 DescriptiveText output.json 格式的字典
+    """
+    result = {{
+        "blockType": "DescriptiveText",
+        "text": "",
+    }}
+    
+    # 提取块内容
+    block_lines = lines[start_line - 1:end_line]  # 转换为0-based索引
+    
+    # 合并文本
+    text_lines = []
+    for line in block_lines:
+        stripped = line.strip()
+        if stripped and not stripped.startswith(("+", "-", "=", "#")):
+            text_lines.append(stripped)
+    
+    result["text"] = " ".join(text_lines)
+    
+    return result
+'''
+            block_functions.append(func_code)
+        
+        # 生成完整脚本
+        code = f'''"""
+DescriptiveText 块处理脚本
+自动生成：处理 {len(blocks)} 个 DescriptiveText 块
+"""
+from typing import Dict, Any, List
+
+{chr(10).join(block_functions)}
+'''
+        return code
 
     def _llm_optimize_description_code(self, base_code: str, analysis_result: Dict[str, Any]) -> str:
         """使用 LLM 优化描述性格式代码"""

@@ -15,17 +15,21 @@ logger = get_logger(__name__)
 
 
 class AgentState(TypedDict):
-    """Agent 状态定义 - 简化架构"""
+    """Agent 状态定义 - 块拆分架构"""
     file_path: str
     output_path: str
     analysis_result: dict  # 分析结果（包含routing信息）
-    generated_code: str
+    blocks: list  # 块列表
+    grouped_blocks: dict  # 按类型分组的块 {blockType: [blocks]}
+    generated_scripts: dict  # 生成的脚本路径 {blockType: script_path}
+    merged_code: str  # 合并后的脚本
+    generated_code: str  # 兼容旧版本（指向merged_code）
     validation_result: dict
     validation_errors: list  # 验证错误列表
     previous_code: str  # 上一次生成的代码（用于修正）
     partial_results: dict  # 部分成功的结果
     messages: Annotated[list[BaseMessage], add_messages]
-    next_step: Literal["analyze", "generate", "validate", "finalize"]
+    next_step: Literal["analyze", "split_blocks", "group_blocks", "generate", "merge", "validate", "finalize"]
     regenerate_count: int
 
 
@@ -55,32 +59,38 @@ def create_workflow(
     """
     workflow = StateGraph(AgentState)
 
-    # 添加节点（移除route节点）
+    # 添加节点
     workflow.add_node("analyze", analyze_node(analyzer))
+    workflow.add_node("split_blocks", split_blocks_node(analyzer))
+    workflow.add_node("group_blocks", group_blocks_node())
     workflow.add_node("generate", generate_node(tabular_agent, kv_agent, description_agent))
+    workflow.add_node("merge", merge_node())
     workflow.add_node("validate", validate_node(validator))
     workflow.add_node("finalize", finalize_node)
 
     # 定义工作流
     workflow.set_entry_point("analyze")
 
-    # 状态转换：analyze -> generate（直接跳过route）
-    workflow.add_edge("analyze", "generate")
+    # 状态转换：analyze -> split_blocks -> group_blocks -> generate -> merge -> validate
+    workflow.add_edge("analyze", "split_blocks")
+    workflow.add_edge("split_blocks", "group_blocks")
+    workflow.add_edge("group_blocks", "generate")
+    workflow.add_edge("generate", "merge")
     
     if fast_mode:
         # 快速模式：跳过验证，直接完成
-        workflow.add_edge("generate", "finalize")
+        workflow.add_edge("merge", "finalize")
         logger.info("⚡ [工作流] 快速模式：跳过验证阶段")
     else:
-        # 标准模式：generate -> validate -> (regenerate/finalize)
-        workflow.add_edge("generate", "validate")
+        # 标准模式：merge -> validate -> (regenerate/finalize)
+        workflow.add_edge("merge", "validate")
         
         # 条件路由：验证通过则完成，否则重新生成
         workflow.add_conditional_edges(
             "validate",
             should_regenerate,
             {
-                "regenerate": "generate",
+                "regenerate": "generate",  # 重新生成（会重新合并）
                 "finalize": "finalize",
             }
         )
@@ -111,7 +121,7 @@ def analyze_node(analyzer: AnalyzerAgent):
                 content=f"分析完成。文件类型: {analysis_result['pattern_info']['pattern_type']}, "
                        f"路由决策: {format_type} -> {agent_type}"
             ))
-            state["next_step"] = "generate"
+            state["next_step"] = "split_blocks"
             
             logger.info(f"✓ [分析 Agent] 分析完成: {analysis_result['pattern_info']['pattern_type']}")
             logger.info(f"✓ [分析 Agent] 路由决策: {format_type} -> {agent_type} "
@@ -125,68 +135,173 @@ def analyze_node(analyzer: AnalyzerAgent):
     return node
 
 
-def generate_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_agent: DescriptionAgent):
-    """代码生成节点 - 根据路由结果选择专用Agent，支持修正模式"""
+def split_blocks_node(analyzer: AnalyzerAgent):
+    """块拆分节点 - 将文件拆分为格式块"""
     def node(state: AgentState) -> AgentState:
-        # 从analysis_result中获取routing信息（合并后的架构）
-        analysis_result = state["analysis_result"]
-        routing = analysis_result.get("routing", {})
-        agent_type = routing.get("agent_type", "tabular_agent")
-
-        # 根据路由结果选择对应的专用Agent
-        if agent_type == "tabular_agent":
-            agent = tabular_agent
-            agent_name = "表格 Agent"
-            emoji = "📊"
-        elif agent_type == "kv_agent":
-            agent = kv_agent
-            agent_name = "KV Agent"
-            emoji = "🔑"
-        elif agent_type == "description_agent":
-            agent = description_agent
-            agent_name = "描述 Agent"
-            emoji = "📝"
-        else:
-            # 降级到通用Agent（如果有的话）
-            logger.warning(f"⚠️ [路由] 未知Agent类型: {agent_type}，使用通用处理")
-            agent = tabular_agent  # 默认使用表格Agent
-            agent_name = "通用 Agent"
-            emoji = "🤖"
-
-        # 检查是否为修正模式
-        validation_errors = state.get("validation_errors", [])
-        previous_code = state.get("previous_code", "")
-        is_correction_mode = validation_errors and previous_code
-
-        if is_correction_mode:
-            logger.info(f"{emoji} [{agent_name}] 开始修正代码（基于验证错误）...")
-        else:
-            logger.info(f"{emoji} [{agent_name}] 开始生成 Python 代码...")
-
-        analysis_result = state["analysis_result"]
+        logger.info("🔪 [块拆分] 开始拆分文件为格式块...")
+        file_path = state["file_path"]
         
         try:
-            # 传递修正参数
-            if is_correction_mode:
-                generated_code = agent.generate(
-                    analysis_result,
-                    validation_errors=validation_errors,
-                    previous_code=previous_code
-                )
-            else:
-                generated_code = agent.generate(analysis_result)
-
-            state["generated_code"] = generated_code
-            state["messages"].append(HumanMessage(content=f"{agent_name}代码生成完成"))
-            state["next_step"] = "validate"
-
-            logger.info(f"✓ [{agent_name}] 代码生成完成")
+            # 调用AnalyzerAgent的split_into_blocks方法
+            blocks_result = analyzer.split_into_blocks(file_path)
+            blocks = blocks_result.get("blocks", [])
+            
+            state["blocks"] = blocks
+            state["messages"].append(HumanMessage(
+                content=f"文件拆分为 {len(blocks)} 个块"
+            ))
+            state["next_step"] = "group_blocks"
+            
+            logger.info(f"✓ [块拆分] 文件拆分为 {len(blocks)} 个块")
         except Exception as e:
-            logger.error(f"✗ [{agent_name}] 代码生成失败: {e}", exc_info=True)
+            logger.error(f"✗ [块拆分] 拆分失败: {e}", exc_info=True)
             raise
         
         return state
+    
+    return node
 
+
+def group_blocks_node():
+    """块分组节点 - 按blockType分组块"""
+    def node(state: AgentState) -> AgentState:
+        logger.info("📦 [块分组] 开始按类型分组块...")
+        
+        blocks = state.get("blocks", [])
+        grouped_blocks = {}
+        
+        for block in blocks:
+            block_type = block.get("blockType", "DescriptiveText")
+            if block_type not in grouped_blocks:
+                grouped_blocks[block_type] = []
+            grouped_blocks[block_type].append(block)
+        
+        state["grouped_blocks"] = grouped_blocks
+        state["messages"].append(HumanMessage(
+            content=f"块分组完成: {', '.join(f'{k}({len(v)})' for k, v in grouped_blocks.items())}"
+        ))
+        state["next_step"] = "generate"
+        
+        logger.info(f"✓ [块分组] 块分组完成: {', '.join(f'{k}({len(v)})' for k, v in grouped_blocks.items())}")
+        
+        return state
+    
+    return node
+
+
+def generate_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_agent: DescriptionAgent):
+    """代码生成节点 - 为每个blockType生成对应的脚本"""
+    def node(state: AgentState) -> AgentState:
+        import time
+        from datetime import datetime
+        
+        grouped_blocks = state.get("grouped_blocks", {})
+        analysis_result = state.get("analysis_result", {})
+        file_path = state.get("file_path", "")
+        
+        # 获取项目根目录和tmp目录
+        from .core.utils.path_utils import get_project_root
+        project_root = get_project_root()
+        tmp_dir = project_root / "converters" / "tmp"
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        
+        generated_scripts = {}
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        
+        # 为每个blockType生成脚本
+        for block_type, blocks in grouped_blocks.items():
+            if not blocks:
+                continue
+            
+            # 选择对应的Agent
+            if block_type == "Table":
+                agent = tabular_agent
+                agent_name = "表格 Agent"
+                emoji = "📊"
+            elif block_type == "KeyValues":
+                agent = kv_agent
+                agent_name = "KV Agent"
+                emoji = "🔑"
+            elif block_type == "DescriptiveText":
+                agent = description_agent
+                agent_name = "描述 Agent"
+                emoji = "📝"
+            else:
+                logger.warning(f"⚠️ [生成] 未知块类型: {block_type}，跳过")
+                continue
+            
+            logger.info(f"{emoji} [{agent_name}] 开始为 {len(blocks)} 个 {block_type} 块生成脚本...")
+            
+            try:
+                # 调用Agent生成脚本（传入块列表）
+                generated_code = agent.generate(
+                    analysis_result,
+                    blocks=blocks,
+                    block_type=block_type
+                )
+                
+                # 保存脚本到tmp目录
+                script_filename = f"{block_type.lower()}_{timestamp}.py"
+                script_path = tmp_dir / script_filename
+                
+                with open(script_path, "w", encoding="utf-8") as f:
+                    f.write(generated_code)
+                
+                generated_scripts[block_type] = str(script_path)
+                logger.info(f"✓ [{agent_name}] 脚本已保存到: {script_path}")
+                
+            except Exception as e:
+                logger.error(f"✗ [{agent_name}] 生成脚本失败: {e}", exc_info=True)
+                raise
+        
+        state["generated_scripts"] = generated_scripts
+        state["messages"].append(HumanMessage(
+            content=f"已生成 {len(generated_scripts)} 个脚本"
+        ))
+        state["next_step"] = "merge"
+        
+        logger.info(f"✓ [生成] 所有脚本生成完成，共 {len(generated_scripts)} 个")
+        
+        return state
+
+    return node
+
+
+def merge_node():
+    """脚本合并节点 - 合并所有生成的脚本"""
+    def node(state: AgentState) -> AgentState:
+        from .core.tools.script_merger import merge_scripts
+        
+        logger.info("🔗 [脚本合并] 开始合并脚本...")
+        
+        generated_scripts = state.get("generated_scripts", {})
+        blocks = state.get("blocks", [])
+        
+        if not generated_scripts:
+            logger.warning("⚠️ [脚本合并] 没有生成的脚本，跳过合并")
+            state["merged_code"] = ""
+            state["generated_code"] = ""
+            state["next_step"] = "validate"
+            return state
+        
+        try:
+            # 合并脚本
+            merged_code = merge_scripts(generated_scripts, blocks)
+            
+            state["merged_code"] = merged_code
+            state["generated_code"] = merged_code  # 兼容旧版本
+            state["messages"].append(HumanMessage(
+                content=f"脚本合并完成，共合并 {len(generated_scripts)} 个脚本"
+            ))
+            state["next_step"] = "validate"
+            
+            logger.info(f"✓ [脚本合并] 脚本合并完成")
+        except Exception as e:
+            logger.error(f"✗ [脚本合并] 合并失败: {e}", exc_info=True)
+            raise
+        
+        return state
+    
     return node
 
 
@@ -244,11 +359,20 @@ def validate_node(validator: ValidatorAgent):
 
 
 def finalize_node(state: AgentState) -> AgentState:
-    """最终化节点：保存生成的代码"""
-    logger.info("📝 [最终化] 保存生成的代码...")
+    """最终化节点：保存合并后的代码"""
+    logger.info("📝 [最终化] 保存合并后的代码...")
     
     output_path = state["output_path"]
-    generated_code = state["generated_code"]
+    # 优先使用merged_code，如果没有则使用generated_code（兼容旧版本）
+    merged_code = state.get("merged_code", "")
+    generated_code = state.get("generated_code", "")
+    code_to_save = merged_code if merged_code else generated_code
+    
+    if not code_to_save:
+        logger.warning("⚠️ [最终化] 没有代码可保存")
+        state["messages"].append(HumanMessage(content="没有代码可保存"))
+        state["next_step"] = "finalize"
+        return state
     
     try:
         # 确保输出目录存在
@@ -259,7 +383,7 @@ def finalize_node(state: AgentState) -> AgentState:
         
         # 保存代码
         with open(output_path, "w", encoding="utf-8") as f:
-            f.write(generated_code)
+            f.write(code_to_save)
         
         logger.info(f"✓ [最终化] 代码已保存到: {output_path}")
         state["messages"].append(HumanMessage(content=f"代码已保存到 {output_path}"))

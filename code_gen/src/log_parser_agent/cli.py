@@ -385,12 +385,16 @@ def main():
         fast_mode=args.fast
     )
     
-    # 初始化状态（移除routing_result，因为已合并到analysis_result中）
+    # 初始化状态（新架构：块拆分）
     initial_state = AgentState(
         file_path=args.input,
         output_path=output_path,
         analysis_result={},
-        generated_code="",
+        blocks=[],  # 块列表
+        grouped_blocks={},  # 按类型分组的块
+        generated_scripts={},  # 生成的脚本路径
+        merged_code="",  # 合并后的脚本
+        generated_code="",  # 兼容旧版本
         validation_result={},
         validation_errors=[],
         previous_code="",

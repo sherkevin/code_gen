@@ -85,6 +85,22 @@ class LoggingLLMWrapper(BaseChatModel):
         
         return response
     
+    def bind_tools(self, tools, **kwargs):
+        """
+        绑定工具到LLM（转发到底层LLM）
+        
+        Args:
+            tools: 工具列表
+            **kwargs: 其他参数
+            
+        Returns:
+            绑定工具后的LLM实例
+        """
+        # 转发到底层LLM的bind_tools方法
+        bound_llm = self.llm.bind_tools(tools, **kwargs)
+        # 创建一个新的包装器，包装绑定后的LLM
+        return LoggingLLMWrapper(bound_llm, self.logger, self.agent_name)
+    
     @property
     def _llm_type(self) -> str:
         """返回LLM类型"""

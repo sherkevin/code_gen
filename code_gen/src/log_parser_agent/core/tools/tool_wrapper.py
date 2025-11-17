@@ -2,19 +2,20 @@
 工具包装模块：将现有工具函数包装为LangChain Tool
 """
 from typing import List, Optional, Dict, Any
-from langchain_core.tools import StructuredTool
+from langchain_core.tools import StructuredTool, tool
 from pydantic import BaseModel, Field
 
-from .file_analyzer import analyze_file_structure, generate_analysis_summary
+# 导入原始函数（使用别名避免名称冲突）
+from .file_analyzer import analyze_file_structure as _analyze_file_structure_orig, generate_analysis_summary as _generate_analysis_summary_orig
 from .pattern_detector import (
-    detect_pattern_type,
-    extract_key_value_pairs,
-    extract_tabular_structure,
-    extract_hierarchical_structure,
-    analyze_sections,
+    detect_pattern_type as _detect_pattern_type_orig,
+    extract_key_value_pairs as _extract_key_value_pairs_orig,
+    extract_tabular_structure as _extract_tabular_structure_orig,
+    extract_hierarchical_structure as _extract_hierarchical_structure_orig,
+    analyze_sections as _analyze_sections_orig,
 )
-from .code_generator import generate_code_template
-from .code_validator import validate_generated_code, execute_and_validate
+from .code_generator import generate_code_template as _generate_code_template_orig
+from .code_validator import validate_generated_code as _validate_generated_code_orig, execute_and_validate as _execute_and_validate_orig
 from .table_detector import (
     detect_table_format,
     detect_key_value_format,
@@ -89,124 +90,113 @@ def _classify_file_format_wrapper(file_path: str) -> Dict[str, Any]:
     }
 
 
-# ==================== 工具定义 ====================
+# ==================== 使用@tool装饰器注册工具 ====================
+
+@tool(args_schema=AnalyzeFileStructureInput)
+def analyze_file_structure(file_path: str, sample_lines: Optional[int] = None) -> Dict[str, Any]:
+    """分析日志文件的结构，包括总行数、分隔符、模式特征、采样行等。返回文件分析结果字典。"""
+    return _analyze_file_structure_orig(file_path, sample_lines)
+
+
+@tool(args_schema=ClassifyFileFormatInput)
+def classify_file_format(file_path: str) -> Dict[str, Any]:
+    """使用确定性方法分类文件格式（tabular/key_value/description/mixed）。返回包含format_type和confidence的字典。"""
+    return _classify_file_format_wrapper(file_path)
+
+
+@tool(args_schema=DetectPatternTypeInput)
+def detect_pattern_type(lines: List[str]) -> str:
+    """检测文件行的模式类型（key_value/tabular/descriptive/hierarchical/mixed）。输入文件行列表，返回模式类型字符串。"""
+    return _detect_pattern_type_orig(lines)
+
+
+@tool(args_schema=ExtractKeyValuePairsInput)
+def extract_key_value_pairs(lines: List[str]) -> List[Dict[str, str]]:
+    """从文件行中提取键值对样本。输入文件行列表，返回键值对字典列表。"""
+    return _extract_key_value_pairs_orig(lines)
+
+
+@tool(args_schema=ExtractTabularStructureInput)
+def extract_tabular_structure(lines: List[str]) -> Optional[Dict[str, Any]]:
+    """从文件行中提取表格结构信息。输入文件行列表，返回表格结构字典。"""
+    return _extract_tabular_structure_orig(lines)
+
+
+@tool(args_schema=ExtractHierarchicalStructureInput)
+def extract_hierarchical_structure(lines: List[str]) -> List[Dict[str, Any]]:
+    """从文件行中提取层次结构信息。输入文件行列表，返回层次结构字典。"""
+    return _extract_hierarchical_structure_orig(lines)
+
+
+@tool(args_schema=AnalyzeSectionsInput)
+def analyze_sections(lines: List[str]) -> List[Dict[str, Any]]:
+    """分析文件中的区块信息，识别分隔符行和区块标题。输入文件行列表，返回区块信息列表。"""
+    return _analyze_sections_orig(lines)
+
+
+@tool
+def generate_analysis_summary(file_analysis: Dict[str, Any]) -> str:
+    """生成文件分析的文本摘要。输入文件分析结果，返回摘要字符串。"""
+    return _generate_analysis_summary_orig(file_analysis)
+
+
+# ==================== 工具列表创建函数 ====================
 
 def create_analyzer_tools() -> List[StructuredTool]:
     """创建AnalyzerAgent使用的工具列表"""
     return [
-        StructuredTool.from_function(
-            func=analyze_file_structure,
-            name="analyze_file_structure",
-            description="分析日志文件的结构，包括总行数、分隔符、模式特征、采样行等。返回文件分析结果字典。",
-            args_schema=AnalyzeFileStructureInput,
-        ),
-        StructuredTool.from_function(
-            func=_classify_file_format_wrapper,
-            name="classify_file_format",
-            description="使用确定性方法分类文件格式（tabular/key_value/description/mixed）。返回包含format_type和confidence的字典。",
-            args_schema=ClassifyFileFormatInput,
-        ),
-        StructuredTool.from_function(
-            func=detect_pattern_type,
-            name="detect_pattern_type",
-            description="检测文件行的模式类型（key_value/tabular/descriptive/hierarchical/mixed）。输入文件行列表，返回模式类型字符串。",
-            args_schema=DetectPatternTypeInput,
-        ),
-        StructuredTool.from_function(
-            func=extract_key_value_pairs,
-            name="extract_key_value_pairs",
-            description="从文件行中提取键值对样本。输入文件行列表，返回键值对字典列表。",
-            args_schema=ExtractKeyValuePairsInput,
-        ),
-        StructuredTool.from_function(
-            func=extract_tabular_structure,
-            name="extract_tabular_structure",
-            description="从文件行中提取表格结构信息。输入文件行列表，返回表格结构字典。",
-            args_schema=ExtractTabularStructureInput,
-        ),
-        StructuredTool.from_function(
-            func=extract_hierarchical_structure,
-            name="extract_hierarchical_structure",
-            description="从文件行中提取层次结构信息。输入文件行列表，返回层次结构字典。",
-            args_schema=ExtractHierarchicalStructureInput,
-        ),
-        StructuredTool.from_function(
-            func=analyze_sections,
-            name="analyze_sections",
-            description="分析文件中的区块信息，识别分隔符行和区块标题。输入文件行列表，返回区块信息列表。",
-            args_schema=AnalyzeSectionsInput,
-        ),
-        StructuredTool.from_function(
-            func=generate_analysis_summary,
-            name="generate_analysis_summary",
-            description="生成文件分析的文本摘要。输入文件分析结果，返回摘要字符串。",
-        ),
+        analyze_file_structure,
+        classify_file_format,
+        detect_pattern_type,
+        extract_key_value_pairs,
+        extract_tabular_structure,
+        extract_hierarchical_structure,
+        analyze_sections,
+        generate_analysis_summary,
     ]
 
 
 def create_router_tools() -> List[StructuredTool]:
     """创建RouterAgent使用的工具列表"""
     return [
-        StructuredTool.from_function(
-            func=_classify_file_format_wrapper,
-            name="classify_file_format",
-            description="使用确定性方法分类文件格式（tabular/key_value/description/mixed）。这是最优先使用的工具，具有高准确性和确定性。返回包含format_type和confidence的字典。",
-            args_schema=ClassifyFileFormatInput,
-        ),
-        StructuredTool.from_function(
-            func=analyze_file_structure,
-            name="analyze_file_structure",
-            description="分析日志文件的结构，获取文件基本信息。当需要重新分析文件时使用。",
-            args_schema=AnalyzeFileStructureInput,
-        ),
-        StructuredTool.from_function(
-            func=detect_pattern_type,
-            name="detect_pattern_type",
-            description="检测文件行的模式类型。当工具检测失败时作为备用方法。",
-            args_schema=DetectPatternTypeInput,
-        ),
+        classify_file_format,
+        analyze_file_structure,
+        detect_pattern_type,
     ]
+
+
+@tool(args_schema=GenerateCodeTemplateInput)
+def generate_code_template(file_analysis: Dict[str, Any], pattern_info: Dict[str, Any]) -> str:
+    """根据文件分析结果和模式信息生成Python代码模板。这是代码生成的基础，会生成包含基本结构的代码框架。"""
+    return _generate_code_template_orig(file_analysis, pattern_info)
+
+
+@tool(args_schema=ValidateGeneratedCodeInput)
+def validate_generated_code(code: str, test_file_path: Optional[str] = None) -> Dict[str, Any]:
+    """验证生成的Python代码的语法和基本结构。在代码生成后可以调用此工具进行初步验证。"""
+    return _validate_generated_code_orig(code, test_file_path)
+
+
+@tool(args_schema=ExecuteAndValidateInput)
+def execute_and_validate(code: str, test_file_path: Optional[str] = None, timeout: int = 30) -> Dict[str, Any]:
+    """执行Python代码并验证输出。会捕获stdout/stderr，检查JSON输出格式，返回详细的验证结果。"""
+    return _execute_and_validate_orig(code, test_file_path, timeout)
 
 
 def create_code_generator_tools() -> List[StructuredTool]:
     """创建代码生成Agent（KVAgent/TabularAgent/DescriptionAgent）使用的工具列表"""
     return [
-        StructuredTool.from_function(
-            func=generate_code_template,
-            name="generate_code_template",
-            description="根据文件分析结果和模式信息生成Python代码模板。这是代码生成的基础，会生成包含基本结构的代码框架。",
-            args_schema=GenerateCodeTemplateInput,
-        ),
-        StructuredTool.from_function(
-            func=validate_generated_code,
-            name="validate_generated_code",
-            description="验证生成的Python代码的语法和基本结构。在代码生成后可以调用此工具进行初步验证。",
-            args_schema=ValidateGeneratedCodeInput,
-        ),
-        StructuredTool.from_function(
-            func=execute_and_validate,
-            name="execute_and_validate",
-            description="执行Python代码并验证输出。会捕获stdout/stderr，检查JSON输出格式，返回详细的验证结果。",
-            args_schema=ExecuteAndValidateInput,
-        ),
+        generate_code_template,
+        validate_generated_code,
+        execute_and_validate,
     ]
 
 
 def create_validator_tools() -> List[StructuredTool]:
     """创建ValidatorAgent使用的工具列表"""
     return [
-        StructuredTool.from_function(
-            func=execute_and_validate,
-            name="execute_and_validate",
-            description="执行Python代码并验证输出。这是验证的核心工具，会：1)检查语法 2)执行代码 3)验证JSON输出 4)返回详细错误信息。",
-            args_schema=ExecuteAndValidateInput,
-        ),
-        StructuredTool.from_function(
-            func=validate_generated_code,
-            name="validate_generated_code",
-            description="验证生成的Python代码的语法和基本结构。用于快速语法检查。",
-            args_schema=ValidateGeneratedCodeInput,
-        ),
+        execute_and_validate,
+        validate_generated_code,
     ]
 
 
