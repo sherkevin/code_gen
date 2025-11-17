@@ -4,28 +4,44 @@
 import re
 from typing import Dict, Any, Literal, Optional
 from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import ToolMessage
 
-from ..tools import analyze_file_structure, detect_pattern_type, classify_file_format
+from ..tools import analyze_file_structure, detect_pattern_type, classify_file_format, create_router_tools
 from ..utils.logger import get_logger
 from ..templates.agents.router.prompts import (
     ROUTER_AGENT_SYSTEM_PROMPT,
     ROUTER_AGENT_USER_PROMPT_TEMPLATE
 )
+import json
 
 logger = get_logger(__name__)
 
 
 class RouterAgent:
-    """路由 Agent"""
+    """路由 Agent - 使用LangChain Tool机制"""
 
-    def __init__(self, llm: BaseChatModel):
+    def __init__(self, llm: BaseChatModel, enable_llm_tools: bool = True):
         """
         初始化路由 Agent
 
         Args:
             llm: 语言模型实例
+            enable_llm_tools: 是否启用LLM工具调用（默认True）
         """
         self.llm = llm
+        self.enable_llm_tools = enable_llm_tools
+        
+        # 创建工具列表
+        self.tools = create_router_tools()
+        
+        # 创建工具字典（用于工具调用）
+        self.tool_map = {tool.name: tool for tool in self.tools}
+        
+        # 如果启用工具，绑定到LLM
+        if self.enable_llm_tools:
+            self.llm_with_tools = llm.bind_tools(self.tools)
+        else:
+            self.llm_with_tools = llm
 
     def route(self, file_path: str, analysis_result: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """

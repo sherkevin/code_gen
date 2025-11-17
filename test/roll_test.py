@@ -24,7 +24,7 @@ if str(_code_gen_src) not in sys.path:
 
 from log_parser_agent.core.llm_client import create_llm
 from log_parser_agent.core.agents import (
-    AnalyzerAgent, RouterAgent, TabularAgent, KVAgent, DescriptionAgent
+    AnalyzerAgent, TabularAgent, KVAgent, DescriptionAgent
 )
 from log_parser_agent.core.agents.critic_agent import CriticAgent
 from log_parser_agent.core.workflows.gan_workflow import create_gan_workflow, GANState
@@ -80,24 +80,21 @@ def main():
     
     # 为每个Agent创建带日志记录的LLM包装器
     analyzer_llm = LoggingLLMWrapper(base_llm, conversation_logger, "AnalyzerAgent")
-    router_llm = LoggingLLMWrapper(base_llm, conversation_logger, "RouterAgent")
     tabular_llm = LoggingLLMWrapper(base_llm, conversation_logger, "TabularAgent")
     kv_llm = LoggingLLMWrapper(base_llm, conversation_logger, "KVAgent")
     description_llm = LoggingLLMWrapper(base_llm, conversation_logger, "DescriptionAgent")
     critic_llm = LoggingLLMWrapper(base_llm, conversation_logger, "CriticAgent")
     
-    # 初始化Agents
+    # 初始化Agents（AnalyzerAgent现在包含路由功能）
     analyzer = AnalyzerAgent(analyzer_llm)
-    router = RouterAgent(router_llm)
     tabular_agent = TabularAgent(tabular_llm, None)
     kv_agent = KVAgent(kv_llm, None)
     description_agent = DescriptionAgent(description_llm, None)
     critic = CriticAgent(critic_llm, threshold=80.0)
     
-    # 创建GAN Workflow
+    # 创建GAN Workflow（移除RouterAgent参数）
     workflow = create_gan_workflow(
         analyzer=analyzer,
-        router=router,
         tabular_agent=tabular_agent,
         kv_agent=kv_agent,
         description_agent=description_agent,
@@ -107,11 +104,10 @@ def main():
         threshold=80.0
     )
     
-    # 初始化状态
+    # 初始化状态（移除routing_result，因为已合并到analysis_result中）
     initial_state = GANState(
         file_path=str(test_file_path),
         output_path=str(output_path),
-        routing_result={},
         analysis_result={},
         generated_code="",
         critic_score=0.0,

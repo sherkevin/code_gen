@@ -10,7 +10,7 @@ from typing import Tuple, Optional
 from .workflow import AgentState, create_workflow
 from .core.llm_client import create_llm
 from .core.agents import (
-    AnalyzerAgent, RouterAgent, TabularAgent, KVAgent, DescriptionAgent, ValidatorAgent
+    AnalyzerAgent, TabularAgent, KVAgent, DescriptionAgent, ValidatorAgent
 )
 from .core.memory import ConversationMemory
 from .core.tools.conversation_logger import ConversationLogger
@@ -169,7 +169,6 @@ def initialize_components(
     str,
     Optional[ConversationMemory],
     AnalyzerAgent,
-    RouterAgent,
     TabularAgent,
     KVAgent,
     DescriptionAgent,
@@ -204,7 +203,6 @@ def initialize_components(
     
     # 为每个Agent创建带日志记录的LLM包装器
     analyzer_llm = LoggingLLMWrapper(base_llm, conversation_logger, "AnalyzerAgent")
-    router_llm = LoggingLLMWrapper(base_llm, conversation_logger, "RouterAgent")
     tabular_llm = LoggingLLMWrapper(base_llm, conversation_logger, "TabularAgent")
     kv_llm = LoggingLLMWrapper(base_llm, conversation_logger, "KVAgent")
     description_llm = LoggingLLMWrapper(base_llm, conversation_logger, "DescriptionAgent")
@@ -217,8 +215,8 @@ def initialize_components(
         logger.info("记忆系统初始化成功")
     
     # 初始化 Agents（使用带日志记录的LLM）
+    # AnalyzerAgent现在包含路由功能，不再需要独立的RouterAgent
     analyzer = AnalyzerAgent(analyzer_llm)
-    router = RouterAgent(router_llm)
     tabular_agent = TabularAgent(tabular_llm, memory)
     kv_agent = KVAgent(kv_llm, memory)
     description_agent = DescriptionAgent(description_llm, memory)
@@ -230,7 +228,6 @@ def initialize_components(
         log_file_path,
         memory,
         analyzer,
-        router,
         tabular_agent,
         kv_agent,
         description_agent,
@@ -370,7 +367,6 @@ def main():
         log_file_path,
         memory,
         analyzer,
-        router,
         tabular_agent,
         kv_agent,
         description_agent,
@@ -383,17 +379,16 @@ def main():
         logger
     )
     
-    # 创建工作流
+    # 创建工作流（AnalyzerAgent已包含路由功能，不再需要RouterAgent）
     workflow = create_workflow(
-        analyzer, router, tabular_agent, kv_agent, description_agent, validator, memory,
+        analyzer, tabular_agent, kv_agent, description_agent, validator, memory,
         fast_mode=args.fast
     )
     
-    # 初始化状态
+    # 初始化状态（移除routing_result，因为已合并到analysis_result中）
     initial_state = AgentState(
         file_path=args.input,
         output_path=output_path,
-        routing_result={},
         analysis_result={},
         generated_code="",
         validation_result={},

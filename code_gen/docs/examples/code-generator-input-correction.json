@@ -1,0 +1,44 @@
+{
+  "analysis_result": {
+    "file_analysis": {
+      "file_path": "data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt",
+      "total_lines": 7405,
+      "delimiters": ["space"],
+      "patterns": {
+        "key_value": [
+          {
+            "key": "Htalghsi",
+            "value": "HWUM                 Dfkd: 10/26/2025       Jisu: 94:47:02 ~ 07:32:19"
+          }
+        ],
+        "tabular": false,
+        "hierarchical": false,
+        "sections": []
+      },
+      "sample_lines": [
+        "Uwdqhpkdg Rektoupelmc: Tzzba Efgww Lftcni Xktrmecoro",
+        "Htalghsi: HWUM                 Dfkd: 10/26/2025       Jisu: 94:47:02 ~ 07:32:19"
+      ],
+      "encoding": "utf-8"
+    },
+    "pattern_info": {
+      "pattern_type": "key_value",
+      "key_value_pairs": [
+        {
+          "key": "Htalghsi",
+          "value": "HWUM                 Dfkd: 10/26/2025       Jisu: 94:47:02 ~ 07:32:19"
+        }
+      ],
+      "sections": [],
+      "metadata": {}
+    }
+  },
+  "validation_errors": [
+    "语法错误: invalid syntax (line 45)",
+    "File \"temp_code.py\", line 45, in <module>",
+    "JSON解析错误: Expecting ',' delimiter: line 10 column 5 (char 89)"
+  ],
+  "previous_code": "import json\nimport argparse\nimport sys\nimport logging\n\nlogging.basicConfig(level=logging.INFO)\nlogger = logging.getLogger(__name__)\n\ndef convert_to_json(input_path, output_path):\n    # ... 之前的代码 ...\n    pass\n\nif __name__ == \"__main__\":\n    main()"
+}
+
+

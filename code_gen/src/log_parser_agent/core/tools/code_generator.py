@@ -411,8 +411,12 @@ def convert_to_json(input_path: str, output_path: str) -> None:
         logging.error(f"读取文件时出错: {e}")
         raise
     
-    # 写入 JSON 文件
+    # 同时输出到stdout（用于验证）和文件
     try:
+        # 输出到stdout用于验证
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+
+        # 写入 JSON 文件
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False, indent=2)
         logging.info(f"成功转换 {result['metadata']['parsed_lines']} 行数据到 {output_path}")
@@ -542,8 +546,12 @@ def convert_to_json(input_path: str, output_path: str) -> None:
         logging.error(f"读取文件时出错: {{e}}")
         raise
     
-    # 写入 JSON 文件
+    # 同时输出到stdout（用于验证）和文件
     try:
+        # 输出到stdout用于验证
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+
+        # 写入 JSON 文件
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False, indent=2)
         logging.info(f"成功转换 {{result['metadata']['parsed_rows']}} 行数据到 {{output_path}}")
@@ -684,8 +692,12 @@ def convert_to_json(input_path: str, output_path: str) -> None:
         logging.error(f"读取文件时出错: {e}")
         raise
     
-    # 写入 JSON 文件
+    # 同时输出到stdout（用于验证）和文件
     try:
+        # 输出到stdout用于验证
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+
+        # 写入 JSON 文件
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False, indent=2)
         logging.info(f"成功解析 {len(result['structure'])} 个层次结构项到 {output_path}")
@@ -839,8 +851,12 @@ def convert_to_json(input_path: str, output_path: str) -> None:
         logging.error(f"读取文件时出错: {e}")
         raise
     
-    # 写入 JSON 文件
+    # 同时输出到stdout（用于验证）和文件
     try:
+        # 输出到stdout用于验证
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+
+        # 写入 JSON 文件
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False, indent=2)
         logging.info(f"成功转换 {result['metadata']['parsed_lines']} 行数据到 {output_path}")

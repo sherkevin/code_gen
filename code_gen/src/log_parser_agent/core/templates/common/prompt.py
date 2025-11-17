@@ -21,12 +21,17 @@ OUTPUT_FORMAT_REQUIREMENTS = """
 === 输出格式规范 ===
 生成的Python代码必须按照以下JSON结构输出数据：
 
-1. 单个数据块格式（Agent专用）：
+1. 输出要求：
+   - 代码执行后必须将完整的JSON结果同时输出到stdout（用于验证）和文件
+   - 使用print(json.dumps(result, ensure_ascii=False, indent=2))输出到控制台
+   - 使用json.dump()保存到文件
+
+2. 单个数据块格式（Agent专用）：
    - KeyValues: {{\\"blockType\\": \\"KeyValues\\", \\"title\\": \\"...\\", \\"data\\": {{...}}}}
    - Table: {{\\"blockType\\": \\"Table\\", \\"title\\": \\"...\\", \\"headers\\": [...], \\"rows\\": [...]}}
    - DescriptiveText: {{\\"blockType\\": \\"DescriptiveText\\", \\"text\\": \\"...\\"}}
 
-2. 完整文档格式（主Agent组合）：
+3. 完整文档格式（主Agent组合）：
    {{
      \\"fileName\\": \\"原始文件名\\",
      \\"header\\": {{...}},  // 文档头部信息
@@ -40,7 +45,7 @@ OUTPUT_FORMAT_REQUIREMENTS = """
      ]
    }}
 
-3. 数据块顺序要求：
+4. 数据块顺序要求：
    - 严格按照原始文件内容的顺序生成数据块
    - 每个数据块代表文件中一个完整的信息单元
    - blocks数组中的顺序反映原始文件的数据排列顺序

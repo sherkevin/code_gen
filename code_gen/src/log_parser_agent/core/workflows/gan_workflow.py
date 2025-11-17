@@ -14,7 +14,7 @@ from langgraph.graph import StateGraph, END
 from langchain_core.messages import BaseMessage
 
 from ..agents import (
-    AnalyzerAgent, RouterAgent, TabularAgent, KVAgent, DescriptionAgent
+    AnalyzerAgent, TabularAgent, KVAgent, DescriptionAgent
 )
 # 直接从模块导入CriticAgent（运行时已验证可用）
 from ..agents.critic_agent import CriticAgent  # type: ignore[import-untyped]
@@ -29,8 +29,7 @@ class GANState(TypedDict):
     """GAN Workflow状态定义"""
     file_path: str                    # 输入文件路径
     output_path: str                  # 输出脚本路径
-    routing_result: dict              # 路由结果
-    analysis_result: dict             # 分析结果
+    analysis_result: dict             # 分析结果（包含routing信息）
     generated_code: str               # 当前生成的代码
     critic_score: float              # Critic评分
     critic_feedback: str              # Critic反馈（Markdown格式）
@@ -42,12 +41,11 @@ class GANState(TypedDict):
     previous_code: str               # 上一次生成的代码
     previous_score: float            # 上一次的评分
     messages: Annotated[list[BaseMessage], lambda x, y: x + y]
-    next_step: Literal["analyze", "route", "generate", "critic", "optimize", "finalize"]
+    next_step: Literal["analyze", "generate", "critic", "optimize", "finalize"]
 
 
 def create_gan_workflow(
     analyzer: AnalyzerAgent,
-    router: RouterAgent,
     tabular_agent: TabularAgent,
     kv_agent: KVAgent,
     description_agent: DescriptionAgent,
@@ -57,11 +55,10 @@ def create_gan_workflow(
     threshold: float = 80.0,
 ):
     """
-    创建GAN架构的迭代优化Workflow
+    创建GAN架构的迭代优化Workflow（简化架构：Analyzer和Router合并）
     
     Args:
-        analyzer: 分析Agent
-        router: 路由Agent
+        analyzer: 分析Agent（已包含路由功能）
         tabular_agent: 表格格式专用Agent
         kv_agent: 键值对格式专用Agent
         description_agent: 描述性格式专用Agent
@@ -75,9 +72,8 @@ def create_gan_workflow(
     """
     workflow = StateGraph(GANState)
     
-    # 添加节点
+    # 添加节点（移除route节点）
     workflow.add_node("analyze", analyze_node(analyzer))
-    workflow.add_node("route", route_node(router))
     workflow.add_node("generate", generate_node(tabular_agent, kv_agent, description_agent))
     workflow.add_node("critic", critic_node(critic))
     workflow.add_node("optimize", optimize_node(tabular_agent, kv_agent, description_agent))
@@ -86,9 +82,8 @@ def create_gan_workflow(
     # 定义工作流
     workflow.set_entry_point("analyze")
     
-    # 初始流程：analyze -> route -> generate -> critic
-    workflow.add_edge("analyze", "route")
-    workflow.add_edge("route", "generate")
+    # 初始流程：analyze -> generate -> critic（直接跳过route）
+    workflow.add_edge("analyze", "generate")
     workflow.add_edge("generate", "critic")
     
     # 条件路由：根据critic评分决定下一步
@@ -111,25 +106,20 @@ def create_gan_workflow(
 
 
 def analyze_node(analyzer: AnalyzerAgent):
-    """分析节点"""
+    """分析节点（包含路由决策）"""
     def node(state: GANState) -> GANState:
-        logger.info("🔍 [GAN Workflow] 分析阶段...")
+        logger.info("🔍 [GAN Workflow] 分析阶段（包含路由决策）...")
         file_path = state["file_path"]
+        # AnalyzerAgent现在返回包含routing信息的结果
         analysis_result = analyzer.analyze(file_path)
         state["analysis_result"] = analysis_result
-        state["next_step"] = "route"
-        return state
-    return node
-
-
-def route_node(router: RouterAgent):
-    """路由节点"""
-    def node(state: GANState) -> GANState:
-        logger.info("🔀 [GAN Workflow] 路由阶段...")
-        file_path = state["file_path"]
-        analysis_result = state["analysis_result"]
-        routing_result = router.route(file_path, analysis_result)
-        state["routing_result"] = routing_result
+        
+        # 记录路由决策
+        routing = analysis_result.get("routing", {})
+        format_type = routing.get("format_type", "unknown")
+        agent_type = routing.get("agent_type", "kv_agent")
+        logger.info(f"✓ [GAN Workflow] 路由决策: {format_type} -> {agent_type}")
+        
         state["next_step"] = "generate"
         return state
     return node
@@ -140,9 +130,10 @@ def generate_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_ag
     def node(state: GANState) -> GANState:
         logger.info("📝 [GAN Workflow] 生成阶段...")
         
-        routing_result = state["routing_result"]
-        agent_type = routing_result.get("agent_type", "kv_agent")
+        # 从analysis_result中获取routing信息（合并后的架构）
         analysis_result = state["analysis_result"]
+        routing = analysis_result.get("routing", {})
+        agent_type = routing.get("agent_type", "kv_agent")
         
         # 选择对应的Agent
         if agent_type == "tabular_agent":
@@ -207,8 +198,10 @@ def optimize_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_ag
     def node(state: GANState) -> GANState:
         logger.info("🔧 [GAN Workflow] 优化阶段...")
         
-        routing_result = state["routing_result"]
-        agent_type = routing_result.get("agent_type", "kv_agent")
+        # 从analysis_result中获取routing信息（合并后的架构）
+        analysis_result = state["analysis_result"]
+        routing = analysis_result.get("routing", {})
+        agent_type = routing.get("agent_type", "kv_agent")
         feedback_file = state["feedback_file_path"]
         current_code = state["generated_code"]
         

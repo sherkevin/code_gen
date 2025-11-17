@@ -1,0 +1,20 @@
+{
+  "overall_valid": false,
+  "syntax_valid": false,
+  "execution_success": false,
+  "json_valid": false,
+  "errors": [
+    "语法错误: invalid syntax (line 45)",
+    "File \"temp_code.py\", line 45, in <module>",
+    "    if x ==\n            ^\nSyntaxError: invalid syntax"
+  ],
+  "partial_success": false,
+  "successful_blocks": [],
+  "stdout": "",
+  "stderr": "SyntaxError: invalid syntax\n  File \"temp_code.py\", line 45\n    if x ==\n            ^\nSyntaxError: invalid syntax",
+  "execution_time": 0.01,
+  "structure_check": null,
+  "warnings": []
+}
+
+

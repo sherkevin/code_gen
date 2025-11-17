@@ -1,5 +1,5 @@
 """
-LangGraph 工作流定义 - 路由Agent架构
+LangGraph 工作流定义 - 简化架构（Analyzer和Router合并）
 """
 import os
 from typing import TypedDict, Annotated, Literal, Optional
@@ -7,7 +7,7 @@ from langgraph.graph import StateGraph, END
 from langgraph.graph.message import add_messages
 from langchain_core.messages import BaseMessage, HumanMessage
 
-from .core.agents import AnalyzerAgent, RouterAgent, TabularAgent, KVAgent, DescriptionAgent, ValidatorAgent
+from .core.agents import AnalyzerAgent, TabularAgent, KVAgent, DescriptionAgent, ValidatorAgent
 from .core.memory import ConversationMemory
 from .core.utils.logger import get_logger
 
@@ -15,24 +15,22 @@ logger = get_logger(__name__)
 
 
 class AgentState(TypedDict):
-    """Agent 状态定义 - 路由架构"""
+    """Agent 状态定义 - 简化架构"""
     file_path: str
     output_path: str
-    routing_result: dict  # 路由结果：format_type, agent_type, confidence
-    analysis_result: dict  # 分析结果
+    analysis_result: dict  # 分析结果（包含routing信息）
     generated_code: str
     validation_result: dict
     validation_errors: list  # 验证错误列表
     previous_code: str  # 上一次生成的代码（用于修正）
     partial_results: dict  # 部分成功的结果
     messages: Annotated[list[BaseMessage], add_messages]
-    next_step: Literal["route", "analyze", "generate", "validate", "finalize"]
+    next_step: Literal["analyze", "generate", "validate", "finalize"]
     regenerate_count: int
 
 
 def create_workflow(
     analyzer: AnalyzerAgent,
-    router: RouterAgent,
     tabular_agent: TabularAgent,
     kv_agent: KVAgent,
     description_agent: DescriptionAgent,
@@ -41,11 +39,10 @@ def create_workflow(
     fast_mode: bool = False,
 ):
     """
-    创建 LangGraph 工作流 - 路由Agent架构
+    创建 LangGraph 工作流 - 简化架构（Analyzer和Router合并）
 
     Args:
-        analyzer: 分析 Agent
-        router: 路由 Agent
+        analyzer: 分析 Agent（已包含路由功能）
         tabular_agent: 表格格式专用 Agent
         kv_agent: 键值对格式专用 Agent
         description_agent: 描述性格式专用 Agent
@@ -58,8 +55,7 @@ def create_workflow(
     """
     workflow = StateGraph(AgentState)
 
-    # 添加节点
-    workflow.add_node("route", route_node(router))
+    # 添加节点（移除route节点）
     workflow.add_node("analyze", analyze_node(analyzer))
     workflow.add_node("generate", generate_node(tabular_agent, kv_agent, description_agent))
     workflow.add_node("validate", validate_node(validator))
@@ -68,9 +64,8 @@ def create_workflow(
     # 定义工作流
     workflow.set_entry_point("analyze")
 
-    # 状态转换：analyze -> route -> generate
-    workflow.add_edge("analyze", "route")
-    workflow.add_edge("route", "generate")
+    # 状态转换：analyze -> generate（直接跳过route）
+    workflow.add_edge("analyze", "generate")
     
     if fast_mode:
         # 快速模式：跳过验证，直接完成
@@ -95,43 +90,32 @@ def create_workflow(
     return workflow.compile()
 
 
-def route_node(router: RouterAgent):
-    """路由节点 - 基于分析结果进行路由"""
-    def node(state: AgentState) -> AgentState:
-        file_path = state["file_path"]
-        analysis_result = state.get("analysis_result")
-
-        # 基于分析结果进行路由
-        routing_result = router.route(file_path, analysis_result)
-
-        state["routing_result"] = routing_result
-        state["messages"].append(HumanMessage(
-            content=f"路由完成。格式类型: {routing_result['format_type']}, 推荐Agent: {routing_result['agent_type']}"
-        ))
-        state["next_step"] = "generate"
-
-        logger.info(f"✓ [路由 Agent] 路由完成: {routing_result['format_type']} -> {routing_result['agent_type']}")
-        return state
-
-    return node
-
-
 def analyze_node(analyzer: AnalyzerAgent):
-    """分析节点 - 首先执行分析"""
+    """分析节点 - 执行分析并路由决策（合并Router功能）"""
     def node(state: AgentState) -> AgentState:
-        logger.info("🔍 [分析 Agent] 开始分析日志文件...")
+        logger.info("🔍 [分析 Agent] 开始分析日志文件并确定路由...")
         file_path = state["file_path"]
         
         try:
+            # AnalyzerAgent现在返回包含routing信息的结果
             analysis_result = analyzer.analyze(file_path)
             
             state["analysis_result"] = analysis_result
+            
+            # 从routing信息中提取路由结果
+            routing = analysis_result.get("routing", {})
+            format_type = routing.get("format_type", "unknown")
+            agent_type = routing.get("agent_type", "tabular_agent")
+            
             state["messages"].append(HumanMessage(
-                content=f"分析完成。文件类型: {analysis_result['pattern_info']['pattern_type']}"
+                content=f"分析完成。文件类型: {analysis_result['pattern_info']['pattern_type']}, "
+                       f"路由决策: {format_type} -> {agent_type}"
             ))
-            state["next_step"] = "route"
+            state["next_step"] = "generate"
             
             logger.info(f"✓ [分析 Agent] 分析完成: {analysis_result['pattern_info']['pattern_type']}")
+            logger.info(f"✓ [分析 Agent] 路由决策: {format_type} -> {agent_type} "
+                       f"(置信度: {routing.get('confidence', 0.0):.2f})")
         except Exception as e:
             logger.error(f"✗ [分析 Agent] 分析失败: {e}", exc_info=True)
             raise
@@ -144,8 +128,10 @@ def analyze_node(analyzer: AnalyzerAgent):
 def generate_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_agent: DescriptionAgent):
     """代码生成节点 - 根据路由结果选择专用Agent，支持修正模式"""
     def node(state: AgentState) -> AgentState:
-        routing_result = state["routing_result"]
-        agent_type = routing_result["agent_type"]
+        # 从analysis_result中获取routing信息（合并后的架构）
+        analysis_result = state["analysis_result"]
+        routing = analysis_result.get("routing", {})
+        agent_type = routing.get("agent_type", "tabular_agent")
 
         # 根据路由结果选择对应的专用Agent
         if agent_type == "tabular_agent":

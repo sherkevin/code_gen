@@ -1,0 +1,22 @@
+{
+  "overall_valid": true,
+  "syntax_valid": true,
+  "execution_success": true,
+  "json_valid": true,
+  "errors": [],
+  "partial_success": false,
+  "successful_blocks": ["KeyValues"],
+  "stdout": "{\n  \"fileName\": \"FQGINE_DidnSidn_VofnChens_39540294_493204.rpt\",\n  \"header\": {\n    \"blockType\": \"KeyValues\",\n    \"title\": \"Report Header\",\n    \"data\": {\n      \"Htalghsi\": \"HWUM                 Dfkd: 10/26/2025       Jisu: 94:47:02 ~ 07:32:19\",\n      \"GwGsupqjz\": \"UFX\",\n      \"SaUgswl\": \"UFX\"\n    }\n  },\n  \"sections\": [\n    {\n      \"sectionTitle\": \"Klnm Mncxfdogsf\",\n      \"blocks\": [\n        {\n          \"blockType\": \"KeyValues\",\n          \"title\": \"Pxorwtf Khpa\",\n          \"data\": {\n            \"Rektoupelmc\": \"Tzzba Efgww Lftcni Xktrmecoro\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+  "stderr": "",
+  "execution_time": 1.23,
+  "structure_check": {
+    "has_main": true,
+    "has_argparse": true,
+    "has_error_handling": true,
+    "has_logging": true,
+    "has_json_output": true
+  },
+  "warnings": []
+}
+
+

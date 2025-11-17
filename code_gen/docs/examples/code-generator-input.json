@@ -1,0 +1,64 @@
+{
+  "analysis_result": {
+    "file_analysis": {
+      "file_path": "data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt",
+      "total_lines": 7405,
+      "delimiters": ["space"],
+      "patterns": {
+        "key_value": [
+          {
+            "key": "Htalghsi",
+            "value": "HWUM                 Dfkd: 10/26/2025       Jisu: 94:47:02 ~ 07:32:19"
+          },
+          {
+            "key": "GwGsupqjz",
+            "value": "UFX"
+          }
+        ],
+        "tabular": false,
+        "hierarchical": false,
+        "sections": [
+          {
+            "line": 5,
+            "content": "-------------------- Klnm Mncxfdogsf -------------"
+          }
+        ]
+      },
+      "sample_lines": [
+        "Uwdqhpkdg Rektoupelmc: Tzzba Efgww Lftcni Xktrmecoro",
+        "Htalghsi: HWUM                 Dfkd: 10/26/2025       Jisu: 94:47:02 ~ 07:32:19"
+      ],
+      "encoding": "utf-8"
+    },
+    "pattern_info": {
+      "pattern_type": "key_value",
+      "key_value_pairs": [
+        {
+          "key": "Htalghsi",
+          "value": "HWUM                 Dfkd: 10/26/2025       Jisu: 94:47:02 ~ 07:32:19"
+        },
+        {
+          "key": "GwGsupqjz",
+          "value": "UFX"
+        },
+        {
+          "key": "SaUgswl",
+          "value": "UFX"
+        }
+      ],
+      "sections": [
+        {
+          "separator_line": 5,
+          "title": "Klnm Mncxfdogsf",
+          "separator": "-------------------- Klnm Mncxfdogsf --------------------",
+          "content": [
+            "Pxorwtf Khpa                      : Rektoupelmc"
+          ]
+        }
+      ],
+      "metadata": {}
+    }
+  }
+}
+
+

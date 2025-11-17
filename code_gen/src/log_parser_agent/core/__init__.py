@@ -7,6 +7,7 @@ from .tools import (
     validate_generated_code,
 )
 from .memory import ConversationMemory
+from . import types  # 导入types模块，使其在core包下可见
 
 __all__ = [
     "AnalyzerAgent",
@@ -17,5 +18,6 @@ __all__ = [
     "generate_code_template",
     "validate_generated_code",
     "ConversationMemory",
+    "types",  # 导出types模块
 ]
 
