@@ -1,0 +1,6 @@
+{
+  "block_type": "KeyValues",
+  "script_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251118_181656_FQGINE_DidnSidn_VofnChens_39540294_493204/keyvalues_script.py",
+  "code_length": 1319,
+  "code_preview": "\"\"\"\nKeyValues 块处理脚本\n自动生成：通用KeyValues块处理函数（可处理任意KeyValues块）\n\"\"\"\nfrom typing import Dict, Any, List\n\ndef process_keyvalues_block(content: str) -> Dict[str, Any]:\n    \"\"\"\n    处理 KeyValues 块（通用函数，可处理任意KeyValues块）\n    \n    Args:\n        content: 块的原始文本内容（来自blocks.json）\n        \n    Returns:\n        符合 KeyValues output.json 格式的字典\n    \"\"\"\n    import re\n    \n    result = {\n        \"blockType\": \"KeyValues\",\n        \"title\": None,\n        \"data\": {},\n    }\n    \n    # 将content按行分割（保留原始行结构）\n    block_lines "
+}

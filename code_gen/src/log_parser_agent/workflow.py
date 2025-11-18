@@ -23,6 +23,7 @@ class AgentState(TypedDict):
     analysis_result: dict  # 分析结果（包含routing信息）
     blocks: list  # 块列表
     blocks_json_path: str  # blocks JSON文件路径（保存在log目录）
+    split_block_script_path: str  # split_block函数脚本路径（保存在tmp目录）
     grouped_blocks: dict  # 按类型分组的块 {blockType: [blocks]}
     generated_scripts: dict  # 生成的脚本路径 {blockType: script_path}
     merged_code: str  # 合并后的脚本
@@ -169,6 +170,7 @@ def split_blocks_node(analyzer: AnalyzerAgent):
         logger.info("🔪 [块拆分] 开始拆分文件为格式块...")
         file_path = state["file_path"]
         log_dir = Path(state.get("log_dir", ""))
+        tmp_dir = Path(state.get("tmp_dir", ""))
         
         try:
             # 保存输入到log目录
@@ -183,6 +185,20 @@ def split_blocks_node(analyzer: AnalyzerAgent):
             # 调用AnalyzerAgent的split_into_blocks方法
             blocks_result = analyzer.split_into_blocks(file_path)
             blocks = blocks_result.get("blocks", [])
+            split_block_code = blocks_result.get("split_block_code", "")
+            
+            # 验证split_block_code不为空（这是必须的）
+            if not split_block_code or not split_block_code.strip():
+                error_msg = "split_block函数代码为空！这是严重错误，无法继续处理。"
+                logger.error(f"❌ [块拆分] {error_msg}")
+                raise ValueError(error_msg)
+            
+            # 保存split_block函数到tmp目录
+            split_block_script_path = tmp_dir / "split_block_script.py"
+            with open(split_block_script_path, "w", encoding="utf-8") as f:
+                f.write(split_block_code)
+            logger.info(f"✓ [块拆分] split_block函数已保存到: {split_block_script_path} (代码长度: {len(split_block_code)} 字符)")
+            state["split_block_script_path"] = str(split_block_script_path)
             
             # 保存blocks的JSON到log目录
             blocks_json_path = log_dir / "blocks.json"
@@ -445,14 +461,14 @@ def merge_node():
             return state
         
         try:
-            # 获取blocks JSON路径
-            blocks_json_path = state.get("blocks_json_path", "")
-            if not blocks_json_path:
-                logger.error("✗ [脚本合并] 未找到blocks JSON路径")
-                raise ValueError("blocks_json_path未设置")
+            # 获取split_block脚本路径
+            split_block_script_path = state.get("split_block_script_path", "")
+            if not split_block_script_path:
+                logger.error("✗ [脚本合并] 未找到split_block脚本路径")
+                raise ValueError("split_block_script_path未设置")
             
-            # 合并脚本（传入blocks JSON路径）
-            merged_code = merge_scripts(generated_scripts, blocks_json_path)
+            # 合并脚本（传入split_block脚本路径，不再需要blocks_json_path）
+            merged_code = merge_scripts(generated_scripts, split_block_script_path)
             
             # 保存合并后的代码到tmp目录
             merged_code_path = tmp_dir / "merged_converter.py"

@@ -1,0 +1,31 @@
+{
+  "block_type": "KeyValues",
+  "blocks_count": 12,
+  "blocks_summary": [
+    {
+      "id": 1,
+      "start_line": 1,
+      "end_line": 3
+    },
+    {
+      "id": 3,
+      "start_line": 7,
+      "end_line": 20
+    },
+    {
+      "id": 5,
+      "start_line": 22,
+      "end_line": 28
+    },
+    {
+      "id": 13,
+      "start_line": 1115,
+      "end_line": 1118
+    },
+    {
+      "id": 21,
+      "start_line": 2199,
+      "end_line": 2202
+    }
+  ]
+}

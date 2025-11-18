@@ -8,21 +8,20 @@ from typing import Dict, List, Any, Set, Tuple
 from pathlib import Path
 
 
-def merge_scripts(script_paths: Dict[str, str], blocks_json_path: str) -> str:
+def merge_scripts(script_paths: Dict[str, str], split_block_script_path: str) -> str:
     """
     合并多个脚本为统一脚本
     
     Args:
         script_paths: 脚本路径字典 {blockType: script_path}
-        blocks_json_path: blocks JSON文件路径（包含所有块的元信息）
+        split_block_script_path: split_block函数脚本路径
         
     Returns:
         合并后的脚本代码
     """
-    # 读取blocks JSON
-    with open(blocks_json_path, "r", encoding="utf-8") as f:
-        blocks_result = json.load(f)
-    blocks = blocks_result.get("blocks", [])
+    # 读取split_block函数代码
+    with open(split_block_script_path, "r", encoding="utf-8") as f:
+        split_block_code = f.read()
     
     # 读取所有脚本
     scripts_content = {}
@@ -32,15 +31,14 @@ def merge_scripts(script_paths: Dict[str, str], blocks_json_path: str) -> str:
     
     # 提取公共函数和块特定函数
     common_functions = _extract_common_functions(scripts_content)
-    block_functions = _extract_block_functions(scripts_content, blocks)
+    block_functions = _extract_block_functions(scripts_content, [])  # 不再需要blocks参数
     
     # 生成合并脚本
     merged_code = _generate_merged_script(
         common_functions,
         block_functions,
-        blocks,
         scripts_content,
-        blocks_json_path
+        split_block_code
     )
     
     return merged_code
@@ -138,9 +136,8 @@ def _parse_functions(code: str) -> Dict[str, str]:
 def _generate_merged_script(
     common_functions: Dict[str, str],
     block_functions: Dict[str, Dict[str, str]],
-    blocks: List[Dict[str, Any]],
     scripts_content: Dict[str, str],
-    blocks_json_path: str
+    split_block_code: str
 ) -> str:
     """
     生成合并后的脚本
@@ -148,8 +145,8 @@ def _generate_merged_script(
     Args:
         common_functions: 公共函数字典
         block_functions: 块特定函数字典
-        blocks: 块列表
         scripts_content: 原始脚本内容（用于提取imports等）
+        split_block_code: split_block函数代码
         
     Returns:
         合并后的脚本代码
@@ -157,29 +154,11 @@ def _generate_merged_script(
     # 提取imports
     imports = _extract_imports(scripts_content)
     
-    # 构建块配置（每个类型一个函数，根据blockType选择）
-    blocks_config = []
-    for block in blocks:
-        block_id = block.get("id")
-        start_line = block.get("start_line")
-        end_line = block.get("end_line")
-        block_type = block.get("blockType") or "Unknown"
-        
-        # 每个类型一个函数，函数名为 process_{block_type.lower()}_block
-        handler_func = f"process_{block_type.lower()}_block"
-        
-        blocks_config.append({
-            "id": block_id,
-            "start_line": start_line,
-            "end_line": end_line,
-            "block_type": block_type,
-            "handler_func": handler_func,
-        })
-    
     # 生成合并脚本
     merged_code = f'''"""
 日志文件转 JSON 转换器（合并脚本）
 自动生成：基于块拆分和合并
+适用于同一类文件格式的所有文件
 """
 {imports}
 
@@ -202,8 +181,13 @@ def _generate_merged_script(
             for func_name, func_code in functions.items():
                 merged_code += f"{func_code}\n\n"
     
-    # 生成主转换函数
-    merged_code += _generate_main_converter(blocks_config, blocks, blocks_json_path)
+    # 添加split_block函数
+    merged_code += "# ========== 块拆分函数 ==========\n\n"
+    merged_code += split_block_code
+    merged_code += "\n\n"
+    
+    # 生成主转换函数（不再需要blocks_config和blocks_json_path）
+    merged_code += _generate_main_converter()
     
     return merged_code
 
@@ -230,33 +214,20 @@ def _extract_imports(scripts_content: Dict[str, str]) -> str:
     return '\n'.join(sorted(all_imports))
 
 
-def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[Dict[str, Any]], blocks_json_path: str) -> str:
+def _generate_main_converter() -> str:
     """
     生成主转换函数
     
-    Args:
-        blocks_config: 块配置列表
-        blocks: 块列表（包含section_metadata）
-        
     Returns:
         主转换函数代码
     """
-    # 按block id排序
-    blocks_config.sort(key=lambda x: x["id"])
-    blocks.sort(key=lambda x: x.get("id", 0))
-    
-    # 生成块配置字符串（只保留必要字段）
-    blocks_config_str = json.dumps(blocks_config, indent=4, ensure_ascii=False)
-    blocks_config_str = blocks_config_str.replace('null', 'None')  # JSON null -> Python None
-    
-    # 计算blocks_json_path的相对路径
-    blocks_json_basename = Path(blocks_json_path).name
-    
     # 生成主函数
     main_code = f'''def convert_to_json(input_path: str, output_path: str) -> None:
     """
     将日志文件转换为 JSON
     根据块配置处理不同格式的块
+    
+    该函数适用于同一类文件格式的所有文件，通过split_block函数动态识别块。
     
     Args:
         input_path: 输入文件路径
@@ -267,33 +238,12 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
     import os
     from pathlib import Path
     
-    # 读取blocks JSON（从tmp目录）
-    # 计算blocks_json路径：相对于当前脚本位置
-    # 生成的脚本在 converters/by_name/{{filename}}/，需要找到 converters/tmp/
-    # 方法1：尝试相对路径（从脚本位置向上找到tmp目录）
-    current_script_dir = Path(__file__).parent.parent.parent / "converters" / "tmp"
-    blocks_json_path_obj = current_script_dir / "{blocks_json_basename}"
+    # 调用split_block函数动态生成块配置
+    blocks_config = split_block(input_path)
     
-    if not blocks_json_path_obj.exists():
-        # 方法2：如果相对路径不存在，尝试使用绝对路径
-        try:
-            blocks_json_path_obj = Path(r"{blocks_json_path}")
-        except Exception:
-            # 方法3：如果绝对路径也失败，尝试从项目根目录查找
-            # 假设脚本在 converters/by_name/xxx/，需要找到 converters/tmp/
-            # 从 __file__ 向上3级到项目根目录
-            project_root = Path(__file__).parent.parent.parent.parent
-            blocks_json_path_obj = project_root / "converters" / "tmp" / "{blocks_json_basename}"
-    
-    blocks_json_path = str(blocks_json_path_obj)
-    
-    try:
-        with open(blocks_json_path, "r", encoding="utf-8") as f:
-            blocks_result = json.load(f)
-        blocks = blocks_result.get("blocks", [])
-    except Exception as e:
-        logging.error(f"读取blocks JSON失败: {{e}}")
-        raise
+    # 读取文件内容
+    with open(input_path, "r", encoding="utf-8", errors="ignore") as f:
+        all_lines = f.readlines()
     
     # 初始化结果结构（符合templates/common/output.json格式）
     result = {{
@@ -302,25 +252,22 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
         "sections": [],
     }}
     
-    # 块配置（按id排序）
-    blocks_config = {blocks_config_str}
-    
     # 按块处理
     block_results = {{}}
     sections_map = {{}}  # section_id -> section数据
     
     for block_config in blocks_config:
         block_id = block_config["id"]
+        start_line = block_config["start_line"]
+        end_line = block_config["end_line"]
         block_type = block_config["block_type"]
+        section_id = block_config.get("section_id", 1)
         
-        # 从blocks JSON中获取该块的content
-        block_meta = next((b for b in blocks if b.get("id") == block_id), None)
-        if not block_meta:
-            logging.warning(f"未找到块 {{block_id}} 的元数据，跳过")
-            continue
+        # 从文件中提取块内容（1-based到0-based转换）
+        block_content_lines = all_lines[start_line - 1:end_line]
+        block_content = "\\n".join(line.rstrip("\\n\\r") for line in block_content_lines)
         
-        block_content = block_meta.get("content", "")
-        if not block_content:
+        if not block_content.strip():
             logging.warning(f"块 {{block_id}} 的content为空，跳过")
             continue
         
@@ -333,7 +280,7 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
             handler_func = globals().get(handler_func_name)
             
             if handler_func and callable(handler_func):
-                # 直接传递content，而不是lines/start_line/end_line
+                # 直接传递content
                 block_result = handler_func(block_content)
             else:
                 logging.warning(f"未找到处理函数 {{handler_func_name}}")
@@ -354,14 +301,11 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
             block_result["id"] = block_id
             block_results[block_id] = block_result
             
-            # 获取section信息（block_meta已经在前面查找过了）
-            section_meta = block_meta.get("section_metadata", {{}})
-            section_id = section_meta.get("section_id", 1)  # 默认section_id=1（文件开头）
-            
+            # 构建section信息
             if section_id not in sections_map:
                 sections_map[section_id] = {{
                     "id": section_id,  # section ID（全局唯一，从1开始递增）
-                    "sectionTitle": section_meta.get("section_title") or "",
+                    "sectionTitle": "",  # split_block函数中section_title信息未保留，设为空
                     "blocks": [],
                 }}
             

@@ -228,12 +228,14 @@ API_KEY = "your-api-key"
    
    工作流程（块拆分架构 + Critic迭代优化）：
    - **分析阶段**：AnalyzerAgent分析文件结构，识别格式模式
-   - **块拆分阶段**：AnalyzerAgent将文件拆分为格式块（KeyValues、Table、DescriptiveText），使用AnalyzerCritic迭代优化（最多3次，阈值80分）
+   - **块拆分阶段**：AnalyzerAgent将文件拆分为格式块（KeyValues、Table、DescriptiveText），使用AnalyzerCritic迭代优化（最多3次，阈值80分），并生成split_block函数（用于运行时动态识别块）
    - **块分组阶段**：按blockType分组块
    - **代码生成阶段**：各专用Agent为每个blockType生成一个通用处理函数，使用各自的Critic迭代优化（最多3次，阈值80分）
-   - **脚本合并阶段**：ScriptMerger读取blocks JSON，合并所有脚本，动态调用对应函数
+   - **脚本合并阶段**：ScriptMerger合并split_block函数和所有生成的脚本，生成主转换函数（运行时调用split_block动态生成blocks_config）
    - **验证阶段**：使用确定性验证执行代码，捕获具体错误
    - **修正阶段**：如果验证失败，基于错误信息进行针对性修正（最多3-5次重试）
+   
+   **关键特性**：生成的转换器脚本可以处理同一类文件格式的所有文件（长度不同但格式相同），而非仅处理单个文件
 
 6. **生成专用转换器**
    生成的转换器将保存在：`converters/by_name/test_mask/test_mask_converter.py`

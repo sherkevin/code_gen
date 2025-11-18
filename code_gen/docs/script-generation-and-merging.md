@@ -86,7 +86,11 @@ system_prompt = f"""{BASE_SYSTEM_PROMPT}
 
 **Q: 现在三份针对不同类型的脚本是怎么合并的，由谁合并？**
 
-**A: 系统采用块拆分架构，为每个blockType生成一个通用处理函数脚本，然后由ScriptMerger合并。合并后的脚本读取blocks JSON，根据每个块的配置调用对应的通用函数。**
+**A: 系统采用块拆分架构，为每个blockType生成一个通用处理函数脚本，然后由ScriptMerger合并。合并后的脚本包含split_block函数（用于运行时动态识别块）和各类型的处理函数。运行时调用split_block函数生成blocks_config，然后根据每个块的配置调用对应的通用函数。**
+
+**Q: 生成的转换器脚本可以处理哪些文件？**
+
+**A: 生成的转换器脚本可以处理同一类文件格式的所有文件（长度不同但格式相同）。每个输入文件代表一类文件格式，split_block函数基于该类文件的格式规则动态识别块，因此可以处理该类文件的所有文件。**
 
 ## 2. 当前工作机制 - 块拆分架构
 
@@ -120,8 +124,14 @@ graph TB
 # 1. 块拆分节点
 def split_blocks_node(analyzer):
     blocks_result = analyzer.split_into_blocks(file_path)
-    # 保存blocks JSON到converters/tmp/blocks_{timestamp}.json
-    blocks_json_path = tmp_dir / f"blocks_{timestamp}.json"
+    # 生成split_block函数
+    split_block_code = blocks_result.get("split_block_code", "")
+    # 保存split_block函数到converters/tmp/run_{timestamp}_{filename}/split_block_script.py
+    split_block_script_path = tmp_dir / "split_block_script.py"
+    with open(split_block_script_path, "w") as f:
+        f.write(split_block_code)
+    # 保存blocks JSON到log/run_{timestamp}_{filename}/blocks.json（用于参考）
+    blocks_json_path = log_dir / "blocks.json"
     json.dump(blocks_result, f)
 
 # 2. 代码生成节点
@@ -130,19 +140,19 @@ def generate_node(...):
         agent = get_agent_for_type(block_type)
         # 生成一个通用函数（不是每个block一个函数）
         generated_code = agent.generate(blocks=blocks, block_type=block_type)
-        # 保存到converters/tmp/{blockType}_{timestamp}.py
+        # 保存到converters/tmp/run_{timestamp}_{filename}/{blockType}_script.py
 
 # 3. 脚本合并节点
 def merge_node():
-    # 读取blocks JSON路径
-    blocks_json_path = state.get("blocks_json_path")
-    # 合并脚本
-    merged_code = merge_scripts(generated_scripts, blocks_json_path)
+    # 读取split_block脚本路径
+    split_block_script_path = state.get("split_block_script_path")
+    # 合并脚本（传入split_block脚本路径）
+    merged_code = merge_scripts(generated_scripts, split_block_script_path)
 ```
 
 **脚本合并工具** (`script_merger.py`):
-- `merge_scripts()`: 合并多个脚本，读取blocks JSON
-- `_generate_main_converter()`: 生成主转换函数，根据blocks JSON调用对应函数
+- `merge_scripts()`: 合并多个脚本和split_block函数
+- `_generate_main_converter()`: 生成主转换函数，运行时调用split_block函数动态生成blocks_config，然后调用对应函数
 
 ## 3. 块拆分与脚本合并机制
 
