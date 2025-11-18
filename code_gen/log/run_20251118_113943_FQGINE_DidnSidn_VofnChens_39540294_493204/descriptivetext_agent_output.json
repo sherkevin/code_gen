@@ -1,6 +1,0 @@
-{
-  "block_type": "DescriptiveText",
-  "script_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251118_113943_FQGINE_DidnSidn_VofnChens_39540294_493204/descriptivetext_script.py",
-  "code_length": 900,
-  "code_preview": "\"\"\"\nDescriptiveText 块处理脚本\n自动生成：通用DescriptiveText块处理函数（可处理任意DescriptiveText块）\n\"\"\"\nfrom typing import Dict, Any, List\n\ndef process_descriptivetext_block(lines: List[str], start_line: int, end_line: int) -> Dict[str, Any]:\n    \"\"\"\n    处理 DescriptiveText 块（通用函数，可处理任意DescriptiveText块）\n    \n    Args:\n        lines: 文件所有行\n        start_line: 起始行号（1-based）\n        end_line: 结束行号（1-based）\n        \n    Returns:\n        符合 DescriptiveText output.json 格式的字典\n    \"\"\"\n    result = {\n        \"blockType\": \"Descr"
-}

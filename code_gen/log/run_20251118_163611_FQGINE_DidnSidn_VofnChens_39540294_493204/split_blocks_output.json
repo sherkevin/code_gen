@@ -1,0 +1,774 @@
+{
+  "total_blocks": 128,
+  "blocks_summary": [
+    {
+      "id": 1,
+      "blockType": "KeyValues",
+      "start_line": 1,
+      "end_line": 3
+    },
+    {
+      "id": 2,
+      "blockType": "DescriptiveText",
+      "start_line": 4,
+      "end_line": 5
+    },
+    {
+      "id": 3,
+      "blockType": "KeyValues",
+      "start_line": 7,
+      "end_line": 20
+    },
+    {
+      "id": 4,
+      "blockType": "DescriptiveText",
+      "start_line": 21,
+      "end_line": 21
+    },
+    {
+      "id": 5,
+      "blockType": "KeyValues",
+      "start_line": 22,
+      "end_line": 28
+    },
+    {
+      "id": 6,
+      "blockType": "DescriptiveText",
+      "start_line": 29,
+      "end_line": 31
+    },
+    {
+      "id": 7,
+      "blockType": "Table",
+      "start_line": 33,
+      "end_line": 36
+    },
+    {
+      "id": 8,
+      "blockType": "Table",
+      "start_line": 38,
+      "end_line": 391
+    },
+    {
+      "id": 9,
+      "blockType": "Table",
+      "start_line": 394,
+      "end_line": 397
+    },
+    {
+      "id": 10,
+      "blockType": "Table",
+      "start_line": 399,
+      "end_line": 752
+    },
+    {
+      "id": 11,
+      "blockType": "Table",
+      "start_line": 755,
+      "end_line": 758
+    },
+    {
+      "id": 12,
+      "blockType": "Table",
+      "start_line": 760,
+      "end_line": 1113
+    },
+    {
+      "id": 13,
+      "blockType": "KeyValues",
+      "start_line": 1115,
+      "end_line": 1118
+    },
+    {
+      "id": 14,
+      "blockType": "DescriptiveText",
+      "start_line": 1119,
+      "end_line": 1121
+    },
+    {
+      "id": 15,
+      "blockType": "Table",
+      "start_line": 1123,
+      "end_line": 1126
+    },
+    {
+      "id": 16,
+      "blockType": "Table",
+      "start_line": 1128,
+      "end_line": 1479
+    },
+    {
+      "id": 17,
+      "blockType": "Table",
+      "start_line": 1482,
+      "end_line": 1485
+    },
+    {
+      "id": 18,
+      "blockType": "Table",
+      "start_line": 1487,
+      "end_line": 1838
+    },
+    {
+      "id": 19,
+      "blockType": "Table",
+      "start_line": 1841,
+      "end_line": 1844
+    },
+    {
+      "id": 20,
+      "blockType": "Table",
+      "start_line": 1846,
+      "end_line": 2197
+    },
+    {
+      "id": 21,
+      "blockType": "KeyValues",
+      "start_line": 2199,
+      "end_line": 2202
+    },
+    {
+      "id": 22,
+      "blockType": "DescriptiveText",
+      "start_line": 2203,
+      "end_line": 2205
+    },
+    {
+      "id": 23,
+      "blockType": "Table",
+      "start_line": 2207,
+      "end_line": 2210
+    },
+    {
+      "id": 24,
+      "blockType": "Table",
+      "start_line": 2212,
+      "end_line": 2544
+    },
+    {
+      "id": 25,
+      "blockType": "Table",
+      "start_line": 2547,
+      "end_line": 2550
+    },
+    {
+      "id": 26,
+      "blockType": "Table",
+      "start_line": 2552,
+      "end_line": 2884
+    },
+    {
+      "id": 27,
+      "blockType": "KeyValues",
+      "start_line": 2886,
+      "end_line": 2889
+    },
+    {
+      "id": 28,
+      "blockType": "DescriptiveText",
+      "start_line": 2890,
+      "end_line": 2892
+    },
+    {
+      "id": 29,
+      "blockType": "Table",
+      "start_line": 2894,
+      "end_line": 2897
+    },
+    {
+      "id": 30,
+      "blockType": "Table",
+      "start_line": 2899,
+      "end_line": 3246
+    },
+    {
+      "id": 31,
+      "blockType": "Table",
+      "start_line": 3249,
+      "end_line": 3252
+    },
+    {
+      "id": 32,
+      "blockType": "Table",
+      "start_line": 3254,
+      "end_line": 3601
+    },
+    {
+      "id": 33,
+      "blockType": "KeyValues",
+      "start_line": 3603,
+      "end_line": 3606
+    },
+    {
+      "id": 34,
+      "blockType": "DescriptiveText",
+      "start_line": 3607,
+      "end_line": 3608
+    },
+    {
+      "id": 35,
+      "blockType": "KeyValues",
+      "start_line": 3609,
+      "end_line": 3609
+    },
+    {
+      "id": 36,
+      "blockType": "Table",
+      "start_line": 3611,
+      "end_line": 3614
+    },
+    {
+      "id": 37,
+      "blockType": "Table",
+      "start_line": 3616,
+      "end_line": 3969
+    },
+    {
+      "id": 38,
+      "blockType": "Table",
+      "start_line": 3972,
+      "end_line": 3975
+    },
+    {
+      "id": 39,
+      "blockType": "Table",
+      "start_line": 3977,
+      "end_line": 4330
+    },
+    {
+      "id": 40,
+      "blockType": "Table",
+      "start_line": 4333,
+      "end_line": 4336
+    },
+    {
+      "id": 41,
+      "blockType": "Table",
+      "start_line": 4338,
+      "end_line": 4691
+    },
+    {
+      "id": 42,
+      "blockType": "KeyValues",
+      "start_line": 4693,
+      "end_line": 4696
+    },
+    {
+      "id": 43,
+      "blockType": "DescriptiveText",
+      "start_line": 4697,
+      "end_line": 4699
+    },
+    {
+      "id": 44,
+      "blockType": "Table",
+      "start_line": 4701,
+      "end_line": 4704
+    },
+    {
+      "id": 45,
+      "blockType": "Table",
+      "start_line": 4706,
+      "end_line": 5060
+    },
+    {
+      "id": 46,
+      "blockType": "Table",
+      "start_line": 5063,
+      "end_line": 5066
+    },
+    {
+      "id": 47,
+      "blockType": "Table",
+      "start_line": 5068,
+      "end_line": 5422
+    },
+    {
+      "id": 48,
+      "blockType": "Table",
+      "start_line": 5425,
+      "end_line": 5428
+    },
+    {
+      "id": 49,
+      "blockType": "Table",
+      "start_line": 5430,
+      "end_line": 5784
+    },
+    {
+      "id": 50,
+      "blockType": "KeyValues",
+      "start_line": 5786,
+      "end_line": 5789
+    },
+    {
+      "id": 51,
+      "blockType": "DescriptiveText",
+      "start_line": 5790,
+      "end_line": 5792
+    },
+    {
+      "id": 52,
+      "blockType": "Table",
+      "start_line": 5794,
+      "end_line": 5797
+    },
+    {
+      "id": 53,
+      "blockType": "Table",
+      "start_line": 5799,
+      "end_line": 6131
+    },
+    {
+      "id": 54,
+      "blockType": "Table",
+      "start_line": 6134,
+      "end_line": 6137
+    },
+    {
+      "id": 55,
+      "blockType": "Table",
+      "start_line": 6139,
+      "end_line": 6471
+    },
+    {
+      "id": 56,
+      "blockType": "KeyValues",
+      "start_line": 6473,
+      "end_line": 6476
+    },
+    {
+      "id": 57,
+      "blockType": "DescriptiveText",
+      "start_line": 6477,
+      "end_line": 6479
+    },
+    {
+      "id": 58,
+      "blockType": "Table",
+      "start_line": 6481,
+      "end_line": 6484
+    },
+    {
+      "id": 59,
+      "blockType": "Table",
+      "start_line": 6486,
+      "end_line": 6835
+    },
+    {
+      "id": 60,
+      "blockType": "Table",
+      "start_line": 6838,
+      "end_line": 6841
+    },
+    {
+      "id": 61,
+      "blockType": "Table",
+      "start_line": 6843,
+      "end_line": 7192
+    },
+    {
+      "id": 62,
+      "blockType": "KeyValues",
+      "start_line": 7194,
+      "end_line": 7197
+    },
+    {
+      "id": 63,
+      "blockType": "DescriptiveText",
+      "start_line": 7198,
+      "end_line": 7199
+    },
+    {
+      "id": 64,
+      "blockType": "DescriptiveText",
+      "start_line": 7201,
+      "end_line": 7201
+    },
+    {
+      "id": 65,
+      "blockType": "Table",
+      "start_line": 7203,
+      "end_line": 7203
+    },
+    {
+      "id": 66,
+      "blockType": "Table",
+      "start_line": 7205,
+      "end_line": 7205
+    },
+    {
+      "id": 67,
+      "blockType": "Table",
+      "start_line": 7207,
+      "end_line": 7208
+    },
+    {
+      "id": 68,
+      "blockType": "DescriptiveText",
+      "start_line": 7210,
+      "end_line": 7212
+    },
+    {
+      "id": 69,
+      "blockType": "Table",
+      "start_line": 7214,
+      "end_line": 7214
+    },
+    {
+      "id": 70,
+      "blockType": "Table",
+      "start_line": 7216,
+      "end_line": 7218
+    },
+    {
+      "id": 71,
+      "blockType": "DescriptiveText",
+      "start_line": 7220,
+      "end_line": 7221
+    },
+    {
+      "id": 72,
+      "blockType": "Table",
+      "start_line": 7223,
+      "end_line": 7223
+    },
+    {
+      "id": 73,
+      "blockType": "Table",
+      "start_line": 7225,
+      "end_line": 7228
+    },
+    {
+      "id": 74,
+      "blockType": "DescriptiveText",
+      "start_line": 7230,
+      "end_line": 7233
+    },
+    {
+      "id": 75,
+      "blockType": "Table",
+      "start_line": 7235,
+      "end_line": 7235
+    },
+    {
+      "id": 76,
+      "blockType": "Table",
+      "start_line": 7237,
+      "end_line": 7239
+    },
+    {
+      "id": 77,
+      "blockType": "DescriptiveText",
+      "start_line": 7241,
+      "end_line": 7242
+    },
+    {
+      "id": 78,
+      "blockType": "Table",
+      "start_line": 7244,
+      "end_line": 7244
+    },
+    {
+      "id": 79,
+      "blockType": "Table",
+      "start_line": 7246,
+      "end_line": 7249
+    },
+    {
+      "id": 80,
+      "blockType": "DescriptiveText",
+      "start_line": 7251,
+      "end_line": 7251
+    },
+    {
+      "id": 81,
+      "blockType": "Table",
+      "start_line": 7253,
+      "end_line": 7253
+    },
+    {
+      "id": 82,
+      "blockType": "Table",
+      "start_line": 7255,
+      "end_line": 7255
+    },
+    {
+      "id": 83,
+      "blockType": "Table",
+      "start_line": 7257,
+      "end_line": 7258
+    },
+    {
+      "id": 84,
+      "blockType": "DescriptiveText",
+      "start_line": 7260,
+      "end_line": 7263
+    },
+    {
+      "id": 85,
+      "blockType": "Table",
+      "start_line": 7265,
+      "end_line": 7265
+    },
+    {
+      "id": 86,
+      "blockType": "Table",
+      "start_line": 7267,
+      "end_line": 7269
+    },
+    {
+      "id": 87,
+      "blockType": "DescriptiveText",
+      "start_line": 7271,
+      "end_line": 7272
+    },
+    {
+      "id": 88,
+      "blockType": "Table",
+      "start_line": 7274,
+      "end_line": 7274
+    },
+    {
+      "id": 89,
+      "blockType": "Table",
+      "start_line": 7276,
+      "end_line": 7279
+    },
+    {
+      "id": 90,
+      "blockType": "DescriptiveText",
+      "start_line": 7281,
+      "end_line": 7284
+    },
+    {
+      "id": 91,
+      "blockType": "Table",
+      "start_line": 7286,
+      "end_line": 7286
+    },
+    {
+      "id": 92,
+      "blockType": "Table",
+      "start_line": 7288,
+      "end_line": 7290
+    },
+    {
+      "id": 93,
+      "blockType": "DescriptiveText",
+      "start_line": 7292,
+      "end_line": 7293
+    },
+    {
+      "id": 94,
+      "blockType": "Table",
+      "start_line": 7295,
+      "end_line": 7295
+    },
+    {
+      "id": 95,
+      "blockType": "Table",
+      "start_line": 7297,
+      "end_line": 7300
+    },
+    {
+      "id": 96,
+      "blockType": "DescriptiveText",
+      "start_line": 7302,
+      "end_line": 7302
+    },
+    {
+      "id": 97,
+      "blockType": "Table",
+      "start_line": 7304,
+      "end_line": 7304
+    },
+    {
+      "id": 98,
+      "blockType": "Table",
+      "start_line": 7306,
+      "end_line": 7306
+    },
+    {
+      "id": 99,
+      "blockType": "Table",
+      "start_line": 7308,
+      "end_line": 7309
+    },
+    {
+      "id": 100,
+      "blockType": "DescriptiveText",
+      "start_line": 7311,
+      "end_line": 7314
+    },
+    {
+      "id": 101,
+      "blockType": "Table",
+      "start_line": 7316,
+      "end_line": 7316
+    },
+    {
+      "id": 102,
+      "blockType": "Table",
+      "start_line": 7318,
+      "end_line": 7320
+    },
+    {
+      "id": 103,
+      "blockType": "DescriptiveText",
+      "start_line": 7322,
+      "end_line": 7323
+    },
+    {
+      "id": 104,
+      "blockType": "Table",
+      "start_line": 7325,
+      "end_line": 7325
+    },
+    {
+      "id": 105,
+      "blockType": "Table",
+      "start_line": 7327,
+      "end_line": 7330
+    },
+    {
+      "id": 106,
+      "blockType": "DescriptiveText",
+      "start_line": 7332,
+      "end_line": 7335
+    },
+    {
+      "id": 107,
+      "blockType": "Table",
+      "start_line": 7337,
+      "end_line": 7337
+    },
+    {
+      "id": 108,
+      "blockType": "Table",
+      "start_line": 7339,
+      "end_line": 7341
+    },
+    {
+      "id": 109,
+      "blockType": "DescriptiveText",
+      "start_line": 7343,
+      "end_line": 7344
+    },
+    {
+      "id": 110,
+      "blockType": "Table",
+      "start_line": 7346,
+      "end_line": 7346
+    },
+    {
+      "id": 111,
+      "blockType": "Table",
+      "start_line": 7348,
+      "end_line": 7351
+    },
+    {
+      "id": 112,
+      "blockType": "DescriptiveText",
+      "start_line": 7353,
+      "end_line": 7353
+    },
+    {
+      "id": 113,
+      "blockType": "Table",
+      "start_line": 7355,
+      "end_line": 7355
+    },
+    {
+      "id": 114,
+      "blockType": "Table",
+      "start_line": 7357,
+      "end_line": 7357
+    },
+    {
+      "id": 115,
+      "blockType": "Table",
+      "start_line": 7359,
+      "end_line": 7360
+    },
+    {
+      "id": 116,
+      "blockType": "DescriptiveText",
+      "start_line": 7362,
+      "end_line": 7365
+    },
+    {
+      "id": 117,
+      "blockType": "Table",
+      "start_line": 7367,
+      "end_line": 7367
+    },
+    {
+      "id": 118,
+      "blockType": "Table",
+      "start_line": 7369,
+      "end_line": 7371
+    },
+    {
+      "id": 119,
+      "blockType": "DescriptiveText",
+      "start_line": 7373,
+      "end_line": 7374
+    },
+    {
+      "id": 120,
+      "blockType": "Table",
+      "start_line": 7376,
+      "end_line": 7376
+    },
+    {
+      "id": 121,
+      "blockType": "Table",
+      "start_line": 7378,
+      "end_line": 7381
+    },
+    {
+      "id": 122,
+      "blockType": "DescriptiveText",
+      "start_line": 7383,
+      "end_line": 7386
+    },
+    {
+      "id": 123,
+      "blockType": "Table",
+      "start_line": 7388,
+      "end_line": 7388
+    },
+    {
+      "id": 124,
+      "blockType": "Table",
+      "start_line": 7390,
+      "end_line": 7392
+    },
+    {
+      "id": 125,
+      "blockType": "DescriptiveText",
+      "start_line": 7394,
+      "end_line": 7395
+    },
+    {
+      "id": 126,
+      "blockType": "Table",
+      "start_line": 7397,
+      "end_line": 7397
+    },
+    {
+      "id": 127,
+      "blockType": "Table",
+      "start_line": 7399,
+      "end_line": 7402
+    },
+    {
+      "id": 128,
+      "blockType": "DescriptiveText",
+      "start_line": 7404,
+      "end_line": 7405
+    }
+  ],
+  "blocks_json_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251118_163611_FQGINE_DidnSidn_VofnChens_39540294_493204/blocks.json"
+}

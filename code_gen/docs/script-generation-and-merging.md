@@ -13,11 +13,14 @@ templates/agents/
 ├── analyzer/
 │   └── input.md          # 分析Agent输入格式规范（包含所有格式类型）
 ├── tabular/
-│   └── input.md          # 表格Agent输入格式规范
+│   ├── input.md          # 表格Agent输入格式规范
+│   └── output.json       # 表格Agent输出格式示例
 ├── kv/
-│   └── input.md          # 键值对Agent输入格式规范
+│   ├── input.md          # 键值对Agent输入格式规范
+│   └── output.json       # KV Agent输出格式示例
 └── description/
-    └── input.md          # 描述性Agent输入格式规范
+    ├── input.md          # 描述性Agent输入格式规范
+    └── output.json       # 描述性Agent输出格式示例
 ```
 
 ### 0.3 关键优化
@@ -25,6 +28,8 @@ templates/agents/
 #### 分析Agent优化
 - **天然Section分割线识别**：识别由`+`和`-`组成的水平线（如`+-------------------------------+`）作为section边界
 - **格式块识别**：根据格式特征识别KeyValues、Table、DescriptiveText块
+- **改进的键值对检测**：支持包含方括号、空格等特殊字符的键名（如 `Gqnf[aq]`）
+- **标题行合并**：识别以冒号结尾的标题行，自动合并到后续键值对块中
 
 #### 表格Agent优化
 - **嵌套表头处理**：识别多级嵌套表头，使用`/`分隔符拼接不同层级的表头
@@ -33,24 +38,49 @@ templates/agents/
 
 ### 0.4 指南集成
 
-每个Agent在LLM调用时自动加载对应的`input.md`：
+每个Agent在LLM调用时自动加载对应的`input.md`和`output.json`：
 
 ```python
 def _load_input_guide() -> str:
     """加载输入格式指南"""
     current_file = Path(__file__).resolve()
-    # 从 agents/{agent_name}_agent.py 到 templates/agents/{agent_name}/input.md
     guide_path = current_file.parent.parent.parent / "templates" / "agents" / "{agent_name}" / "input.md"
     return guide_path.read_text(encoding="utf-8")
+
+def _load_output_example() -> str:
+    """加载输出格式示例"""
+    current_file = Path(__file__).resolve()
+    output_path = current_file.parent.parent.parent / "templates" / "agents" / "{agent_name}" / "output.json"
+    return output_path.read_text(encoding="utf-8")
 
 # 在Agent的LLM调用中
 system_prompt = f"""{BASE_SYSTEM_PROMPT}
 
 ## 输入格式规范
-
 {input_guide}
+
+## 期望的输出格式示例
+生成的代码应该输出符合以下JSON格式的数据：
+
+```json
+{output_example}
+```
+
+**重要要求**：
+- 必须严格按照上述格式输出JSON
+- [具体格式要求...]
 """
 ```
+
+### 0.5 输出格式示例系统
+
+系统为每个专用Agent提供了输出格式示例文件（`output.json`），用于指导LLM生成符合格式要求的代码：
+
+- **`tabular/output.json`**：表格输出格式示例，包含嵌套表头格式
+- **`kv/output.json`**：键值对输出格式示例，包含多种值类型
+- **`description/output.json`**：描述性文本输出格式示例
+
+这些示例文件在代码生成时自动加载并集成到system prompt中，作为Few-shot示例指导LLM生成代码。
 
 ## 1. 核心问题回答
 

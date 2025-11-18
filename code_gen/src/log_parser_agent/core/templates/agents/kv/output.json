@@ -1,10 +1,11 @@
 {
   "blockType": "KeyValues",
-  "title": "Vtkqrhaslesf Dnuwlru",
+  "title": "键值对块标题（可选，如果块前有标题文本）",
   "data": {
-    "tlg1rzeo": "NOHRJNLPWJZK",
-    "ycFY": 8.8116,
-    "idzzpTelfg": 8.7884,
-    "RCH Acmheubb e [be]": 2.911880
-  }
+    "键名1": "值1",
+    "键名2": 123.45,
+    "键名3": "多行值\n可以包含换行符",
+    "键名4": null
+  },
+  "id": 1
 }

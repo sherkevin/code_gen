@@ -19,26 +19,45 @@ ETL/
 │           ├── __init__.py
 │           ├── llm_client.py      # LLM 客户端
 │           ├── agents/             # Agent 实现
-│           │   ├── router_agent.py     # 路由Agent
-│           │   ├── tabular_agent.py    # 表格专用Agent
-│           │   ├── kv_agent.py         # 键值对专用Agent
-│           │   ├── description_agent.py # 描述性专用Agent
-│           │   ├── analyzer_agent.py   # 通用分析Agent
-│           │   └── validator_agent.py  # 验证Agent
-│           ├── templates/          # 提示词模板系统
+│           │   ├── analyzer_agent/     # 分析Agent目录
+│           │   │   ├── analyzer.py    # 分析Agent主文件（包含路由功能）
+│           │   │   └── critic.py      # AnalyzerCritic（块拆分质量评估）
+│           │   ├── tabular_agent/     # 表格专用Agent目录
+│           │   │   ├── tabular.py     # TabularAgent主文件
+│           │   │   └── critic.py      # TabularCritic（代码生成质量评估）
+│           │   ├── kv_agent/          # 键值对专用Agent目录
+│           │   │   ├── kv.py          # KVAgent主文件
+│           │   │   └── critic.py      # KVCritic（代码生成质量评估）
+│           │   ├── description_agent/ # 描述性专用Agent目录
+│           │   │   ├── description.py # DescriptionAgent主文件
+│           │   │   └── critic.py      # DescriptionCritic（代码生成质量评估）
+│           │   ├── validator_agent/   # 验证Agent目录
+│           │   │   └── validator.py    # ValidatorAgent主文件
+│           │   ├── generator_agent/    # 代码生成Agent目录
+│           │   │   └── generator.py    # GeneratorAgent主文件
+│           │   └── critic_agent/      # 全局评判Agent目录
+│           │       └── critic.py     # CriticAgent（整体代码质量评估）
+│           ├── templates/          # 提示词模板和输入输出格式指南
 │           │   ├── common/         # 核心转换规则
 │           │   │   ├── prompt.py       # 通用转换规则
-│           │   │   ├── output.json     # 输出格式模板
-│           │   │   └── critic.md       # Critic反馈模板
+│           │   │   └── output.json     # 输出格式模板
 │           │   └── agents/         # 按Agent类别分类
-│           │       ├── router/
-│           │       │   └── prompts.py    # 路由Agent提示词
+│           │       ├── analyzer/
+│           │       │   └── input.md     # 分析Agent输入格式规范
 │           │       ├── tabular/
-│           │       │   └── prompts.py    # 表格Agent提示词
+│           │       │   ├── prompts.py   # 表格Agent提示词
+│           │       │   ├── input.md     # 表格Agent输入格式规范
+│           │       │   └── output.json  # 表格Agent输出格式示例
 │           │       ├── kv/
-│           │       │   └── prompts.py    # KV Agent提示词
-│           │       └── description/
-│           │           └── prompts.py    # 描述Agent提示词
+│           │       │   ├── prompts.py   # KV Agent提示词
+│           │       │   ├── input.md     # KV Agent输入格式规范
+│           │       │   └── output.json  # KV Agent输出格式示例
+│           │       ├── description/
+│           │       │   ├── prompts.py   # 描述Agent提示词
+│           │       │   ├── input.md     # 描述Agent输入格式规范
+│           │       │   └── output.json  # 描述Agent输出格式示例
+│           │       └── critic/
+│           │           └── prompts.py   # Critic Agent提示词
 │           ├── tools/              # 工具模块
 │           │   ├── file_analyzer.py
 │           │   ├── pattern_detector.py
@@ -64,21 +83,38 @@ ETL/
 ├── config/                        # 配置文件
 │   └── llm_config.toml            # LLM 配置
 ├── converters/                    # 生成的转换器代码
-│   ├── by_type/                   # 按文件类型组织
-│   │   ├── rpt/
-│   │   └── text/
-│   └── by_name/                   # 按文件名组织（默认）
+│   ├── tmp/                       # 临时生成的代码（每次运行创建唯一文件夹）
+│   │   └── run_{timestamp}_{filename}/
+│   │       ├── table_script.py
+│   │       ├── kv_script.py
+│   │       ├── description_script.py
+│   │       └── merged_converter.py
+│   └── by_name/                   # 按文件名组织（最终保存位置）
 │       ├── test_mask/
 │       │   └── test_mask_converter.py
 │       └── test/
 │           └── test_converter.py
+├── log/                           # 日志目录（每次运行创建唯一文件夹）
+│   └── run_{timestamp}_{filename}/
+│       ├── analyze_input.json
+│       ├── analyze_output.json
+│       ├── split_blocks_input.json
+│       ├── split_blocks_output.json
+│       ├── blocks.json
+│       ├── table_agent_input.json
+│       ├── table_agent_output.json
+│       ├── kv_agent_input.json
+│       ├── kv_agent_output.json
+│       ├── descriptivetext_agent_input.json
+│       ├── descriptivetext_agent_output.json
+│       ├── merge_output.json
+│       ├── validate_output.json
+│       └── conversations.json
 ├── data/                          # 数据目录
 │   ├── input/                     # 原始输入文件（内网敏感数据，不对外）
 │   └── desensitized/              # 脱敏后的文件（用于外网 Agent 处理）
 ├── output/                        # 输出数据目录
 │   └── json/                      # 转换后的 JSON 文件
-├── log/                           # 日志目录
-│   └── {filename}_{timestamp}.log # 对话记录日志文件
 ├── scripts/                       # 工具脚本
 │   └── desensitize.py             # 数据脱敏脚本
 ├── tests/                         # 测试目录
@@ -190,10 +226,12 @@ API_KEY = "your-api-key"
    python -m src.log_parser_agent.cli data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt -v
    ```
    
-   工作流程（优化版）：
-   - **分析阶段**：AnalyzerAgent首先进行详细分析，使用智能采样（前100行+中间100行+后50行）
-   - **路由阶段**：RouterAgent基于分析结果进行路由，选择最合适的专用Agent
-   - **生成阶段**：专用Agent（TabularAgent/KVAgent/DescriptionAgent）生成代码
+   工作流程（块拆分架构 + Critic迭代优化）：
+   - **分析阶段**：AnalyzerAgent分析文件结构，识别格式模式
+   - **块拆分阶段**：AnalyzerAgent将文件拆分为格式块（KeyValues、Table、DescriptiveText），使用AnalyzerCritic迭代优化（最多3次，阈值80分）
+   - **块分组阶段**：按blockType分组块
+   - **代码生成阶段**：各专用Agent为每个blockType生成一个通用处理函数，使用各自的Critic迭代优化（最多3次，阈值80分）
+   - **脚本合并阶段**：ScriptMerger读取blocks JSON，合并所有脚本，动态调用对应函数
    - **验证阶段**：使用确定性验证执行代码，捕获具体错误
    - **修正阶段**：如果验证失败，基于错误信息进行针对性修正（最多3-5次重试）
 
@@ -239,13 +277,21 @@ API_KEY = "your-api-key"
            │ 3. 传输到外网    │
            └─────────────────►
                               │
-                              │ 4. 路由Agent格式识别
-                              │    (表格/KV/描述性)
+                              │ 4. AnalyzerAgent分析并拆分块
+                              │    (识别KeyValues/Table/DescriptiveText)
                               │
                               ▼
-                              │ 5. 专用Agent处理
+                              │ 5. 按类型分组块
+                              │
+                              ▼
+                              │ 6. 专用Agent生成代码
                               │    TabularAgent/KVAgent/
                               │    DescriptionAgent
+                              │    (每个类型生成一个通用函数)
+                              │
+                              ▼
+                              │ 7. ScriptMerger合并脚本
+                              │    (读取blocks JSON动态调用)
                               │
                               ▼
                               converters/by_name/
@@ -497,64 +543,127 @@ critic converters/by_name/test_mask/test_mask_converter.py --feedback feedback.m
 - **上下文保持**：优化时考虑完整代码上下文，确保兼容性
 - **版本管理**：自动创建新版本，保留历史版本
 
-## 工作流程（优化版）
+## 工作流程（块拆分架构 + Critic迭代优化）
 
-### 快速模式（默认）
+### 核心工作流
 
-**工作流顺序**：`analyze -> route -> generate -> finalize`
+**工作流顺序**：`analyze -> split_blocks -> group_blocks -> generate -> merge -> validate -> (regenerate/finalize)`
 
-快速模式跳过验证阶段，大幅提升生成速度：
-
-1. **分析阶段**: AnalyzerAgent首先进行详细分析
-   - 使用智能采样策略（前100行+中间随机100行+后50行）
-   - 分析文件结构、检测数据模式、提取关键信息
-   - 输出详细的pattern_type分析结果
-
-2. **路由阶段**: RouterAgent基于分析结果进行路由
-   - 优先使用AnalyzerAgent的分析结果进行路由
-   - 智能识别文件属于表格、键值对还是描述性格式
-   - 选择对应的专用处理 Agent（TabularAgent/KVAgent/DescriptionAgent）
-
-3. **代码生成阶段**: 根据路由结果使用相应的专用代码生成 Agent：
-   - **TabularAgent**：针对表格格式优化代码生成
-   - **KVAgent**：针对键值对格式优化代码生成
-   - **DescriptionAgent**：针对描述性文本优化代码生成
-   - **代码提取**：自动从LLM响应中提取纯Python代码，去除说明文字
-
-4. **最终化阶段**: 直接保存生成的代码到指定路径
-
-**快速模式特点**：
-- ⚡ **速度提升**：跳过验证阶段，生成时间减少60-80%
-- 📝 **代码提取**：自动提取纯代码，避免中文标点等语法错误
-- ⚠️ **建议**：生成后建议手动检查代码质量
-
-### 特定模式（--specific）
-
-**工作流顺序**：`analyze -> route -> generate -> validate -> (regenerate/finalize)`
-
-特定模式包含完整的验证和修正流程：
-
-1-3. 同快速模式
-
-4. **验证阶段**: 使用确定性验证执行代码
-   - 在沙箱中执行代码，捕获stderr/stdout
-   - 验证语法、结构、JSON格式
-   - 识别部分成功的代码块
-   - 提供详细的错误信息用于修正
-
-5. **修正阶段**（如果验证失败）：
-   - 基于验证错误进行针对性修正
-   - 智能重试机制：
-     - 如果验证失败且有部分成功：最多重试5次
-     - 如果验证失败且无部分成功：最多重试3次
-     - 达到最大重试次数后保存部分结果
-
-6. **最终化阶段**: 保存生成的代码到指定路径
-
-**特定模式特点**：
+**特点**：
+- ✅ **块拆分架构**：文件先拆分为格式块，每个块独立处理
+- ✅ **Critic迭代优化**：每个Agent使用自己的Critic进行迭代优化（最多3次，阈值80分）
+- ✅ **分类型生成**：为每个blockType生成一个通用处理函数
+- ✅ **动态合并**：根据blocks JSON动态调用对应函数
 - ✅ **质量保证**：包含完整的验证和修正流程
-- 🔄 **智能修正**：基于错误信息进行针对性修正
-- ⏱️ **时间成本**：需要更多时间进行验证和修正
+
+### 详细流程说明
+
+#### 1. Analyze阶段
+- **Agent**: AnalyzerAgent
+- **功能**: 分析文件结构，识别格式模式
+- **输出**: 文件分析结果（包含routing信息）
+
+#### 2. Split Blocks阶段（带Critic迭代）
+- **Agent**: AnalyzerAgent + AnalyzerCritic
+- **功能**: 将文件拆分为格式块（KeyValues、Table、DescriptiveText）
+- **Critic迭代**: 
+  - 最多迭代3次
+  - 评分阈值：80分
+  - 如果评分低于阈值，根据建议重新拆分
+- **输出**: blocks列表和blocks.json文件（保存到log目录）
+
+#### 3. Group Blocks阶段
+- **功能**: 按blockType分组块
+- **输出**: grouped_blocks字典（{blockType: [blocks...]}）
+
+#### 4. Generate阶段（带Critic迭代）
+- **Agents**: TabularAgent + TabularCritic, KVAgent + KVCritic, DescriptionAgent + DescriptionCritic
+- **功能**: 为每个blockType生成一个通用处理函数
+  - `process_table_block(content: str) -> Dict`
+  - `process_keyvalues_block(content: str) -> Dict`
+  - `process_descriptivetext_block(content: str) -> Dict`
+- **Critic迭代**:
+  - 每个Agent使用自己的Critic
+  - 最多迭代3次
+  - 评分阈值：80分
+  - 如果评分低于阈值，根据建议重新生成代码
+- **输出**: 生成的脚本文件（保存到tmp目录）
+
+#### 5. Merge阶段
+- **工具**: ScriptMerger
+- **功能**: 
+  - 读取blocks.json文件
+  - 合并所有生成的脚本
+  - 生成主转换函数`convert_to_json()`，根据blocks JSON动态调用对应函数
+- **输出**: 合并后的完整脚本（保存到tmp目录）
+
+#### 6. Validate阶段
+- **Agent**: ValidatorAgent
+- **功能**: 执行代码并验证输出格式
+- **输出**: 验证结果（包含错误信息）
+
+#### 7. Regenerate/Finalize阶段
+- **条件路由**: 
+  - 如果验证通过 → Finalize（保存最终代码）
+  - 如果验证失败 → Regenerate（重新生成，最多3-5次）
+- **Finalize**: 保存最终代码到converters/by_name目录
+
+### Critic范式说明
+
+系统采用**分布式Critic架构**，每个Agent都有自己的Critic：
+
+1. **AnalyzerCritic**（在AnalyzerAgent中）
+   - **评估对象**: 块拆分结果
+   - **评估时机**: `split_into_blocks`方法中
+   - **迭代逻辑**: 最多3次，评分阈值80分
+
+2. **TabularCritic**（在TabularAgent中）
+   - **评估对象**: 生成的表格处理代码
+   - **评估时机**: `_generate_block_based_code`方法中
+   - **迭代逻辑**: 最多3次，评分阈值80分
+
+3. **KVCritic**（在KVAgent中）
+   - **评估对象**: 生成的键值对处理代码
+   - **评估时机**: `_generate_block_based_code`方法中
+   - **迭代逻辑**: 最多3次，评分阈值80分
+
+4. **DescriptionCritic**（在DescriptionAgent中）
+   - **评估对象**: 生成的描述性文本处理代码
+   - **评估时机**: `_generate_block_based_code`方法中
+   - **迭代逻辑**: 最多3次，评分阈值80分
+
+5. **CriticAgent**（全局评判器）
+   - **评估对象**: 最终合并后的完整代码
+   - **评估时机**: 验证阶段后（可选）
+   - **用途**: 整体代码质量评估和反馈
+
+**Critic迭代模式**：
+```python
+for iteration in range(max_iterations):  # 最多3次
+    # 生成/拆分
+    result = agent.generate_or_split(...)
+    
+    # 调用Critic评估
+    evaluation = agent.critic.evaluate(result, ...)
+    score = evaluation.get("score", 0)
+    suggestions = evaluation.get("suggestions", [])
+    
+    # 如果评分达到阈值，停止迭代
+    if score >= threshold_score:  # 80分
+        return result
+    
+    # 否则根据建议调整后继续迭代
+    # TODO: 根据suggestions调整逻辑
+```
+
+### 快速模式（--fast）
+
+**工作流顺序**：`analyze -> split_blocks -> group_blocks -> generate -> merge -> finalize`
+
+**特点**：
+- ✅ **快速生成**：跳过验证阶段，直接生成代码
+- ✅ **适合场景**：快速原型、格式简单的文件
+- ⚠️ **注意事项**：生成的代码可能需要手动验证和调整
 
 ## 对话记录功能
 
@@ -562,31 +671,36 @@ critic converters/by_name/test_mask/test_mask_converter.py --feedback feedback.m
 
 ### 日志文件命名规则
 
-日志文件命名格式：`{输入文件名}_{时间戳}.log`
+每次运行会创建一个唯一的日志目录：`log/run_{timestamp}_{filename}/`
 
 例如：
 - 输入文件：`data/desensitized/test_mask.rpt`
-- 日志文件：`log/test_mask_20250114_153045.log`
+- 日志目录：`log/run_20250118_135344_test_mask/`
 
 ### 日志内容
 
-日志文件为JSON格式，包含：
-- `total_conversations`: 对话总数
-- `conversations`: 对话记录数组，每个记录包含：
-  - `timestamp`: 时间戳
-  - `agent`: Agent名称（AnalyzerAgent, RouterAgent, TabularAgent等）
-  - `messages`: 发送给LLM的消息列表
-  - `response`: LLM的响应内容
-  - `metadata`: 元数据（如token数、耗时等）
+日志目录包含以下文件：
+- `analyze_input.json` / `analyze_output.json`: AnalyzerAgent的输入输出
+- `split_blocks_input.json` / `split_blocks_output.json`: 块拆分节点的输入输出
+- `blocks.json`: 块拆分结果（包含所有块的详细信息）
+- `table_agent_input.json` / `table_agent_output.json`: TabularAgent的输入输出
+- `kv_agent_input.json` / `kv_agent_output.json`: KVAgent的输入输出
+- `descriptivetext_agent_input.json` / `descriptivetext_agent_output.json`: DescriptionAgent的输入输出
+- `merge_output.json`: 脚本合并节点的输出
+- `validate_output.json`: 验证节点的输出
+- `conversations.json`: 所有Agent与LLM的对话记录
 
-### 查看对话记录
+### 查看日志
 
 ```bash
-# 查看最新的对话记录
+# 查看最新的日志目录
 ls -lt log/ | head -5
 
-# 查看特定文件的对话记录
-cat log/test_mask_20250114_153045.log | jq '.conversations[0]'
+# 查看特定运行的blocks.json
+cat log/run_20250118_135344_test_mask/blocks.json | jq '.blocks[0]'
+
+# 查看对话记录
+cat log/run_20250118_135344_test_mask/conversations.json | jq '.conversations[0]'
 ```
 
 ## 转换器存储规则
@@ -607,16 +721,21 @@ cat log/test_mask_20250114_153045.log | jq '.conversations[0]'
 ## 系统架构
 
 - **框架**: LangGraph（多 Agent 状态机编排）
-- **路由 Agent 架构**:
-  - **路由 Agent**: 智能识别文件格式（表格、键值对、描述性），选择最合适的专用处理 Agent
-  - **分析 Agent**: 分析日志文件结构、检测模式
+- **块拆分架构**:
+  - **分析 Agent**: 分析日志文件结构、检测模式，并将文件拆分为格式块
+  - **块拆分**: 将文件拆分为KeyValues、Table、DescriptiveText块，每个块包含元信息
   - **专用代码生成 Agent**:
-    - **表格 Agent**: 专门处理表格格式文件（如 `.rpt` 文件中的表格数据）
-    - **KV Agent**: 专门处理键值对格式文件
-    - **描述 Agent**: 专门处理描述性文本文件
+    - **表格 Agent**: 生成`process_table_block`函数，处理表格格式块
+    - **KV Agent**: 生成`process_keyvalues_block`函数，处理键值对格式块
+    - **描述 Agent**: 生成`process_descriptivetext_block`函数，处理描述性文本块
+  - **脚本合并**: ScriptMerger读取blocks JSON，动态调用对应函数
   - **验证 Agent**: 验证生成代码的语法和逻辑
+- **Critic迭代优化**:
+  - 每个Agent都有自己的Critic（AnalyzerCritic、TabularCritic、KVCritic、DescriptionCritic）
+  - 在关键阶段进行迭代优化（最多3次，阈值80分）
 - **LLM**: chrisapi 提供商，gpt-5 模型
 - **记忆系统**: 追踪对话历史和相似日志格式的成功模式
+- **输出格式示例**: 每个Agent使用output.json作为Few-shot示例指导代码生成
 
 ## 生成的代码特性
 
@@ -713,11 +832,12 @@ cat log/test_mask_20250114_153045.log | jq '.conversations[0]'
 
 ### 扩展新的文件格式
 
-1. 在 `core/agents/` 中创建新的专用 Agent 类
-2. 在 `core/templates/agents/{agent_type}/` 中创建对应的提示词模板
-3. 在 `RouterAgent` 中添加新的格式检测逻辑
-4. 更新 `workflow.py` 中的路由逻辑
-5. 更新相关文档
+1. 在 `core/agents/{agent_type}/` 中创建新的专用 Agent 目录和文件
+2. 创建对应的Critic文件（`{agent_type}/critic.py`）
+3. 在 `core/templates/agents/{agent_type}/` 中创建对应的提示词模板和input.md、output.json
+4. 在 `AnalyzerAgent` 的 `_detect_line_format` 方法中添加新的格式检测逻辑
+5. 在 `workflow.py` 的 `generate_node` 中添加新的Agent调用
+6. 更新相关文档
 
 ### 提示词模板管理
 

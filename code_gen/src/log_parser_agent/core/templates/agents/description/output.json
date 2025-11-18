@@ -1,4 +1,6 @@
 {
   "blockType": "DescriptiveText",
-  "text": "MJ wbw Sysylu apofzrwhhiqs:"
+  "title": "描述性文本标题（可选，如果块前有标题文本）",
+  "text": "这是描述性文本的内容。\n可以包含多行文本。\n保留原始格式（换行、空格等）。",
+  "id": 1
 }

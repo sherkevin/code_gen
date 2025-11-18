@@ -267,10 +267,6 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
     import os
     from pathlib import Path
     
-    # 读取文件所有行
-    with open(input_path, "r", encoding="utf-8", errors="ignore") as f:
-        all_lines = [line.rstrip("\\n\\r") for line in f.readlines()]
-    
     # 读取blocks JSON（从tmp目录）
     # 计算blocks_json路径：相对于当前脚本位置
     # 生成的脚本在 converters/by_name/{{filename}}/，需要找到 converters/tmp/
@@ -315,9 +311,18 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
     
     for block_config in blocks_config:
         block_id = block_config["id"]
-        start_line = block_config["start_line"]
-        end_line = block_config["end_line"]
         block_type = block_config["block_type"]
+        
+        # 从blocks JSON中获取该块的content
+        block_meta = next((b for b in blocks if b.get("id") == block_id), None)
+        if not block_meta:
+            logging.warning(f"未找到块 {{block_id}} 的元数据，跳过")
+            continue
+        
+        block_content = block_meta.get("content", "")
+        if not block_content:
+            logging.warning(f"块 {{block_id}} 的content为空，跳过")
+            continue
         
         # 调用对应的处理函数（每个类型一个函数）
         try:
@@ -328,7 +333,8 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
             handler_func = globals().get(handler_func_name)
             
             if handler_func and callable(handler_func):
-                block_result = handler_func(all_lines, start_line, end_line)
+                # 直接传递content，而不是lines/start_line/end_line
+                block_result = handler_func(block_content)
             else:
                 logging.warning(f"未找到处理函数 {{handler_func_name}}")
                 continue
@@ -348,20 +354,18 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
             block_result["id"] = block_id
             block_results[block_id] = block_result
             
-            # 获取section信息（从blocks中查找）
-            block_meta = next((b for b in blocks if b.get("id") == block_id), None)
-            if block_meta:
-                section_meta = block_meta.get("section_metadata", {{}})
-                section_id = section_meta.get("section_id", 1)  # 默认section_id=1（文件开头）
-                
-                if section_id not in sections_map:
-                    sections_map[section_id] = {{
-                        "id": section_id,  # section ID（全局唯一，从1开始递增）
-                        "sectionTitle": section_meta.get("section_title") or "",
-                        "blocks": [],
-                    }}
-                
-                sections_map[section_id]["blocks"].append(block_result)
+            # 获取section信息（block_meta已经在前面查找过了）
+            section_meta = block_meta.get("section_metadata", {{}})
+            section_id = section_meta.get("section_id", 1)  # 默认section_id=1（文件开头）
+            
+            if section_id not in sections_map:
+                sections_map[section_id] = {{
+                    "id": section_id,  # section ID（全局唯一，从1开始递增）
+                    "sectionTitle": section_meta.get("section_title") or "",
+                    "blocks": [],
+                }}
+            
+            sections_map[section_id]["blocks"].append(block_result)
         
         except Exception as e:
             logging.error(f"处理块 {{block_id}} 时出错: {{e}}")

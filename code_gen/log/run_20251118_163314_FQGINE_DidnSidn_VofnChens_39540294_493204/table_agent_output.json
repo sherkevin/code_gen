@@ -1,0 +1,6 @@
+{
+  "block_type": "Table",
+  "script_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251118_163314_FQGINE_DidnSidn_VofnChens_39540294_493204/table_script.py",
+  "code_length": 13792,
+  "code_preview": "\"\"\"\nTable 块处理脚本\n自动生成：通用Table块处理函数（可处理任意Table块）\n\"\"\"\nfrom typing import Dict, Any, List\n\ndef process_table_block(content: str) -> Dict[str, Any] | None:\n    \"\"\"\n    处理 Table 块（通用函数，可处理任意Table块）\n    \n    Args:\n        content: 块的原始文本内容（来自blocks.json）\n        \n    Returns:\n        符合 Table output.json 格式的字典，如果表头为空则返回None（跳过此块）\n    \"\"\"\n    import re\n    \n    result = {\n        \"blockType\": \"Table\",\n        \"title\": None,\n        \"headers\": [],\n        \"rows\": [],\n    }\n    \n    # 将content按行分割（保留原始行结构"
+}

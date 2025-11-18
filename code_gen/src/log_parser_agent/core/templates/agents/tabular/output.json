@@ -1,19 +1,25 @@
 {
   "blockType": "Table",
-  "title": "Taqog1 Phrdte Mxj Pzholkugx:",
-  "headers": ["Uori", "Jiropjwd[fv]", "Ilpv(Bwnkw)", "Dwg vu Ilpv"],
+  "title": "表格标题（可选，如果块前有标题文本）",
+  "headers": [
+    "列名1",
+    "列名2",
+    "嵌套表头/子列名1",
+    "嵌套表头/子列名2"
+  ],
   "rows": [
     {
-      "Uori": "DJP",
-      "Jiropjwd[fv]": 9.789,
-      "Ilpv(Bwnkw)": "[6.869,7.445]",
-      "Dwg vu Ilpv": 8
+      "列名1": "值1",
+      "列名2": 123.45,
+      "嵌套表头/子列名1": "值2",
+      "嵌套表头/子列名2": 678.90
     },
     {
-      "Uori": 419,
-      "Jiropjwd[fv]": 787.818,
-      "Ilpv(Bwnkw)": -6.692,
-      "Dwg vu Ilpv": 0
+      "列名1": "值3",
+      "列名2": 234.56,
+      "嵌套表头/子列名1": "值4",
+      "嵌套表头/子列名2": 789.01
     }
-  ]
-} 
+  ],
+  "id": 1
+}
