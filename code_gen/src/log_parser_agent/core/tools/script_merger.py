@@ -8,17 +8,22 @@ from typing import Dict, List, Any, Set, Tuple
 from pathlib import Path
 
 
-def merge_scripts(script_paths: Dict[str, str], blocks: List[Dict[str, Any]]) -> str:
+def merge_scripts(script_paths: Dict[str, str], blocks_json_path: str) -> str:
     """
     合并多个脚本为统一脚本
     
     Args:
         script_paths: 脚本路径字典 {blockType: script_path}
-        blocks: 块列表，包含所有块的元信息
+        blocks_json_path: blocks JSON文件路径（包含所有块的元信息）
         
     Returns:
         合并后的脚本代码
     """
+    # 读取blocks JSON
+    with open(blocks_json_path, "r", encoding="utf-8") as f:
+        blocks_result = json.load(f)
+    blocks = blocks_result.get("blocks", [])
+    
     # 读取所有脚本
     scripts_content = {}
     for block_type, script_path in script_paths.items():
@@ -34,7 +39,8 @@ def merge_scripts(script_paths: Dict[str, str], blocks: List[Dict[str, Any]]) ->
         common_functions,
         block_functions,
         blocks,
-        scripts_content
+        scripts_content,
+        blocks_json_path
     )
     
     return merged_code
@@ -133,7 +139,8 @@ def _generate_merged_script(
     common_functions: Dict[str, str],
     block_functions: Dict[str, Dict[str, str]],
     blocks: List[Dict[str, Any]],
-    scripts_content: Dict[str, str]
+    scripts_content: Dict[str, str],
+    blocks_json_path: str
 ) -> str:
     """
     生成合并后的脚本
@@ -150,7 +157,7 @@ def _generate_merged_script(
     # 提取imports
     imports = _extract_imports(scripts_content)
     
-    # 构建块配置
+    # 构建块配置（每个类型一个函数，根据blockType选择）
     blocks_config = []
     for block in blocks:
         block_id = block.get("id")
@@ -158,8 +165,8 @@ def _generate_merged_script(
         end_line = block.get("end_line")
         block_type = block.get("blockType") or "Unknown"
         
-        # 为每个块生成处理函数名
-        handler_func = f"process_{block_type.lower()}_block_{block_id}"
+        # 每个类型一个函数，函数名为 process_{block_type.lower()}_block
+        handler_func = f"process_{block_type.lower()}_block"
         
         blocks_config.append({
             "id": block_id,
@@ -196,7 +203,7 @@ def _generate_merged_script(
                 merged_code += f"{func_code}\n\n"
     
     # 生成主转换函数
-    merged_code += _generate_main_converter(blocks_config, blocks)
+    merged_code += _generate_main_converter(blocks_config, blocks, blocks_json_path)
     
     return merged_code
 
@@ -223,7 +230,7 @@ def _extract_imports(scripts_content: Dict[str, str]) -> str:
     return '\n'.join(sorted(all_imports))
 
 
-def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[Dict[str, Any]]) -> str:
+def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[Dict[str, Any]], blocks_json_path: str) -> str:
     """
     生成主转换函数
     
@@ -238,34 +245,12 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
     blocks_config.sort(key=lambda x: x["id"])
     blocks.sort(key=lambda x: x.get("id", 0))
     
-    # 构建块处理映射
-    block_handlers = {}
-    for block in blocks:
-        block_id = block.get("id")
-        block_type = block.get("blockType") or "Unknown"
-        handler_func = f"process_{block_type.lower()}_block_{block_id}"
-        block_handlers[block_id] = {
-            "handler": handler_func,
-            "type": block_type,
-            "start": block.get("start_line"),
-            "end": block.get("end_line"),
-        }
-    
-    # 生成块配置和blocks的字符串表示（只保留必要字段）
-    # 使用json.dumps然后替换null为None，确保Python代码有效
+    # 生成块配置字符串（只保留必要字段）
     blocks_config_str = json.dumps(blocks_config, indent=4, ensure_ascii=False)
     blocks_config_str = blocks_config_str.replace('null', 'None')  # JSON null -> Python None
     
-    # blocks只保留必要的元信息用于section分组
-    blocks_meta_simple = []
-    for block in blocks:
-        blocks_meta_simple.append({
-            "id": block.get("id"),
-            "blockType": block.get("blockType"),
-            "section_metadata": block.get("section_metadata", {}),
-        })
-    blocks_str = json.dumps(blocks_meta_simple, indent=4, ensure_ascii=False)
-    blocks_str = blocks_str.replace('null', 'None')  # JSON null -> Python None
+    # 计算blocks_json_path的相对路径
+    blocks_json_basename = Path(blocks_json_path).name
     
     # 生成主函数
     main_code = f'''def convert_to_json(input_path: str, output_path: str) -> None:
@@ -279,11 +264,40 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
     """
     import json
     import logging
+    import os
     from pathlib import Path
     
     # 读取文件所有行
     with open(input_path, "r", encoding="utf-8", errors="ignore") as f:
         all_lines = [line.rstrip("\\n\\r") for line in f.readlines()]
+    
+    # 读取blocks JSON（从tmp目录）
+    # 计算blocks_json路径：相对于当前脚本位置
+    # 生成的脚本在 converters/by_name/{{filename}}/，需要找到 converters/tmp/
+    # 方法1：尝试相对路径（从脚本位置向上找到tmp目录）
+    current_script_dir = Path(__file__).parent.parent.parent / "converters" / "tmp"
+    blocks_json_path_obj = current_script_dir / "{blocks_json_basename}"
+    
+    if not blocks_json_path_obj.exists():
+        # 方法2：如果相对路径不存在，尝试使用绝对路径
+        try:
+            blocks_json_path_obj = Path(r"{blocks_json_path}")
+        except Exception:
+            # 方法3：如果绝对路径也失败，尝试从项目根目录查找
+            # 假设脚本在 converters/by_name/xxx/，需要找到 converters/tmp/
+            # 从 __file__ 向上3级到项目根目录
+            project_root = Path(__file__).parent.parent.parent.parent
+            blocks_json_path_obj = project_root / "converters" / "tmp" / "{blocks_json_basename}"
+    
+    blocks_json_path = str(blocks_json_path_obj)
+    
+    try:
+        with open(blocks_json_path, "r", encoding="utf-8") as f:
+            blocks_result = json.load(f)
+        blocks = blocks_result.get("blocks", [])
+    except Exception as e:
+        logging.error(f"读取blocks JSON失败: {{e}}")
+        raise
     
     # 初始化结果结构（符合templates/common/output.json格式）
     result = {{
@@ -295,9 +309,6 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
     # 块配置（按id排序）
     blocks_config = {blocks_config_str}
     
-    # 块元信息
-    blocks_meta = {blocks_str}
-    
     # 按块处理
     block_results = {{}}
     sections_map = {{}}  # section_id -> section数据
@@ -308,53 +319,49 @@ def _generate_main_converter(blocks_config: List[Dict[str, Any]], blocks: List[D
         end_line = block_config["end_line"]
         block_type = block_config["block_type"]
         
-        # 调用对应的处理函数
+        # 调用对应的处理函数（每个类型一个函数）
         try:
             block_result = None
-            # 使用函数名直接调用（函数已在前面定义）
             handler_func_name = block_config["handler_func"]
             
-            # 构建函数调用映射（在运行时使用）
-            # 由于函数已在前面定义，可以直接通过名称调用
-            handler_func = None
-            try:
-                # 尝试从locals获取
-                handler_func = locals().get(handler_func_name)
-                if handler_func is None:
-                    # 尝试从globals获取
-                    handler_func = globals().get(handler_func_name)
-            except Exception:
-                pass
+            # 从globals获取函数（函数已在前面定义）
+            handler_func = globals().get(handler_func_name)
             
             if handler_func and callable(handler_func):
                 block_result = handler_func(all_lines, start_line, end_line)
             else:
-                # 如果找不到函数，使用eval（函数名作为字符串）
-                try:
-                    handler_func = eval(handler_func_name)
-                    block_result = handler_func(all_lines, start_line, end_line)
-                except (NameError, TypeError) as e:
-                    logging.warning(f"未找到处理函数 {{handler_func_name}}: {{e}}")
+                logging.warning(f"未找到处理函数 {{handler_func_name}}")
+                continue
+            
+            # **关键检查**：如果block_result为None，或者对于Table类型，如果headers为空，跳过此块
+            if not block_result:
+                logging.info(f"跳过块 {{block_id}}（处理函数返回None）")
+                continue
+            
+            # 对于Table类型，检查headers是否为空
+            if block_result.get("blockType") == "Table":
+                headers = block_result.get("headers", [])
+                if not headers:
+                    logging.info(f"跳过块 {{block_id}}（Table类型但headers为空）")
                     continue
             
-            if block_result:
-                block_result["id"] = block_id
-                block_results[block_id] = block_result
+            block_result["id"] = block_id
+            block_results[block_id] = block_result
+            
+            # 获取section信息（从blocks中查找）
+            block_meta = next((b for b in blocks if b.get("id") == block_id), None)
+            if block_meta:
+                section_meta = block_meta.get("section_metadata", {{}})
+                section_id = section_meta.get("section_id", 1)  # 默认section_id=1（文件开头）
                 
-                # 获取section信息
-                block_meta = next((b for b in blocks_meta if b.get("id") == block_id), None)
-                if block_meta:
-                    section_meta = block_meta.get("section_metadata", {{}})
-                    section_id = section_meta.get("section_id", 1)  # 默认section_id=1（文件开头）
-                    
-                    if section_id not in sections_map:
-                        sections_map[section_id] = {{
-                            "id": section_id,  # section ID（全局唯一，从1开始递增）
-                            "sectionTitle": section_meta.get("section_title") or "",
-                            "blocks": [],
-                        }}
-                    
-                    sections_map[section_id]["blocks"].append(block_result)
+                if section_id not in sections_map:
+                    sections_map[section_id] = {{
+                        "id": section_id,  # section ID（全局唯一，从1开始递增）
+                        "sectionTitle": section_meta.get("section_title") or "",
+                        "blocks": [],
+                    }}
+                
+                sections_map[section_id]["blocks"].append(block_result)
         
         except Exception as e:
             logging.error(f"处理块 {{block_id}} 时出错: {{e}}")

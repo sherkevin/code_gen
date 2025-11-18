@@ -157,7 +157,7 @@ def create_analyzer_tools() -> List[StructuredTool]:
 
 
 def create_router_tools() -> List[StructuredTool]:
-    """创建RouterAgent使用的工具列表"""
+    """创建路由工具列表（已合并到AnalyzerAgent）"""
     return [
         classify_file_format,
         analyze_file_structure,
@@ -203,8 +203,8 @@ def create_validator_tools() -> List[StructuredTool]:
 def create_all_tools() -> List[StructuredTool]:
     """创建所有可用工具的列表"""
     tools = []
-    tools.extend(create_analyzer_tools())
-    tools.extend(create_router_tools())
+    tools.extend(create_analyzer_tools())  # 已包含路由工具（router功能已合并到analyzer）
+    # create_router_tools() 的工具已包含在 create_analyzer_tools() 中，无需重复添加
     tools.extend(create_code_generator_tools())
     tools.extend(create_validator_tools())
     # 去重（基于工具名称）

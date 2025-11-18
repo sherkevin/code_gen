@@ -1,0 +1,5 @@
+{
+  "merged_code_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251118_113943_FQGINE_DidnSidn_VofnChens_39540294_493204/merged_converter.py",
+  "code_length": 50416,
+  "code_preview": "\"\"\"\n日志文件转 JSON 转换器（合并脚本）\n自动生成：基于块拆分和合并\n\"\"\"\nfrom typing import Dict, Any, List\nimport re\n\n# ========== 公共函数 ==========\n# 无公共函数\n\n# ========== 块处理函数 ==========\n\n# KeyValues 块处理函数\ndef process_keyvalues_block(lines: List[str], start_line: int, end_line: int) -> Dict[str, Any]:\n    \"\"\"\n    处理 KeyValues 块（通用函数，可处理任意KeyValues块）\n    \n    Args:\n        lines: 文件所有行\n        start_line: 起始行号（1-based）\n        end_line: 结束行号（1-based）\n        \n    Returns:\n        符合 KeyValues output.json 格式的字典\n    \"\"\"\n    imp"
+}

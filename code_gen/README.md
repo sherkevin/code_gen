@@ -186,6 +186,10 @@ API_KEY = "your-api-key"
    # Agent自动识别文件格式并选择专用处理Agent
    python -m log_parser_agent.cli data/desensitized/test_mask.rpt -v
    ```
+   ```bash
+   python -m src.log_parser_agent.cli data/desensitized/FQGINE_DidnSidn_VofnChens_39540294_493204.rpt -v
+   ```
+   
    工作流程（优化版）：
    - **分析阶段**：AnalyzerAgent首先进行详细分析，使用智能采样（前100行+中间100行+后50行）
    - **路由阶段**：RouterAgent基于分析结果进行路由，选择最合适的专用Agent

@@ -3,6 +3,7 @@
 """
 import re
 import json
+from pathlib import Path
 from typing import Dict, Any, Optional
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.language_models import BaseChatModel
@@ -20,8 +21,28 @@ from ..tools import (
 )
 from ..tools.table_detector import classify_file_format  # type: ignore[attr-defined]
 from ..utils.logger import get_logger
+from ..templates.agents.analyzer.critic import AnalyzerCritic
 
 logger = get_logger(__name__)
+
+
+def _load_input_guide() -> str:
+    """加载分析智能体的输入格式指南"""
+    try:
+        # 从templates/agents/analyzer/input.md加载
+        current_file = Path(__file__).resolve()
+        # 从 agents/analyzer_agent.py 到 templates/agents/analyzer/input.md
+        # agents/analyzer_agent.py -> core/ -> templates/agents/analyzer/input.md
+        # analyzer_agent.py 在 core/agents/ 目录下，向上两级到 core/，然后加上 templates/agents/analyzer/input.md
+        guide_path = current_file.parent.parent / "templates" / "agents" / "analyzer" / "input.md"
+        if guide_path.exists():
+            return guide_path.read_text(encoding="utf-8")
+        else:
+            logger.warning(f"未找到输入格式指南: {guide_path}")
+            return ""
+    except Exception as e:
+        logger.warning(f"加载输入格式指南失败: {e}")
+        return ""
 
 
 class AnalyzerAgent:
@@ -55,6 +76,9 @@ class AnalyzerAgent:
                 self.llm_with_tools = llm
         else:
             self.llm_with_tools = llm
+        
+        # 初始化评判器
+        self.critic = AnalyzerCritic()
     
     def analyze(self, file_path: str) -> Dict[str, Any]:
         """
@@ -137,7 +161,16 @@ class AnalyzerAgent:
         """使用 LLM 进行高级分析（支持工具调用）"""
         import time
         
-        system_prompt = """你是一个日志文件分析专家。你的任务是分析日志文件的结构和模式，提供深入的分析见解。
+        # 加载输入格式指南
+        input_guide = _load_input_guide()
+        
+        system_prompt = f"""你是一个日志文件分析专家。你的任务是分析日志文件的结构和模式，提供深入的分析见解。
+
+## 输入格式规范
+
+{input_guide}
+
+## 分析任务
 
 分析结果应该包括：
 1. 文件的主要结构特征
@@ -399,7 +432,7 @@ class AnalyzerAgent:
             with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
                 all_lines = f.readlines()
             
-            # 识别section边界
+            # 识别section边界（优化：识别天然的section分割线）
             lines_text = [line.rstrip("\n\r") for line in all_lines]
             sections_info = analyze_sections(lines_text)
             
@@ -413,6 +446,10 @@ class AnalyzerAgent:
                 "section_id": current_section_id,  # 文件开头是section_id=1
             }
             
+            # 优化：识别天然的section分割线（由+和-组成的水平线）
+            # 格式：+-------------------------------+----------------+...
+            section_separator_pattern = re.compile(r'^\+[-=]{10,}(\+[-=]{10,})*\+?\s*$')
+            
             for i, line in enumerate(all_lines, 1):  # 1-based line numbers
                 stripped = line.strip()
                 
@@ -420,7 +457,19 @@ class AnalyzerAgent:
                 is_separator = False
                 section_title = None
                 
-                if len(stripped) > 10:
+                # 优先检查是否是天然的section分割线（+---+格式）
+                if section_separator_pattern.match(stripped):
+                    is_separator = True
+                    # 创建新section（section_id递增）
+                    current_section_id += 1
+                    current_section = {
+                        "section_title": None,
+                        "section_separator_line": i,
+                        "section_id": current_section_id,
+                    }
+                    section_map[i] = current_section
+                elif len(stripped) > 10:
+                    # 检查其他类型的分隔符
                     separator_chars = sum(1 for c in stripped if c in "-=+")
                     if separator_chars >= len(stripped) * 0.5:
                         is_separator = True
@@ -450,20 +499,124 @@ class AnalyzerAgent:
                 if not is_separator:
                     section_map[i] = current_section
             
-            # 按格式拆分块
-            # block_id 全局唯一，从1开始递增（不按section分组）
-            blocks = []
-            current_block = None
-            block_id = 0  # 从0开始，第一次创建块时+1变成1
+            # 执行块拆分（带评判器循环）
+            max_iterations = 3
+            threshold_score = 80
+            best_result: Optional[Dict[str, Any]] = None
+            best_score = 0
+            blocks_result: Optional[Dict[str, Any]] = None
             
-            for i, line in enumerate(all_lines, 1):  # 1-based
-                stripped = line.strip()
+            for iteration in range(max_iterations):
+                logger.info(f"🔄 [分析 Agent] 块拆分迭代 {iteration + 1}/{max_iterations}")
                 
-                # 跳过分隔符行
-                if len(stripped) > 10:
-                    separator_chars = sum(1 for c in stripped if c in "-=+")
-                    if separator_chars >= len(stripped) * 0.5:
-                        # 如果当前有块，先保存
+                # 执行块拆分
+                blocks_result = self._perform_block_splitting(file_path, all_lines, section_map)
+                
+                # 调用评判器评估
+                evaluation = self.critic.evaluate(blocks_result, file_path=file_path)
+                score = evaluation.get("score", 0)
+                suggestions = evaluation.get("suggestions", [])
+                
+                logger.info(f"📊 [分析 Agent] 评判器评分: {score}/100")
+                if suggestions:
+                    logger.info(f"💡 [分析 Agent] 改进建议: {suggestions}")
+                
+                # 记录最佳结果
+                if score > best_score:
+                    best_score = score
+                    best_result = blocks_result
+                
+                # 如果评分达到阈值，停止迭代
+                if score >= threshold_score:
+                    logger.info(f"✓ [分析 Agent] 评分达到阈值 ({threshold_score})，停止迭代")
+                    return best_result or blocks_result
+                
+                # 如果还有迭代次数，根据建议调整（目前占位实现，不实际调整）
+                if iteration < max_iterations - 1:
+                    logger.info(f"⚠️ [分析 Agent] 评分未达阈值，将根据建议调整后重新拆分")
+                    # TODO: 根据suggestions调整拆分逻辑
+            
+            # 达到最大迭代次数，返回最佳结果
+            logger.info(f"⚠️ [分析 Agent] 达到最大迭代次数 ({max_iterations})，返回最佳结果 (评分: {best_score})")
+            return best_result if best_result else (blocks_result or {"blocks": [], "total_blocks": 0, "file_path": file_path})
+            
+        except Exception as e:
+            logger.error(f"❌ [分析 Agent] 块拆分失败: {e}", exc_info=True)
+            raise
+    
+    def _perform_block_splitting(self, file_path: str, all_lines: list, section_map: dict) -> Dict[str, Any]:
+        """
+        执行实际的块拆分逻辑（内部方法，用于迭代优化）
+        
+        Args:
+            file_path: 文件路径
+            all_lines: 文件所有行
+            section_map: section映射
+            
+        Returns:
+            包含blocks列表的字典
+        """
+        # 按格式拆分块
+        # block_id 全局唯一，从1开始递增（不按section分组）
+        blocks = []
+        current_block = None
+        block_id = 0  # 从0开始，第一次创建块时+1变成1
+        
+        for i, line in enumerate(all_lines, 1):  # 1-based
+            stripped = line.strip()
+            
+            # 检测当前行的格式类型（在判断分隔符之前）
+            line_format = self._detect_line_format(line)
+            
+            # 检查是否是分隔符行
+            is_separator = False
+            is_table_separator = False  # 表格内的=分隔线
+            
+            # 优先检查：如果当前块是Table类型，且当前行是表格分隔线（包含=和|），则继续添加到当前块
+            if (current_block and 
+                current_block["blockType"] == "Table" and
+                len(stripped) > 10):
+                separator_chars = sum(1 for c in stripped if c in "-=+")
+                if separator_chars >= len(stripped) * 0.5:
+                    # 检查是否是表格分隔线（包含=和|）
+                    if (stripped.count('=') >= len(stripped) * 0.3 and  # 包含足够的=
+                        '|' in stripped):  # 包含|字符（表格特征）
+                        # 检查前后是否有表格行
+                        # 前面：当前块已经有表格行（肯定有，因为已经是Table块）
+                        # 后面：检查下一行是否是表格行
+                        if i < len(all_lines):
+                            next_line = all_lines[i].strip() if i < len(all_lines) else ""
+                            if '|' in next_line and next_line.count('|') >= 2:
+                                is_table_separator = True
+                        else:
+                            # 如果没有下一行，但当前行是表格分隔线，也认为是表格分隔线
+                            is_table_separator = True
+                    
+                    # 如果是表格分隔线，不结束块，而是添加到当前块
+                    if is_table_separator:
+                        current_block["content_lines"].append(line.rstrip("\n\r"))
+                        current_block["end_line"] = i
+                        continue
+            
+            # 检查是否是其他分隔符行（非表格分隔线）
+            if len(stripped) > 10:
+                separator_chars = sum(1 for c in stripped if c in "-=+")
+                if separator_chars >= len(stripped) * 0.5:
+                    # 如果包含|，可能是表格的一部分，需要进一步判断
+                    if '|' in stripped:
+                        # 如果当前块是Table类型，且这行包含|，继续添加到当前块
+                        if current_block and current_block["blockType"] == "Table":
+                            current_block["content_lines"].append(line.rstrip("\n\r"))
+                            current_block["end_line"] = i
+                            continue
+                        # 否则，这可能是表格的开始，不当作分隔符处理
+                        is_separator = False
+                    else:
+                        # 不包含|，是普通分隔符
+                        is_separator = True
+                    
+                    # 如果是普通分隔符（不是表格的一部分），结束当前块
+                    if is_separator and not is_table_separator:
                         if current_block:
                             current_block["end_line"] = i - 1
                             current_block["content"] = "\n".join(current_block["content_lines"])
@@ -471,72 +624,92 @@ class AnalyzerAgent:
                             blocks.append(current_block)
                             current_block = None
                         continue
-                
-                # 检测当前行的格式类型
-                line_format = self._detect_line_format(line)
-                
-                # 获取当前行的section信息（应该总是存在，因为我们已经初始化了section_map）
-                section_info = section_map.get(i)
-                if section_info is None:
-                    # 如果不存在，使用第一个section（文件开头）
-                    section_info = {
-                        "section_title": None,
-                        "section_separator_line": None,
-                        "section_id": 1,  # 文件开头是section_id=1
-                    }
-                
-                # 如果格式变化或section变化，创建新块
-                if current_block is None:
-                    # 创建新块（block_id全局唯一，从1开始递增）
-                    block_id += 1
-                    current_block = {
-                        "blockType": self._format_to_block_type(line_format),
-                        "id": block_id,
-                        "start_line": i,
-                        "end_line": i,
-                        "section_metadata": section_info.copy(),
-                        "content_lines": [line.rstrip("\n\r")],
-                    }
-                elif (current_block["blockType"] != self._format_to_block_type(line_format) or
-                      current_block["section_metadata"]["section_id"] != section_info["section_id"]):
-                    # 格式变化或section变化，保存当前块，创建新块
-                    current_block["end_line"] = i - 1
-                    current_block["content"] = "\n".join(current_block["content_lines"])
-                    del current_block["content_lines"]
-                    blocks.append(current_block)
-                    
-                    # 创建新块（block_id全局唯一，继续递增）
-                    block_id += 1
-                    current_block = {
-                        "blockType": self._format_to_block_type(line_format),
-                        "id": block_id,
-                        "start_line": i,
-                        "end_line": i,
-                        "section_metadata": section_info.copy(),
-                        "content_lines": [line.rstrip("\n\r")],
-                    }
-                else:
-                    # 格式相同，继续添加到当前块
-                    current_block["content_lines"].append(line.rstrip("\n\r"))
-                    current_block["end_line"] = i
             
-            # 保存最后一个块
-            if current_block:
+            # 获取当前行的section信息（应该总是存在，因为我们已经初始化了section_map）
+            section_info = section_map.get(i)
+            if section_info is None:
+                # 如果不存在，使用第一个section（文件开头）
+                section_info = {
+                    "section_title": None,
+                    "section_separator_line": None,
+                    "section_id": 1,  # 文件开头是section_id=1
+                }
+            
+            # 特殊处理：如果当前块是Table类型，且当前行也是表格行（或表格分隔线），继续添加到当前块
+            # 这样可以确保表头、=分隔线和数据行都在同一个Table块中
+            if (current_block and 
+                current_block["blockType"] == "Table" and
+                (line_format == "tabular" or is_table_separator)):
+                # 继续添加到当前表格块
+                current_block["content_lines"].append(line.rstrip("\n\r"))
+                current_block["end_line"] = i
+                continue
+            
+            # 如果格式变化或section变化，创建新块
+            # 特殊处理：如果当前块是Table类型，且当前行也是表格的一部分，忽略section变化
+            should_split = False
+            if current_block is None:
+                should_split = False  # 没有当前块，创建新块
+            elif current_block["blockType"] != self._format_to_block_type(line_format):
+                # 格式变化，需要分割
+                should_split = True
+            elif current_block["section_metadata"]["section_id"] != section_info["section_id"]:
+                # section变化，但如果是Table类型且当前行是表格的一部分，不分割
+                if (current_block["blockType"] == "Table" and 
+                    line_format == "tabular"):
+                    # 表格块内的section变化（可能是表格分隔线导致的），不分割
+                    should_split = False
+                else:
+                    # 其他情况，section变化需要分割
+                    should_split = True
+            else:
+                # 格式和section都相同，不分割
+                should_split = False
+            
+            if current_block is None:
+                # 创建新块（block_id全局唯一，从1开始递增）
+                block_id += 1
+                current_block = {
+                    "blockType": self._format_to_block_type(line_format),
+                    "id": block_id,
+                    "start_line": i,
+                    "end_line": i,
+                    "section_metadata": section_info.copy(),
+                    "content_lines": [line.rstrip("\n\r")],
+                }
+            elif should_split:
+                # 格式变化或section变化，保存当前块，创建新块
+                current_block["end_line"] = i - 1
                 current_block["content"] = "\n".join(current_block["content_lines"])
                 del current_block["content_lines"]
                 blocks.append(current_block)
-            
-            logger.info(f"✓ [分析 Agent] 文件拆分为 {len(blocks)} 个块")
-            
-            return {
-                "blocks": blocks,
-                "total_blocks": len(blocks),
-                "file_path": file_path,
-            }
-            
-        except Exception as e:
-            logger.error(f"❌ [分析 Agent] 块拆分失败: {e}", exc_info=True)
-            raise
+                
+                # 创建新块（block_id全局唯一，继续递增）
+                block_id += 1
+                current_block = {
+                    "blockType": self._format_to_block_type(line_format),
+                    "id": block_id,
+                    "start_line": i,
+                    "end_line": i,
+                    "section_metadata": section_info.copy(),
+                    "content_lines": [line.rstrip("\n\r")],
+                }
+            else:
+                # 格式相同，继续添加到当前块
+                current_block["content_lines"].append(line.rstrip("\n\r"))
+                current_block["end_line"] = i
+        
+        # 保存最后一个块
+        if current_block:
+            current_block["content"] = "\n".join(current_block["content_lines"])
+            del current_block["content_lines"]
+            blocks.append(current_block)
+        
+        return {
+            "blocks": blocks,
+            "total_blocks": len(blocks),
+            "file_path": file_path,
+        }
     
     def _detect_line_format(self, line: str) -> str:
         """
@@ -550,8 +723,19 @@ class AnalyzerAgent:
         """
         stripped = line.strip()
         
-        # 跳过空行和分隔符
-        if not stripped or stripped.startswith(("+", "-", "=", "#")):
+        # 跳过空行
+        if not stripped:
+            return "description"
+        
+        # 检测表格分隔线（=分隔线，包含|字符）
+        # 这种行应该被识别为表格的一部分，而不是description
+        if stripped.startswith(("+", "-", "=")) and '|' in stripped:
+            # 检查是否是表格分隔线（包含=和|）
+            if stripped.count('=') >= len(stripped) * 0.3 and stripped.count('|') >= 2:
+                return "tabular"  # 表格分隔线是表格的一部分
+        
+        # 其他纯分隔符（不包含|）
+        if stripped.startswith(("+", "-", "=", "#")) and '|' not in stripped:
             return "description"
         
         # 检测键值对（优先）

@@ -2,6 +2,7 @@
 键值对格式专用 Agent：专门处理键值对结构的日志文件
 """
 import time
+from pathlib import Path
 from typing import Dict, Any, Optional, List
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.language_models import BaseChatModel
@@ -19,8 +20,27 @@ from ..templates.agents.critic.prompts import (
     CRITIC_AGENT_SYSTEM_PROMPT,
     CRITIC_OPTIMIZATION_PROMPT_TEMPLATE
 )
+from ..templates.agents.kv.critic import KVCritic
 
 logger = get_logger(__name__)
+
+
+def _load_input_guide() -> str:
+    """加载键值对智能体的输入格式指南"""
+    try:
+        # 从templates/agents/kv/input.md加载
+        current_file = Path(__file__).resolve()
+        # 从 agents/kv_agent.py 到 templates/agents/kv/input.md
+        # agents/kv_agent.py -> core/ -> templates/agents/kv/input.md
+        guide_path = current_file.parent.parent.parent / "templates" / "agents" / "kv" / "input.md"
+        if guide_path.exists():
+            return guide_path.read_text(encoding="utf-8")
+        else:
+            logger.warning(f"未找到输入格式指南: {guide_path}")
+            return ""
+    except Exception as e:
+        logger.warning(f"加载输入格式指南失败: {e}")
+        return ""
 
 
 class KVAgent:
@@ -36,6 +56,8 @@ class KVAgent:
         """
         self.llm = llm
         self.memory = memory
+        # 初始化评判器
+        self.critic = KVCritic()
 
     def generate(
         self, 
@@ -99,7 +121,57 @@ class KVAgent:
     
     def _generate_block_based_code(self, blocks: List[Dict[str, Any]], block_type: str) -> str:
         """
-        基于块生成代码（新架构）
+        基于块生成代码（新架构，带评判器循环）
+        
+        Args:
+            blocks: 块列表（用于参考，但只生成一个通用函数）
+            block_type: 块类型
+            
+        Returns:
+            Python 代码字符串
+        """
+        max_iterations = 3
+        threshold_score = 80
+        best_code = None
+        best_score = 0
+        
+        for iteration in range(max_iterations):
+            logger.info(f"🔄 [KV Agent] 代码生成迭代 {iteration + 1}/{max_iterations}")
+            
+            # 生成代码
+            generated_code = self._generate_single_iteration_code(blocks, block_type)
+            
+            # 调用评判器评估（将代码作为result字典传递）
+            evaluation = self.critic.evaluate({"code": generated_code}, blocks=blocks, block_type=block_type)
+            score = evaluation.get("score", 0)
+            suggestions = evaluation.get("suggestions", [])
+            
+            logger.info(f"📊 [KV Agent] 评判器评分: {score}/100")
+            if suggestions:
+                logger.info(f"💡 [KV Agent] 改进建议: {suggestions}")
+            
+            # 记录最佳代码
+            if score > best_score:
+                best_score = score
+                best_code = generated_code
+            
+            # 如果评分达到阈值，停止迭代
+            if score >= threshold_score:
+                logger.info(f"✓ [KV Agent] 评分达到阈值 ({threshold_score})，停止迭代")
+                return best_code or generated_code
+            
+            # 如果还有迭代次数，根据建议调整代码（目前占位实现）
+            if iteration < max_iterations - 1:
+                logger.info(f"⚠️ [KV Agent] 评分未达阈值，将根据建议调整后重新生成")
+                # TODO: 根据suggestions调整代码生成逻辑
+        
+        # 达到最大迭代次数，返回最佳代码
+        logger.info(f"⚠️ [KV Agent] 达到最大迭代次数 ({max_iterations})，返回最佳代码 (评分: {best_score})")
+        return best_code if best_code else (generated_code if 'generated_code' in locals() else "")
+    
+    def _generate_single_iteration_code(self, blocks: List[Dict[str, Any]], block_type: str) -> str:
+        """
+        生成单次迭代的代码（内部方法）
         
         Args:
             blocks: 块列表
@@ -108,17 +180,11 @@ class KVAgent:
         Returns:
             Python 代码字符串
         """
-        # 生成处理这些块的函数
-        block_functions = []
-        for block in blocks:
-            block_id = block.get("id")
-            start_line = block.get("start_line")
-            end_line = block.get("end_line")
-            
-            func_name = f"process_{block_type.lower()}_block_{block_id}"
-            func_code = f'''def {func_name}(lines: List[str], start_line: int, end_line: int) -> Dict[str, Any]:
+        # 生成一个通用的处理函数（每个类型一个函数，多次调用）
+        func_name = f"process_{block_type.lower()}_block"
+        func_code = f'''def {func_name}(lines: List[str], start_line: int, end_line: int) -> Dict[str, Any]:
     """
-    处理 KeyValues 块 {block_id}
+    处理 KeyValues 块（通用函数，可处理任意KeyValues块）
     
     Args:
         lines: 文件所有行
@@ -161,22 +227,28 @@ class KVAgent:
     
     return result
 '''
-            block_functions.append(func_code)
-        
-        # 生成完整脚本
+        # 生成完整脚本（只有一个通用函数）
         code = f'''"""
 KeyValues 块处理脚本
-自动生成：处理 {len(blocks)} 个 KeyValues 块
+自动生成：通用KeyValues块处理函数（可处理任意KeyValues块）
 """
 from typing import Dict, Any, List
 
-{chr(10).join(block_functions)}
+{func_code}
 '''
         return code
 
     def _llm_optimize_kv_code(self, base_code: str, analysis_result: Dict[str, Any]) -> str:
         """使用 LLM 优化键值对格式代码"""
-        system_prompt = KV_AGENT_SYSTEM_PROMPT
+        # 加载输入格式指南
+        input_guide = _load_input_guide()
+        
+        system_prompt = f"""{KV_AGENT_SYSTEM_PROMPT}
+
+## 输入格式规范
+
+{input_guide}
+"""
 
         # 提取键值对相关信息
         file_analysis = analysis_result["file_analysis"]

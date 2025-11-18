@@ -166,7 +166,6 @@ def initialize_components(
 ) -> Tuple[
     BaseChatModel,
     ConversationLogger,
-    str,
     Optional[ConversationMemory],
     AnalyzerAgent,
     TabularAgent,
@@ -196,10 +195,8 @@ def initialize_components(
         logger.error(f"LLM 初始化失败: {e}", exc_info=True)
         sys.exit(1)
     
-    # 初始化对话记录器
+    # 初始化对话记录器（路径将在创建运行目录后设置）
     conversation_logger = ConversationLogger()
-    log_file_path = get_log_file_path(input_file)
-    logger.info(f"对话记录日志将保存到: {log_file_path}")
     
     # 为每个Agent创建带日志记录的LLM包装器
     analyzer_llm = LoggingLLMWrapper(base_llm, conversation_logger, "AnalyzerAgent")
@@ -225,7 +222,6 @@ def initialize_components(
     return (
         base_llm,
         conversation_logger,
-        log_file_path,
         memory,
         analyzer,
         tabular_agent,
@@ -269,7 +265,6 @@ def execute_workflow(
 def handle_results(
     final_state: AgentState,
     conversation_logger: ConversationLogger,
-    log_file_path: str,
     memory: Optional[ConversationMemory],
     fast_mode: bool,
     verbose: bool,
@@ -281,12 +276,13 @@ def handle_results(
     Args:
         final_state: 最终状态
         conversation_logger: 对话记录器
-        log_file_path: 日志文件路径
         memory: 记忆系统（可选）
         fast_mode: 是否快速模式
         verbose: 是否详细输出
         logger: logger实例
     """
+    from pathlib import Path
+    
     # 保存记忆
     if memory:
         try:
@@ -295,11 +291,13 @@ def handle_results(
         except Exception as e:
             logger.warning(f"保存记忆系统失败: {e}")
     
-    # 保存对话记录
-    if conversation_logger.conversations:
+    # 保存对话记录到log目录
+    log_dir = final_state.get("log_dir", "")
+    if log_dir and conversation_logger.conversations:
         try:
-            conversation_logger.save(log_file_path)
-            logger.info(f"已保存 {len(conversation_logger.conversations)} 条对话记录到 {log_file_path}")
+            conversation_log_path = Path(log_dir) / "conversations.json"
+            conversation_logger.save(str(conversation_log_path))
+            logger.info(f"已保存 {len(conversation_logger.conversations)} 条对话记录到 {conversation_log_path}")
         except Exception as e:
             logger.error(f"保存对话记录失败: {e}", exc_info=True)
     
@@ -364,7 +362,6 @@ def main():
     (
         base_llm,
         conversation_logger,
-        log_file_path,
         memory,
         analyzer,
         tabular_agent,
@@ -385,12 +382,48 @@ def main():
         fast_mode=args.fast
     )
     
+    # 创建运行目录（每次运行创建唯一文件夹）
+    from datetime import datetime
+    from pathlib import Path
+    from .core.utils.path_utils import get_project_root
+    
+    project_root = get_project_root()
+    
+    # 创建tmp目录（用于保存生成的代码）
+    tmp_base_dir = project_root / "converters" / "tmp"
+    tmp_base_dir.mkdir(parents=True, exist_ok=True)
+    
+    # 创建log目录（用于保存agent输入输出JSON）
+    log_base_dir = project_root / "log"
+    log_base_dir.mkdir(parents=True, exist_ok=True)
+    
+    # 创建运行目录：使用timestamp和文件名
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    input_filename = Path(args.input).stem
+    run_id = f"run_{timestamp}_{input_filename}"
+    
+    tmp_dir = tmp_base_dir / run_id
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    
+    log_dir = log_base_dir / run_id
+    log_dir.mkdir(parents=True, exist_ok=True)
+    
+    logger.info(f"📁 [运行目录] 创建tmp目录: {tmp_dir}")
+    logger.info(f"📁 [运行目录] 创建log目录: {log_dir}")
+    
+    # 设置对话记录保存路径（保存到log目录）
+    conversation_log_file = log_dir / "conversations.json"
+    logger.info(f"📝 [对话记录] 对话记录将保存到: {conversation_log_file}")
+    
     # 初始化状态（新架构：块拆分）
     initial_state = AgentState(
         file_path=args.input,
         output_path=output_path,
+        tmp_dir=str(tmp_dir),  # 临时代码目录路径
+        log_dir=str(log_dir),  # 日志目录路径
         analysis_result={},
         blocks=[],  # 块列表
+        blocks_json_path="",  # blocks JSON文件路径（在split_blocks_node中设置）
         grouped_blocks={},  # 按类型分组的块
         generated_scripts={},  # 生成的脚本路径
         merged_code="",  # 合并后的脚本
@@ -412,7 +445,6 @@ def main():
         handle_results(
             final_state,
             conversation_logger,
-            log_file_path,
             memory,
             args.fast,
             args.verbose,
