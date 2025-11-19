@@ -1,0 +1,6 @@
+{
+  "block_type": "Table",
+  "script_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_161800_FQCJFS_JifdDiend_34256383_473292/table_script.py",
+  "code_length": 5414,
+  "code_preview": "from typing import Dict, Any, List, Tuple\nimport re\n\ndef process_table_block(content: str) -> Dict[str, Any] | None:\n    def _parse_horizontal_lines(lines: List[str]) -> List[Tuple[int, int]]:\n        \"\"\"解析分隔线，返回每列的起止索引\"\"\"\n        column_spans = []\n        for line in lines:\n            if line.startswith('+') and ('-' in line or '=' in line):\n                spans = []\n                start = None\n                for i, char in enumerate(line):\n                    if char == '+':\n              "
+}

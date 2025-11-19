@@ -248,40 +248,41 @@ class TabularAgent:
         return "\n\n".join(formatted)
 
     def _llm_generate_initial_code(self, samples: List[str], block_type: str) -> str:
-        """让 LLM 根据真实样本生成初版代码"""
+        """让 LLM 根据真实样本生成初版代码（强制使用列宽切分逻辑）"""
         input_guide = _load_input_guide()
         output_example = _load_output_example()
         sample_text = self._build_sample_section(samples)
 
         system_prompt = (
-            "你是一个资深的 Python 数据解析工程师，擅长处理 ASCII 表格。\n"
-            "必须根据提供的样本编写解析函数，严格遵守表格结构规则，"
-            "优先使用确定性的结构特征（+/-/|/=` 的组合），禁止使用列名占位符。\n"
+            "你是一个资深的 Python 数据解析工程师，专门处理复杂的 ASCII 网格表（Grid Tables）。\n"
+            "你的任务是编写一个健壮的解析函数。由于表格单元格可能包含换行、特殊字符，且行首可能没有竖线，"
+            "**严禁使用简单的 `split('|')`**，必须采用 **基于分隔线的列宽切分（Fixed-Width Slicing）** 策略。\n\n"
+            "**核心算法要求**：\n"
+            "1. **定位分隔线**：在表格内容中找到定义列宽的结构行（通常由 `+`, `-`, `=` 构成，如 `+---+---+`）。\n"
+            "2. **计算列索引**：解析该行，记录每一列在字符串中的 `start_index` 和 `end_index`。\n"
+            "3. **切分数据行**：对于每一行数据文本，不要 split，而是根据计算出的索引范围直接切片（slice）提取内容。\n"
+            "4. **逻辑行合并**：如果一个单元格的内容被换行符截断（跨越多行），必须将其合并。通常两个水平分隔线之间的所有文本行属于同一个逻辑行。\n"
             "输入指南如下：\n"
             f"{input_guide}\n"
         )
 
         if output_example:
-            system_prompt += (
-                "\n请产出与以下 JSON 结构一致的结果：\n"
-                f"{output_example}\n"
-                "标题可以为空，但 headers 不能为空，且不能全为数字。"
-            )
+            system_prompt += f"\n\n最终输出 JSON 需符合：\n{output_example}"
 
         user_prompt = (
             "请编写一个 Python 函数 `process_table_block(content: str) -> Dict[str, Any] | None`。\n"
-            "content 为 AnalyzerAgent 输出的 `content` 字段，包含一个完整的表格块。\n"
-            "要求：\n"
-            "1. 表格顶部和底部由 `+---+` 包裹，内部行用 `|` 列分隔。\n"
-            "2. 表头与数据之间存在 `+===+`（或含 `=` 的分隔线），分隔线之前均为表头，之后为数据。\n"
-            "3. 需要支持多行表头，使用 `/` 连接多层标题。\n"
-            "4. headers 不能是纯数字；若无法识别表头，返回 None（跳过此块）。\n"
-            "5. rows 仅保留前 10 行数据，但要保证列齐全，缺失填空字符串。\n"
-            "6. 函数只依赖 `content`，禁止重新读取磁盘。\n"
-            "7. 必须包含必要的 `import`，代码可独立运行。\n\n"
-            "### 真实样本\n"
+            "content 是表格块的原始字符串。\n\n"
+            "### 待处理的真实样本\n"
             f"{sample_text}\n\n"
-            "请输出完整的 Python 代码。"
+            "### 代码编写规范\n"
+            "1. **自包含性**：如果需要辅助函数（如解析分隔线的函数），请将其定义在 `process_table_block` 函数内部，或者使用 `_helper` 命名风格，防止全局命名冲突。\n"
+            "2. **表头识别**：观察样本，通常双线 `+===+` 上方是表头。多行表头需合并。\n"
+            "3. **容错处理**：如果某行数据为空或不仅包含空格，应跳过；如果数据行切片后为空，需填补默认值。\n"
+            "4. **返回格式**：\n"
+            "   - `blockType`: \"Table\"\n"
+            "   - `headers`: [STRING, ...]\n"
+            "   - `rows`: [{COL_NAME: VALUE, ...}, ...]\n"
+            "5. 仅输出 Python 代码，包含必要的 import（如 `re`）。\n"
         )
 
         messages = [
@@ -295,23 +296,28 @@ class TabularAgent:
         return clean_code_response(str(response.content))
 
     def _llm_fix_code(self, previous_code: str, feedback: str, samples: List[str]) -> str:
-        """根据 Critic 反馈修正代码"""
+        """根据 Critic 反馈修正代码（强调列宽切分和多行处理）"""
         sample_text = self._build_sample_section(samples)
-        feedback_text = feedback or "需要提升表头识别和数据行映射的准确性。"
+        feedback_text = feedback or "解析结果严重缺失，请检查是否因为使用了 split 而非列宽切片导致换行数据丢失。"
 
         user_prompt = (
-            "请基于以下代码和样本进行修正，确保遵守表格结构规则，解决反馈中的问题。\n"
+            "之前的代码在解析复杂网格表时失败了（通常是因为 `split` 无法处理单元格换行或无边框的情况）。\n"
+            "请重写代码，严格遵循 **'解析分隔线确定列宽 -> 按索引切片提取数据 -> 合并跨行内容'** 的流程。\n\n"
             "### 真实样本\n"
             f"{sample_text}\n\n"
-            "### 现有代码\n"
+            "### 之前的代码\n"
             f"```python\n{previous_code}\n```\n\n"
-            "### Critic 反馈\n"
+            "### 必须修复的问题\n"
             f"{feedback_text}\n\n"
-            "请输出修正后的完整 Python 代码。"
+            "### 修正要求\n"
+            "1. 必须通过正则找到 `+---+` 或 `+===+` 这样的行来计算列的物理边界（span）。\n"
+            "2. 读取数据行时，利用这些边界进行 `line[start:end]` 切片。\n"
+            "3. 如果两个分隔线之间有多行文本，它们属于同一行数据（Multi-line Cell），请务必将它们合并（例如用空格或换行符连接）。\n"
+            "请输出完整的、修正后的 Python 代码。"
         )
 
         messages = [
-            SystemMessage(content="你是一个严格遵循结构规则的 Python 代码修正专家。"),
+            SystemMessage(content="你是一个擅长修复复杂文本解析问题的 Python 专家。"),
             HumanMessage(content=user_prompt),
         ]
         start_time = time.time()

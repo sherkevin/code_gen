@@ -1,0 +1,6 @@
+{
+  "block_type": "Table",
+  "script_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_155144_FQCJFS_JifdDiend_34256383_473292/table_script.py",
+  "code_length": 4507,
+  "code_preview": "from typing import Dict, List, Any\nimport re\n\ndef process_table_block(content: str) -> Dict[str, Any] | None:\n    \"\"\"\n    解析 ASCII 表格内容并返回标准化的 JSON 格式。\n    \n    参数:\n        content (str): 包含表格内容的字符串。\n        \n    返回:\n        Dict[str, Any]: 解析后的表格数据，或 None（如果无法解析）。\n    \"\"\"\n    # 清理输入内容\n    lines = [line.rstrip() for line in content.splitlines() if line.strip()]\n    if not lines:\n        return None\n\n    # 辅助函数：提取列分割索引\n    def extract_column_indices(line: str) -> List[int]:\n        \"\"\"根据 +---+---"
+}
