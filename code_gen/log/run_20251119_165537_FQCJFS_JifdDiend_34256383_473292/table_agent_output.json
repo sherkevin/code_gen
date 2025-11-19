@@ -1,0 +1,6 @@
+{
+  "block_type": "Table",
+  "script_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_165537_FQCJFS_JifdDiend_34256383_473292/table_script.py",
+  "code_length": 3292,
+  "code_preview": "from typing import Dict, List, Any\nimport re\nimport json\n\ndef process_table_block(content: str) -> Dict[str, Any] | None:\n    def parse_separator_line(line: str) -> List[int]:\n        \"\"\"解析分隔线，提取列的起始和结束索引\"\"\"\n        indices = []\n        start = None\n        for i, char in enumerate(line):\n            if char == '+':\n                if start is not None:\n                    indices.append((start, i))\n                start = i + 1\n        return indices\n\n    def extract_logical_rows(lines: List[st"
+}

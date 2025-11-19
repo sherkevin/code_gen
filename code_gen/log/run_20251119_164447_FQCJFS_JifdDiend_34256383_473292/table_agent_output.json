@@ -1,0 +1,6 @@
+{
+  "block_type": "Table",
+  "script_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_164447_FQCJFS_JifdDiend_34256383_473292/table_script.py",
+  "code_length": 3186,
+  "code_preview": "from typing import Dict, List, Any\nimport re\nimport json\n\ndef process_table_block(content: str) -> Dict[str, Any] | None:\n    def _find_separators(lines: List[str]) -> List[int]:\n        \"\"\"Find separator lines and extract column boundaries.\"\"\"\n        for line in lines:\n            if re.match(r'^\\s*\\+[=-]+\\+', line):  # Match lines like '+---+---+' or '+===+===+'\n                # Extract column boundaries based on '+' positions\n                indices = [i for i, char in enumerate(line) if ch"
+}

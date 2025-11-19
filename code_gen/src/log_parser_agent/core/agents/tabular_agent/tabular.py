@@ -253,55 +253,55 @@ class TabularAgent:
         output_example = _load_output_example()
         sample_text = self._build_sample_section(samples)
 
+        # 核心修改：System Prompt 强制定义解析策略
         system_prompt = (
             "你是一个资深的 Python 数据解析工程师，专门处理复杂的 ASCII 网格表（Grid Tables）。\n"
-            "你的任务是编写一个健壮的解析函数。由于表格单元格可能包含换行、特殊字符，且行首可能没有竖线，"
-            "**严禁使用简单的 `split('|')`**，必须采用 **基于分隔线的列宽切分（Fixed-Width Slicing）** 策略。\n\n"
+            "你的任务是编写一个健壮的解析函数。由于表格单元格可能包含换行、特殊字符（如 []），且行首可能没有竖线，"
+            "**严禁使用简单的 `split('|')` 来分割数据行**。必须采用 **基于分隔线的列宽切分（Fixed-Width Slicing）** 策略。\n\n"
             "**核心算法要求**：\n"
             "1. **定位分隔线**：在表格内容中找到定义列宽的结构行（通常由 `+`, `-`, `=` 构成，如 `+---+---+`）。\n"
             "2. **计算列索引**：解析该行，记录每一列在字符串中的 `start_index` 和 `end_index`。\n"
             "3. **切分数据行**：对于每一行数据文本，不要 split，而是根据计算出的索引范围直接切片（slice）提取内容。\n"
-            "4. **逻辑行合并**：如果一个单元格的内容被换行符截断（跨越多行），必须将其合并。通常两个水平分隔线之间的所有文本行属于同一个逻辑行。\n"
-            "输入指南如下：\n"
-            f"{input_guide}\n"
+            "4. **逻辑行合并**：如果一个单元格的内容被换行符截断（跨越多行），必须将其合并。通常两个水平分隔线（`+---+`）之间的所有文本行属于同一个逻辑行（Logical Row）。"
+        )
+
+        user_prompt = (
+            "请编写一个 Python 函数 `process_table_block(content: str) -> Dict[str, Any] | None`。\n"
+            "content 是表格块的原始字符串。\n\n"
+            "### 待处理的真实样本（请仔细观察换行和列对齐）\n"
+            f"{sample_text}\n\n"
+            "### 代码编写规范\n"
+            "1. **自包含性**：如果需要辅助函数（如解析分隔线的函数），请将其定义在 `process_table_block` 函数内部，防止全局命名冲突。\n"
+            "2. **表头识别**：观察样本，通常双线 `+===+` 上方是表头。多行表头需合并（用 `/` 连接）。\n"
+            "3. **容错处理**：如果某行数据为空或不仅包含空格，应跳过；如果数据行切片后为空，需填补默认值。\n"
+            "4. **语法检查**：请仔细检查正则表达式字符串的引号是否闭合（例如避免 `r'^pattern'` 这种单引号未闭合错误）。\n"
+            "5. **返回格式**：必须严格符合以下结构：\n"
+            "   - `blockType`: \"Table\"\n"
+            "   - `headers`: [STRING, ...]\n"
+            "   - `rows`: [{COL_NAME: VALUE, ...}, ...]\n"
+            "6. 仅输出 Python 代码，包含必要的 import（如 `re`）。\n"
         )
 
         if output_example:
             system_prompt += f"\n\n最终输出 JSON 需符合：\n{output_example}"
 
-        user_prompt = (
-            "请编写一个 Python 函数 `process_table_block(content: str) -> Dict[str, Any] | None`。\n"
-            "content 是表格块的原始字符串。\n\n"
-            "### 待处理的真实样本\n"
-            f"{sample_text}\n\n"
-            "### 代码编写规范\n"
-            "1. **自包含性**：如果需要辅助函数（如解析分隔线的函数），请将其定义在 `process_table_block` 函数内部，或者使用 `_helper` 命名风格，防止全局命名冲突。\n"
-            "2. **表头识别**：观察样本，通常双线 `+===+` 上方是表头。多行表头需合并。\n"
-            "3. **容错处理**：如果某行数据为空或不仅包含空格，应跳过；如果数据行切片后为空，需填补默认值。\n"
-            "4. **返回格式**：\n"
-            "   - `blockType`: \"Table\"\n"
-            "   - `headers`: [STRING, ...]\n"
-            "   - `rows`: [{COL_NAME: VALUE, ...}, ...]\n"
-            "5. 仅输出 Python 代码，包含必要的 import（如 `re`）。\n"
-        )
-
         messages = [
             SystemMessage(content=system_prompt),
             HumanMessage(content=user_prompt),
         ]
+        
         start_time = time.time()
         response = self.llm.invoke(messages)
-        elapsed_time = time.time() - start_time
-        logger.debug(f"⏱️  [表格 Agent] 初次生成耗时: {elapsed_time:.2f}秒")
+        logger.debug(f"⏱️  [表格 Agent] 初次生成耗时: {time.time() - start_time:.2f}秒")
         return clean_code_response(str(response.content))
 
     def _llm_fix_code(self, previous_code: str, feedback: str, samples: List[str]) -> str:
-        """根据 Critic 反馈修正代码（强调列宽切分和多行处理）"""
+        """根据 Critic 反馈修正代码"""
         sample_text = self._build_sample_section(samples)
-        feedback_text = feedback or "解析结果严重缺失，请检查是否因为使用了 split 而非列宽切片导致换行数据丢失。"
+        feedback_text = feedback or "解析结果严重缺失或存在语法错误，请检查是否因为使用了 split 而非列宽切片。"
 
         user_prompt = (
-            "之前的代码在解析复杂网格表时失败了（通常是因为 `split` 无法处理单元格换行或无边框的情况）。\n"
+            "之前的代码在解析复杂网格表时失败了（通常是因为 `split` 无法处理单元格换行，或者生成的正则存在语法错误）。\n"
             "请重写代码，严格遵循 **'解析分隔线确定列宽 -> 按索引切片提取数据 -> 合并跨行内容'** 的流程。\n\n"
             "### 真实样本\n"
             f"{sample_text}\n\n"
@@ -310,9 +310,10 @@ class TabularAgent:
             "### 必须修复的问题\n"
             f"{feedback_text}\n\n"
             "### 修正要求\n"
-            "1. 必须通过正则找到 `+---+` 或 `+===+` 这样的行来计算列的物理边界（span）。\n"
-            "2. 读取数据行时，利用这些边界进行 `line[start:end]` 切片。\n"
-            "3. 如果两个分隔线之间有多行文本，它们属于同一行数据（Multi-line Cell），请务必将它们合并（例如用空格或换行符连接）。\n"
+            "1. **检查语法错误**：确保所有正则表达式字符串正确闭合（例如 `r\"pattern\"`）。\n"
+            "2. **列宽切分**：必须通过正则找到 `+---+` 或 `+===+` 这样的行来计算列的物理边界（span）。\n"
+            "3. **数据提取**：读取数据行时，利用这些边界进行 `line[start:end]` 切片。\n"
+            "4. **多行合并**：如果两个分隔线之间有多行文本，它们属于同一行数据（Multi-line Cell），请务必将它们合并。\n"
             "请输出完整的、修正后的 Python 代码。"
         )
 
@@ -320,10 +321,10 @@ class TabularAgent:
             SystemMessage(content="你是一个擅长修复复杂文本解析问题的 Python 专家。"),
             HumanMessage(content=user_prompt),
         ]
+        
         start_time = time.time()
         response = self.llm.invoke(messages)
-        elapsed_time = time.time() - start_time
-        logger.debug(f"⏱️  [表格 Agent] 代码修正耗时: {elapsed_time:.2f}秒")
+        logger.debug(f"⏱️  [表格 Agent] 代码修正耗时: {time.time() - start_time:.2f}秒")
         return clean_code_response(str(response.content))
 
     def _llm_optimize_tabular_code(self, base_code: str, analysis_result: Dict[str, Any]) -> str:
