@@ -371,7 +371,8 @@ def generate_node(tabular_agent: TabularAgent, kv_agent: KVAgent, description_ag
                 generated_code = agent.generate(
                     analysis_result,
                     blocks=blocks,
-                    block_type=block_type
+                    block_type=block_type,
+                    file_path=file_path
                 )
                 
                 # 保存脚本到tmp目录

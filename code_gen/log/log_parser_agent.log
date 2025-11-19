@@ -1877,3 +1877,147 @@ For troubleshooting, visit: https://docs.langchain.com/oss/python/langgraph/erro
 2025-11-19 15:10:00 - log_parser_agent - INFO - cli.py:300 - 已保存 1 条对话记录到 /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_150932_FQCJFS_JifdDiend_34256383_473292/conversations.json
 2025-11-19 15:10:00 - log_parser_agent - INFO - cli.py:309 - 代码生成成功（快速模式）: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQCJFS_JifdDiend_34256383_473292/FQCJFS_JifdDiend_34256383_473292_converter_v5.py
 2025-11-19 15:10:00 - log_parser_agent - INFO - cli.py:311 - 注意: 快速模式跳过了验证阶段，建议手动检查生成的代码
+2025-11-19 15:40:45 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQCJFS_JifdDiend_34256383_473292/FQCJFS_JifdDiend_34256383_473292_converter_v6.py
+2025-11-19 15:40:45 - log_parser_agent - INFO - cli.py:193 - LLM 初始化成功
+2025-11-19 15:40:45 - src.log_parser_agent.workflow - INFO - workflow.py:87 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-19 15:40:45 - log_parser_agent - INFO - cli.py:411 - 📁 [运行目录] 创建tmp目录: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292
+2025-11-19 15:40:45 - log_parser_agent - INFO - cli.py:412 - 📁 [运行目录] 创建log目录: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292
+2025-11-19 15:40:45 - log_parser_agent - INFO - cli.py:416 - 📝 [对话记录] 对话记录将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292/conversations.json
+2025-11-19 15:40:45 - log_parser_agent - INFO - cli.py:250 - 开始执行日志解析代码生成工作流
+2025-11-19 15:40:45 - src.log_parser_agent.workflow - INFO - workflow.py:113 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-19 15:40:45 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:102 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 0.68)
+2025-11-19 15:41:48 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:339 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 0.53)
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:137 - ✓ [分析 Agent] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292/analyze_input.json
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:138 - ✓ [分析 Agent] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292/analyze_output.json
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:151 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:152 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 0.53)
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:170 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-19 15:41:48 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:428 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQCJFS_JifdDiend_34256383_473292.rpt
+2025-11-19 15:41:48 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:516 - 🔄 [分析 Agent] 块拆分迭代 1/3
+2025-11-19 15:41:48 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:526 - 📊 [分析 Agent] 评判器评分: 80/100
+2025-11-19 15:41:48 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:537 - ✓ [分析 Agent] 评分达到阈值 (80)，停止迭代
+2025-11-19 15:41:48 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:1159 - 🔧 [分析 Agent] 开始生成split_block函数...
+2025-11-19 15:41:48 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:1476 - ✓ [分析 Agent] split_block函数生成完成，代码长度: 10710 字符
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:200 - ✓ [块拆分] split_block函数已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292/split_block_script.py (代码长度: 10710 字符)
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:226 - ✓ [块拆分] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292/split_blocks_input.json
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:227 - ✓ [块拆分] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292/split_blocks_output.json
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:228 - ✓ [块拆分] blocks JSON已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292/blocks.json
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:237 - ✓ [块拆分] 文件拆分为 10 个块
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:253 - 📦 [块分组] 开始按类型分组块...
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:284 - ✓ [块分组] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292/group_blocks_input.json
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:285 - ✓ [块分组] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154045_FQCJFS_JifdDiend_34256383_473292/group_blocks_output.json
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:293 - ✓ [块分组] 块分组完成: KeyValues(4), DescriptiveText(2), Table(4)
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - INFO - workflow.py:350 - 🔑 [KV Agent] 开始为 4 个 KeyValues 块生成脚本...
+2025-11-19 15:41:48 - src.log_parser_agent.workflow - ERROR - workflow.py:404 - ✗ [KV Agent] 生成脚本失败: KVAgent.generate() got an unexpected keyword argument 'file_path'
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 371, in node
+    generated_code = agent.generate(
+TypeError: KVAgent.generate() got an unexpected keyword argument 'file_path'
+2025-11-19 15:41:48 - log_parser_agent - ERROR - cli.py:261 - 工作流执行失败: KVAgent.generate() got an unexpected keyword argument 'file_path'
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 257, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 371, in node
+    generated_code = agent.generate(
+TypeError: KVAgent.generate() got an unexpected keyword argument 'file_path'
+2025-11-19 15:41:48 - log_parser_agent - ERROR - cli.py:455 - 工作流执行失败: KVAgent.generate() got an unexpected keyword argument 'file_path'
+Traceback (most recent call last):
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 442, in main
+    final_state = execute_workflow(workflow, initial_state, logger)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/cli.py", line 257, in execute_workflow
+    final_state = workflow.invoke(initial_state, config=config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 3094, in invoke
+    for chunk in self.stream(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/main.py", line 2679, in stream
+    for _ in runner.tick(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/shervin/.local/lib/python3.10/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/src/log_parser_agent/workflow.py", line 371, in node
+    generated_code = agent.generate(
+TypeError: KVAgent.generate() got an unexpected keyword argument 'file_path'
+2025-11-19 15:43:32 - log_parser_agent - INFO - cli.py:155 - 输出路径自动设置为: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQCJFS_JifdDiend_34256383_473292/FQCJFS_JifdDiend_34256383_473292_converter_v6.py
+2025-11-19 15:43:32 - log_parser_agent - INFO - cli.py:193 - LLM 初始化成功
+2025-11-19 15:43:32 - src.log_parser_agent.workflow - INFO - workflow.py:87 - ⚡ [工作流] 快速模式：跳过验证阶段
+2025-11-19 15:43:32 - log_parser_agent - INFO - cli.py:411 - 📁 [运行目录] 创建tmp目录: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292
+2025-11-19 15:43:32 - log_parser_agent - INFO - cli.py:412 - 📁 [运行目录] 创建log目录: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292
+2025-11-19 15:43:32 - log_parser_agent - INFO - cli.py:416 - 📝 [对话记录] 对话记录将保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/conversations.json
+2025-11-19 15:43:32 - log_parser_agent - INFO - cli.py:250 - 开始执行日志解析代码生成工作流
+2025-11-19 15:43:32 - src.log_parser_agent.workflow - INFO - workflow.py:113 - 🔍 [分析 Agent] 开始分析日志文件并确定路由...
+2025-11-19 15:43:32 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:102 - ✓ [分析 Agent] 工具检测格式: tabular (置信度: 0.68)
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:339 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 0.53)
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:137 - ✓ [分析 Agent] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/analyze_input.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:138 - ✓ [分析 Agent] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/analyze_output.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:151 - ✓ [分析 Agent] 分析完成: tabular
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:152 - ✓ [分析 Agent] 路由决策: tabular -> tabular_agent (置信度: 0.53)
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:170 - 🔪 [块拆分] 开始拆分文件为格式块...
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:428 - 🔍 [分析 Agent] 开始拆分文件为块: data/desensitized/FQCJFS_JifdDiend_34256383_473292.rpt
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:516 - 🔄 [分析 Agent] 块拆分迭代 1/3
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:526 - 📊 [分析 Agent] 评判器评分: 80/100
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:537 - ✓ [分析 Agent] 评分达到阈值 (80)，停止迭代
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:1159 - 🔧 [分析 Agent] 开始生成split_block函数...
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.analyzer_agent.analyzer - INFO - analyzer.py:1476 - ✓ [分析 Agent] split_block函数生成完成，代码长度: 10710 字符
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:200 - ✓ [块拆分] split_block函数已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/split_block_script.py (代码长度: 10710 字符)
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:226 - ✓ [块拆分] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/split_blocks_input.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:227 - ✓ [块拆分] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/split_blocks_output.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:228 - ✓ [块拆分] blocks JSON已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/blocks.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:237 - ✓ [块拆分] 文件拆分为 10 个块
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:253 - 📦 [块分组] 开始按类型分组块...
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:284 - ✓ [块分组] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/group_blocks_input.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:285 - ✓ [块分组] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/group_blocks_output.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:293 - ✓ [块分组] 块分组完成: KeyValues(4), DescriptiveText(2), Table(4)
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:350 - 🔑 [KV Agent] 开始为 4 个 KeyValues 块生成脚本...
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.kv_agent.kv - INFO - kv.py:109 - 🔑 [KV Agent] 开始为 4 个 KeyValues 块生成脚本...
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.kv_agent.kv - INFO - kv.py:156 - 🔄 [KV Agent] 代码生成迭代 1/3
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.kv_agent.kv - INFO - kv.py:166 - 📊 [KV Agent] 评判器评分: 80/100
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.kv_agent.kv - INFO - kv.py:177 - ✓ [KV Agent] 评分达到阈值 (80)，停止迭代
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:399 - ✓ [KV Agent] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/keyvalues_agent_input.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:400 - ✓ [KV Agent] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/keyvalues_agent_output.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:401 - ✓ [KV Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/keyvalues_script.py
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:350 - 📝 [描述 Agent] 开始为 2 个 DescriptiveText 块生成脚本...
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.description_agent.description - INFO - description.py:109 - 📝 [描述 Agent] 开始为 2 个 DescriptiveText 块生成脚本...
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.description_agent.description - INFO - description.py:156 - 🔄 [描述 Agent] 代码生成迭代 1/3
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.description_agent.description - INFO - description.py:166 - 📊 [描述 Agent] 评判器评分: 80/100
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.description_agent.description - INFO - description.py:177 - ✓ [描述 Agent] 评分达到阈值 (80)，停止迭代
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:399 - ✓ [描述 Agent] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/descriptivetext_agent_input.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:400 - ✓ [描述 Agent] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/descriptivetext_agent_output.json
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:401 - ✓ [描述 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/descriptivetext_script.py
+2025-11-19 15:44:07 - src.log_parser_agent.workflow - INFO - workflow.py:350 - 📊 [表格 Agent] 开始为 4 个 Table 块生成脚本...
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.tabular_agent.tabular - INFO - tabular.py:109 - 📊 [表格 Agent] 开始为 4 个 Table 块生成脚本...
+2025-11-19 15:44:07 - src.log_parser_agent.core.agents.tabular_agent.tabular - INFO - tabular.py:209 - 🔄 [表格 Agent] 动态生成迭代 1/3
+2025-11-19 15:45:14 - src.log_parser_agent.core.agents.tabular_agent.tabular - INFO - tabular.py:221 - 📊 [表格 Agent] 评判器评分: 80/100
+2025-11-19 15:45:14 - src.log_parser_agent.core.agents.tabular_agent.tabular - INFO - tabular.py:230 - ✓ [表格 Agent] 评分达到阈值 (80)，停止迭代
+2025-11-19 15:45:14 - src.log_parser_agent.workflow - INFO - workflow.py:399 - ✓ [表格 Agent] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/table_agent_input.json
+2025-11-19 15:45:14 - src.log_parser_agent.workflow - INFO - workflow.py:400 - ✓ [表格 Agent] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/table_agent_output.json
+2025-11-19 15:45:14 - src.log_parser_agent.workflow - INFO - workflow.py:401 - ✓ [表格 Agent] 脚本已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/table_script.py
+2025-11-19 15:45:14 - src.log_parser_agent.workflow - INFO - workflow.py:417 - ✓ [生成] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/generate_input.json
+2025-11-19 15:45:14 - src.log_parser_agent.workflow - INFO - workflow.py:418 - ✓ [生成] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/generate_output.json
+2025-11-19 15:45:14 - src.log_parser_agent.workflow - INFO - workflow.py:426 - ✓ [生成] 所有脚本生成完成，共 3 个
+2025-11-19 15:45:14 - src.log_parser_agent.workflow - INFO - workflow.py:440 - 🔗 [脚本合并] 开始合并脚本...
+2025-11-19 15:45:14 - src.log_parser_agent.workflow - INFO - workflow.py:489 - ✓ [脚本合并] 输入已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/merge_input.json
+2025-11-19 15:45:15 - src.log_parser_agent.workflow - INFO - workflow.py:490 - ✓ [脚本合并] 输出已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/merge_output.json
+2025-11-19 15:45:15 - src.log_parser_agent.workflow - INFO - workflow.py:491 - ✓ [脚本合并] 合并后的代码已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/merged_converter.py
+2025-11-19 15:45:15 - src.log_parser_agent.workflow - INFO - workflow.py:500 - ✓ [脚本合并] 脚本合并完成
+2025-11-19 15:45:15 - src.log_parser_agent.workflow - INFO - workflow.py:588 - 📝 [最终化] 保存合并后的代码...
+2025-11-19 15:45:15 - src.log_parser_agent.workflow - INFO - workflow.py:613 - ✓ [最终化] 代码已保存到: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQCJFS_JifdDiend_34256383_473292/FQCJFS_JifdDiend_34256383_473292_converter_v6.py
+2025-11-19 15:45:15 - log_parser_agent - INFO - cli.py:258 - 工作流执行完成
+2025-11-19 15:45:15 - log_parser_agent - INFO - cli.py:300 - 已保存 2 条对话记录到 /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/conversations.json
+2025-11-19 15:45:15 - log_parser_agent - INFO - cli.py:309 - 代码生成成功（快速模式）: /mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/by_name/FQCJFS_JifdDiend_34256383_473292/FQCJFS_JifdDiend_34256383_473292_converter_v6.py
+2025-11-19 15:45:15 - log_parser_agent - INFO - cli.py:311 - 注意: 快速模式跳过了验证阶段，建议手动检查生成的代码

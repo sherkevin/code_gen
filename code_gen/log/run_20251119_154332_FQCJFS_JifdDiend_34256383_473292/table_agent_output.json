@@ -1,0 +1,6 @@
+{
+  "block_type": "Table",
+  "script_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/converters/tmp/run_20251119_154332_FQCJFS_JifdDiend_34256383_473292/table_script.py",
+  "code_length": 3968,
+  "code_preview": "from typing import Dict, List, Any\nimport re\n\n\ndef process_table_block(content: str) -> Dict[str, Any] | None:\n    \"\"\"\n    解析 ASCII 表格块，返回标准化的 JSON 结构。\n    \"\"\"\n    # 去除首尾空白行\n    lines = content.strip().splitlines()\n    if not lines:\n        return None\n\n    # 识别表格边界\n    header_rows = []\n    data_rows = []\n    separator_found = False\n    column_widths = []\n\n    for i, line in enumerate(lines):\n        stripped_line = line.strip()\n\n        # 检测分隔线（含 `=` 的行）\n        if re.match(r\"^\\+[-=]+', strippe"
+}

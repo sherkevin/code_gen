@@ -81,7 +81,8 @@ class DescriptionAgent:
         validation_errors: Optional[list] = None,
         previous_code: Optional[str] = None,
         blocks: Optional[List[Dict[str, Any]]] = None,
-        block_type: Optional[str] = None
+        block_type: Optional[str] = None,
+        file_path: Optional[str] = None,
     ) -> str:
         """
         生成专门处理描述性格式的 Python 代码
