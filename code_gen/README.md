@@ -85,10 +85,11 @@ ETL/
 ├── converters/                    # 生成的转换器代码
 │   ├── tmp/                       # 临时生成的代码（每次运行创建唯一文件夹）
 │   │   └── run_{timestamp}_{filename}/
-│   │       ├── table_script.py
-│   │       ├── kv_script.py
-│   │       ├── description_script.py
-│   │       └── merged_converter.py
+│   │       ├── split_block_script.py    # split_block函数脚本（AnalyzerAgent生成）
+│   │       ├── table_script.py          # 表格处理脚本（TabularAgent生成）
+│   │       ├── kv_script.py             # 键值对处理脚本（KVAgent生成）
+│   │       ├── descriptivetext_script.py  # 描述性文本处理脚本（DescriptionAgent生成）
+│   │       └── merged_converter.py      # 合并后的完整转换器脚本
 │   └── by_name/                   # 按文件名组织（最终保存位置）
 │       ├── test_mask/
 │       │   └── test_mask_converter.py
@@ -96,20 +97,26 @@ ETL/
 │           └── test_converter.py
 ├── log/                           # 日志目录（每次运行创建唯一文件夹）
 │   └── run_{timestamp}_{filename}/
-│       ├── analyze_input.json
-│       ├── analyze_output.json
-│       ├── split_blocks_input.json
-│       ├── split_blocks_output.json
-│       ├── blocks.json
-│       ├── table_agent_input.json
-│       ├── table_agent_output.json
-│       ├── kv_agent_input.json
-│       ├── kv_agent_output.json
-│       ├── descriptivetext_agent_input.json
-│       ├── descriptivetext_agent_output.json
-│       ├── merge_output.json
-│       ├── validate_output.json
-│       └── conversations.json
+│       ├── analyze_input.json           # AnalyzerAgent的输入
+│       ├── analyze_output.json          # AnalyzerAgent的输出
+│       ├── split_blocks_input.json      # 块拆分节点的输入
+│       ├── split_blocks_output.json     # 块拆分节点的输出
+│       ├── blocks.json                  # 完整的块拆分结果（AnalyzerCritic的主要输入）
+│       ├── group_blocks_input.json      # 块分组节点的输入
+│       ├── group_blocks_output.json     # 块分组节点的输出
+│       ├── generate_input.json          # 代码生成节点的输入
+│       ├── generate_output.json         # 代码生成节点的总体输出
+│       ├── table_agent_input.json       # TabularAgent的输入（TabularCritic可读取）
+│       ├── table_agent_output.json      # TabularAgent的输出（TabularCritic可读取）
+│       ├── kv_agent_input.json          # KVAgent的输入（KVCritic可读取）
+│       ├── kv_agent_output.json         # KVAgent的输出（KVCritic可读取）
+│       ├── descriptivetext_agent_input.json   # DescriptionAgent的输入（DescriptionCritic可读取）
+│       ├── descriptivetext_agent_output.json  # DescriptionAgent的输出（DescriptionCritic可读取）
+│       ├── merge_input.json             # 脚本合并节点的输入
+│       ├── merge_output.json            # 脚本合并节点的输出
+│       ├── validate_input.json          # 验证节点的输入
+│       ├── validate_output.json         # 验证节点的输出
+│       └── conversations.json           # 所有Agent与LLM的对话记录
 ├── data/                          # 数据目录
 │   ├── input/                     # 原始输入文件（内网敏感数据，不对外）
 │   └── desensitized/              # 脱敏后的文件（用于外网 Agent 处理）
@@ -618,26 +625,48 @@ critic converters/by_name/test_mask/test_mask_converter.py --feedback feedback.m
    - **评估对象**: 块拆分结果
    - **评估时机**: `split_into_blocks`方法中
    - **迭代逻辑**: 最多3次，评分阈值80分
+   - **数据来源**: 
+     - `result`参数包含块拆分结果
+     - `log/run_{timestamp}_{filename}/blocks.json` - 完整的块拆分结果（推荐读取）
+     - `converters/tmp/run_{timestamp}_{filename}/split_block_script.py` - 生成的split_block函数（可选）
 
 2. **TabularCritic**（在TabularAgent中）
    - **评估对象**: 生成的表格处理代码
    - **评估时机**: `_generate_block_based_code`方法中
    - **迭代逻辑**: 最多3次，评分阈值80分
+   - **数据来源**:
+     - `result["code"]` - 生成的代码字符串
+     - `converters/tmp/run_{timestamp}_{filename}/table_script.py` - 完整的表格处理脚本（推荐读取）
+     - `log/run_{timestamp}_{filename}/table_agent_input.json` - Agent的输入
+     - `log/run_{timestamp}_{filename}/table_agent_output.json` - Agent的输出
 
 3. **KVCritic**（在KVAgent中）
    - **评估对象**: 生成的键值对处理代码
    - **评估时机**: `_generate_block_based_code`方法中
    - **迭代逻辑**: 最多3次，评分阈值80分
+   - **数据来源**:
+     - `result["code"]` - 生成的代码字符串
+     - `converters/tmp/run_{timestamp}_{filename}/kv_script.py` - 完整的键值对处理脚本（推荐读取）
+     - `log/run_{timestamp}_{filename}/kv_agent_input.json` - Agent的输入
+     - `log/run_{timestamp}_{filename}/kv_agent_output.json` - Agent的输出
 
 4. **DescriptionCritic**（在DescriptionAgent中）
    - **评估对象**: 生成的描述性文本处理代码
    - **评估时机**: `_generate_block_based_code`方法中
    - **迭代逻辑**: 最多3次，评分阈值80分
+   - **数据来源**:
+     - `result["code"]` - 生成的代码字符串
+     - `converters/tmp/run_{timestamp}_{filename}/descriptivetext_script.py` - 完整的描述性文本处理脚本（推荐读取）
+     - `log/run_{timestamp}_{filename}/descriptivetext_agent_input.json` - Agent的输入
+     - `log/run_{timestamp}_{filename}/descriptivetext_agent_output.json` - Agent的输出
 
 5. **CriticAgent**（全局评判器）
    - **评估对象**: 最终合并后的完整代码
    - **评估时机**: 验证阶段后（可选）
    - **用途**: 整体代码质量评估和反馈
+   - **数据来源**:
+     - `converters/tmp/run_{timestamp}_{filename}/merged_converter.py` - 合并后的完整转换器脚本
+     - `log/run_{timestamp}_{filename}/validate_output.json` - 验证结果
 
 **Critic迭代模式**：
 ```python
@@ -655,8 +684,13 @@ for iteration in range(max_iterations):  # 最多3次
         return result
     
     # 否则根据建议调整后继续迭代
-    # TODO: 根据suggestions调整逻辑
+    # 协作者需要实现根据suggestions调整的逻辑
 ```
+
+**Critic数据获取**：
+- Critic可以通过`kwargs`获取`log_dir`和`tmp_dir`路径（如果工作流传递了这些参数）
+- 从这些路径读取输入输出JSON和中间代码文件
+- 详细说明请参考`docs/critic-collaboration-guide.md`中的"Critic数据获取指南"章节
 
 ### 快速模式（--fast）
 
@@ -671,26 +705,93 @@ for iteration in range(max_iterations):  # 最多3次
 
 系统会自动记录所有Agent与LLM的对话历史，保存到`log/`目录。
 
-### 日志文件命名规则
+## 运行时文件结构
 
-每次运行会创建一个唯一的日志目录：`log/run_{timestamp}_{filename}/`
+每次运行系统时，会创建两个唯一的目录来保存中间结果：
+
+### 目录命名规则
+
+**运行ID格式**: `run_{timestamp}_{filename}`
 
 例如：
 - 输入文件：`data/desensitized/test_mask.rpt`
+- 运行ID：`run_20250118_135344_test_mask`
+- 中间代码目录：`converters/tmp/run_20250118_135344_test_mask/`
 - 日志目录：`log/run_20250118_135344_test_mask/`
 
-### 日志内容
+### 中间代码目录 (`converters/tmp/`)
 
-日志目录包含以下文件：
-- `analyze_input.json` / `analyze_output.json`: AnalyzerAgent的输入输出
-- `split_blocks_input.json` / `split_blocks_output.json`: 块拆分节点的输入输出
-- `blocks.json`: 块拆分结果（包含所有块的详细信息）
-- `table_agent_input.json` / `table_agent_output.json`: TabularAgent的输入输出
-- `kv_agent_input.json` / `kv_agent_output.json`: KVAgent的输入输出
-- `descriptivetext_agent_input.json` / `descriptivetext_agent_output.json`: DescriptionAgent的输入输出
-- `merge_output.json`: 脚本合并节点的输出
-- `validate_output.json`: 验证节点的输出
-- `conversations.json`: 所有Agent与LLM的对话记录
+**路径**: `converters/tmp/run_{timestamp}_{filename}/`
+
+**用途**: 保存每次运行生成的中间代码脚本文件
+
+**包含的文件**:
+- `split_block_script.py` - split_block函数脚本（AnalyzerAgent生成，用于运行时动态识别块）
+- `table_script.py` - 表格处理脚本（TabularAgent生成，包含`process_table_block`函数）
+- `kv_script.py` - 键值对处理脚本（KVAgent生成，包含`process_keyvalues_block`函数）
+- `descriptivetext_script.py` - 描述性文本处理脚本（DescriptionAgent生成，包含`process_descriptivetext_block`函数）
+- `merged_converter.py` - 合并后的完整转换器脚本（包含所有处理函数和split_block函数）
+
+**文件含义**:
+- 这些脚本是Agent生成的中间产物，用于处理特定类型的块
+- `split_block_script.py`是AnalyzerAgent生成的，用于运行时动态识别文件中的块
+- 其他脚本是各专用Agent生成的，每个脚本包含一个通用的处理函数
+- `merged_converter.py`是最终合并后的脚本，可以独立运行转换文件
+
+### 日志目录 (`log/`)
+
+**路径**: `log/run_{timestamp}_{filename}/`
+
+**用途**: 保存每个Agent和节点的输入输出JSON文件，用于调试和Critic评估
+
+**包含的文件**:
+
+#### 分析阶段
+- `analyze_input.json` - AnalyzerAgent的输入（包含文件路径等）
+- `analyze_output.json` - AnalyzerAgent的输出（包含分析结果、路由决策等）
+
+#### 块拆分阶段
+- `split_blocks_input.json` - 块拆分节点的输入
+- `split_blocks_output.json` - 块拆分节点的输出（包含块数量、摘要等）
+- `blocks.json` - **完整的块拆分结果**（包含所有块的详细信息，这是AnalyzerCritic的主要输入）
+
+#### 块分组阶段
+- `group_blocks_input.json` - 块分组节点的输入
+- `group_blocks_output.json` - 块分组节点的输出（按类型分组的块统计）
+
+#### 代码生成阶段
+- `generate_input.json` - 代码生成节点的输入
+- `generate_output.json` - 代码生成节点的总体输出
+- `table_agent_input.json` - TabularAgent的输入（包含Table块列表、块摘要等）
+- `table_agent_output.json` - TabularAgent的输出（包含生成的脚本路径、代码长度、代码预览等）
+- `kv_agent_input.json` - KVAgent的输入（包含KeyValues块列表、块摘要等）
+- `kv_agent_output.json` - KVAgent的输出（包含生成的脚本路径、代码长度、代码预览等）
+- `descriptivetext_agent_input.json` - DescriptionAgent的输入（包含DescriptiveText块列表、块摘要等）
+- `descriptivetext_agent_output.json` - DescriptionAgent的输出（包含生成的脚本路径、代码长度、代码预览等）
+
+#### 脚本合并阶段
+- `merge_input.json` - 脚本合并节点的输入
+- `merge_output.json` - 脚本合并节点的输出（包含合并后的代码路径、长度、预览等）
+
+#### 验证阶段
+- `validate_input.json` - 验证节点的输入
+- `validate_output.json` - 验证节点的输出（包含验证结果、错误信息等）
+
+#### 对话记录
+- `conversations.json` - 所有Agent与LLM的对话记录（包含完整的对话历史）
+
+### 文件用途说明
+
+**对于Critic协作者**：
+- **输入输出JSON文件**：包含Agent的输入参数和输出结果，Critic可以读取这些文件获取完整的上下文信息
+- **中间代码文件**：包含Agent生成的完整代码，Critic可以读取这些文件进行代码质量分析
+- **blocks.json**：包含完整的块拆分结果，是AnalyzerCritic的主要输入数据源
+- **conversations.json**：包含所有Agent与LLM的对话历史，可用于分析生成过程
+
+**文件访问方式**：
+- Critic可以通过`kwargs`获取`log_dir`和`tmp_dir`路径（如果工作流传递了这些参数）
+- 或者从已知的JSON文件路径推断出log_dir和tmp_dir
+- 详细说明请参考`docs/critic-collaboration-guide.md`
 
 ### 查看日志
 

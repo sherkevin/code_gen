@@ -1,0 +1,12 @@
+model_provider = "aliyun"
+model = "qwen-max-latest"
+model_reasoning_effort = "high"
+disable_response_storage = true
+preferred_auth_method = "apikey"
+
+[model_providers.aliyun]
+name = "aliyun"
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+wire_api = "responses"
+API_KEY = "sk-68f20f8648814923a3a9c592477fe85a"
+
