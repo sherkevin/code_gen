@@ -1,0 +1,114 @@
+{
+  "total_blocks": 18,
+  "blocks_summary": [
+    {
+      "id": 1,
+      "blockType": "KeyValues",
+      "start_line": 1,
+      "end_line": 3
+    },
+    {
+      "id": 2,
+      "blockType": "DescriptiveText",
+      "start_line": 7,
+      "end_line": 8
+    },
+    {
+      "id": 3,
+      "blockType": "KeyValues",
+      "start_line": 9,
+      "end_line": 14
+    },
+    {
+      "id": 4,
+      "blockType": "KeyValues",
+      "start_line": 16,
+      "end_line": 18
+    },
+    {
+      "id": 5,
+      "blockType": "KeyValues",
+      "start_line": 20,
+      "end_line": 22
+    },
+    {
+      "id": 6,
+      "blockType": "Table",
+      "start_line": 24,
+      "end_line": 31
+    },
+    {
+      "id": 7,
+      "blockType": "Table",
+      "start_line": 30,
+      "end_line": 31
+    },
+    {
+      "id": 8,
+      "blockType": "DescriptiveText",
+      "start_line": 32,
+      "end_line": 32
+    },
+    {
+      "id": 9,
+      "blockType": "Table",
+      "start_line": 33,
+      "end_line": 38
+    },
+    {
+      "id": 11,
+      "blockType": "Table",
+      "start_line": 39,
+      "end_line": 40
+    },
+    {
+      "id": 11,
+      "blockType": "Table",
+      "start_line": 39,
+      "end_line": 40
+    },
+    {
+      "id": 12,
+      "blockType": "Table",
+      "start_line": 41,
+      "end_line": 44
+    },
+    {
+      "id": 13,
+      "blockType": "Table",
+      "start_line": 43,
+      "end_line": 44
+    },
+    {
+      "id": 14,
+      "blockType": "DescriptiveText",
+      "start_line": 45,
+      "end_line": 45
+    },
+    {
+      "id": 15,
+      "blockType": "Table",
+      "start_line": 46,
+      "end_line": 53
+    },
+    {
+      "id": 17,
+      "blockType": "Table",
+      "start_line": 54,
+      "end_line": 56
+    },
+    {
+      "id": 17,
+      "blockType": "Table",
+      "start_line": 54,
+      "end_line": 56
+    },
+    {
+      "id": 18,
+      "blockType": "DescriptiveText",
+      "start_line": 57,
+      "end_line": 57
+    }
+  ],
+  "blocks_json_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_150428_FQCJFS_JifdDiend_34256383_473292/blocks.json"
+}

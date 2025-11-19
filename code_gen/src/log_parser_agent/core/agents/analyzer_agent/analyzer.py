@@ -590,170 +590,164 @@ class AnalyzerAgent:
         current_block = None
         block_id = 0  # 从0开始，第一次创建块时+1变成1
         
+        in_table = False
+        table_start_line = None
+
         for i, line in enumerate(all_lines, 1):  # 1-based
             stripped = line.strip()
             
-            # 检测当前行的格式类型（在判断分隔符之前）
+            # 检测当前行的格式类型
             line_format = self._detect_line_format(line)
             
-            # 检查是否是分隔符行
-            is_separator = False
-            is_table_separator = False  # 表格内的=分隔线
-            
-            # 优先检查：如果当前块是Table类型，且当前行是表格分隔线（包含=和|），则继续添加到当前块
-            if (current_block and 
-                current_block["blockType"] == "Table" and
-                len(stripped) > 10):
-                separator_chars = sum(1 for c in stripped if c in "-=+")
-                if separator_chars >= len(stripped) * 0.5:
-                    # 检查是否是表格分隔线（包含=和|）
-                    if (stripped.count('=') >= len(stripped) * 0.3 and  # 包含足够的=
-                        '|' in stripped):  # 包含|字符（表格特征）
-                        # 检查前后是否有表格行
-                        # 前面：当前块已经有表格行（肯定有，因为已经是Table块）
-                        # 后面：检查下一行是否是表格行
-                        # 注意：i是1-based，all_lines是0-based，所以下一行是all_lines[i]（第i+1行）
-                        if i < len(all_lines):
-                            next_line = all_lines[i].strip()  # i是1-based，all_lines[i]是第i+1行
-                            if '|' in next_line and next_line.count('|') >= 2:
-                                is_table_separator = True
-                        # 如果当前行是表格分隔线（包含=和|），即使没有下一行，也认为是表格分隔线
-                        # 这样可以处理表格末尾的分隔线
-                        if not is_table_separator and stripped.count('=') >= len(stripped) * 0.3 and '|' in stripped:
-                            is_table_separator = True
-                    
-                    # 如果是表格分隔线，不结束块，而是添加到当前块
-                    if is_table_separator:
-                        current_block["content_lines"].append(line.rstrip("\n\r"))
-                        current_block["end_line"] = i
-                        continue
-            
-            # 检查是否是其他分隔符行（非表格分隔线）
-            if len(stripped) > 10:
-                separator_chars = sum(1 for c in stripped if c in "-=+")
-                if separator_chars >= len(stripped) * 0.5:
-                    # 如果包含|，可能是表格的一部分，需要进一步判断
-                    if '|' in stripped:
-                        # 如果当前块是Table类型，且这行包含|，继续添加到当前块
-                        if current_block and current_block["blockType"] == "Table":
-                            current_block["content_lines"].append(line.rstrip("\n\r"))
-                            current_block["end_line"] = i
-                            continue
-                        # 否则，这可能是表格的开始，不当作分隔符处理
-                        is_separator = False
-                    else:
-                        # 不包含|，是普通分隔符
-                        is_separator = True
-                    
-                    # 如果是普通分隔符（不是表格的一部分），结束当前块
-                    if is_separator and not is_table_separator:
-                        if current_block:
-                            current_block["end_line"] = i - 1
+            # 表格状态机检测
+            if not in_table:
+                # 检查是否是表格开始边界
+                is_boundary = (stripped.startswith('+') and stripped.endswith('+') and
+                              '|' not in stripped and len(stripped) > 20)
+                if is_boundary:
+                    # 开始新表格块
+                    if current_block:
+                        # 保存前一个块
+                        current_block["end_line"] = i - 1
+                        if "content_lines" in current_block:
                             current_block["content"] = "\n".join(current_block["content_lines"])
                             del current_block["content_lines"]
-                            blocks.append(current_block)
-                            current_block = None
-                        continue
-            
-            # 获取当前行的section信息（应该总是存在，因为我们已经初始化了section_map）
+                        blocks.append(current_block)
+                        current_block = None
+                    
+                    block_id += 1
+                    current_block = {
+                        "blockType": "Table",
+                        "id": block_id,
+                        "start_line": i,
+                        "end_line": i,
+                        "section_metadata": section_map.get(i, {"section_id": 1}),
+                        "content_lines": [line.rstrip("\n\r")],
+                    }
+                    in_table = True
+                    table_start_line = i
+                    continue
+            else:
+                # 如果已经在表格中，检查是否结束
+                # 结束条件：非表格行（不包含|且不以+-=开始的行），或文件结束
+                is_table_line = (line_format == "tabular" or
+                                stripped.startswith(("+", "-", "=")) or
+                                '|' in stripped)
+                if not is_table_line and stripped:  # 非空非表格行
+                    # 结束表格块
+                    if current_block:
+                        current_block["end_line"] = i - 1
+                        current_block["content"] = "\n".join(current_block["content_lines"])
+                        del current_block["content_lines"]
+                        blocks.append(current_block)
+                    in_table = False
+                    table_start_line = None
+                    # 继续处理当前行（作为新块的开始）
+                else:
+                    # 继续添加到表格块
+                    if current_block:
+                        current_block["content_lines"].append(line.rstrip("\n\r"))
+                        current_block["end_line"] = i
+                    continue
+        
+            # 获取当前行的section信息
             section_info = section_map.get(i)
             if section_info is None:
-                # 如果不存在，使用第一个section（文件开头）
                 section_info = {
                     "section_title": None,
                     "section_separator_line": None,
-                    "section_id": 1,  # 文件开头是section_id=1
+                    "section_id": 1,
                 }
             
-            # 特殊处理：如果当前块是Table类型，且当前行也是表格行（或表格分隔线），继续添加到当前块
-            # 这样可以确保表头、=分隔线和数据行都在同一个Table块中
-            if (current_block and 
-                current_block["blockType"] == "Table" and
-                (line_format == "tabular" or is_table_separator)):
-                # 继续添加到当前表格块
-                current_block["content_lines"].append(line.rstrip("\n\r"))
-                current_block["end_line"] = i
-                continue
-            
-            # 如果格式变化或section变化，创建新块
-            # 特殊处理：如果当前块是Table类型，且当前行也是表格的一部分，忽略section变化
-            # **特殊处理**：如果当前行是标题行（以冒号结尾的描述性文本），且下一行是键值对，
-            # 应该合并到下一个键值对块中
+            # 特殊处理：标题行合并（如果适用）
             is_title_line = False
             if line_format == "description" and stripped.endswith(":"):
-                # 检查下一行是否是键值对
                 if i < len(all_lines):
-                    next_line = all_lines[i].strip()  # i是1-based，all_lines[i]是第i+1行
+                    next_line = all_lines[i].strip()
                     next_format = self._detect_line_format(next_line)
                     if next_format == "key_value":
-                        # 当前行是标题行，应该合并到下一个键值对块
                         is_title_line = True
-                        line_format = "key_value"  # 将当前行也识别为键值对类型，以便合并
+                        line_format = "key_value"
             
             should_split = False
             if current_block is None:
-                should_split = False  # 没有当前块，创建新块
+                should_split = False
             elif current_block["blockType"] != self._format_to_block_type(line_format):
-                # 格式变化，需要分割
-                # **例外**：如果当前块是KeyValues，且当前行是标题行（以冒号结尾），
-                # 且下一行是键值对，则应该合并到当前块
                 if (current_block["blockType"] == "KeyValues" and 
                     is_title_line and 
                     line_format == "key_value"):
-                    should_split = False  # 不拆分，合并到当前块
-                else:
-                    should_split = True
-            elif current_block["section_metadata"]["section_id"] != section_info["section_id"]:
-                # section变化，但如果是Table类型且当前行是表格的一部分，不分割
-                if (current_block["blockType"] == "Table" and 
-                    line_format == "tabular"):
-                    # 表格块内的section变化（可能是表格分隔线导致的），不分割
                     should_split = False
                 else:
-                    # 其他情况，section变化需要分割
+                    should_split = True
+            elif current_block.get("section_id", 1) != section_info.get("section_id", 1):
+                if (current_block["blockType"] == "Table" and 
+                    line_format == "tabular"):
+                    should_split = False
+                else:
                     should_split = True
             else:
-                # 格式和section都相同，不分割
                 should_split = False
             
-            if current_block is None:
-                # 创建新块（block_id全局唯一，从1开始递增）
-                block_id += 1
-                current_block = {
-                    "blockType": self._format_to_block_type(line_format),
-                    "id": block_id,
-                    "start_line": i,
-                    "end_line": i,
-                    "section_metadata": section_info.copy(),
-                    "content_lines": [line.rstrip("\n\r")],
-                }
-            elif should_split:
-                # 格式变化或section变化，保存当前块，创建新块
-                current_block["end_line"] = i - 1
-                current_block["content"] = "\n".join(current_block["content_lines"])
-                del current_block["content_lines"]
-                blocks.append(current_block)
-                
-                # 创建新块（block_id全局唯一，继续递增）
-                block_id += 1
-                current_block = {
-                    "blockType": self._format_to_block_type(line_format),
-                    "id": block_id,
-                    "start_line": i,
-                    "end_line": i,
-                    "section_metadata": section_info.copy(),
-                    "content_lines": [line.rstrip("\n\r")],
-                }
-            else:
-                # 格式相同，继续添加到当前块
-                current_block["content_lines"].append(line.rstrip("\n\r"))
-                current_block["end_line"] = i
+            # 如果不在表格中，处理普通块
+            if not in_table:
+                if current_block is None:
+                    block_id += 1
+                    block_type = self._format_to_block_type(line_format)
+                    if block_type == "KeyValues":
+                        handler_func = "process_keyvalues_block"
+                    elif block_type == "Table":
+                        handler_func = "process_table_block"
+                    else:
+                        handler_func = "process_descriptivetext_block"
+                    current_block = {
+                        "id": block_id,
+                        "start_line": i,
+                        "end_line": i,
+                        "blockType": block_type,
+                        "handler_func": handler_func,
+                        "section_id": section_info.get("section_id", 1),
+                        "content": line.rstrip("\n\r"),
+                    }
+                elif should_split:
+                    current_block["end_line"] = i - 1
+                    blocks.append(current_block)
+                    current_block = None
+                    block_id += 1
+                    block_type = self._format_to_block_type(line_format)
+                    if block_type == "KeyValues":
+                        handler_func = "process_keyvalues_block"
+                    elif block_type == "Table":
+                        handler_func = "process_table_block"
+                    else:
+                        handler_func = "process_descriptivetext_block"
+                    current_block = {
+                        "id": block_id,
+                        "start_line": i,
+                        "end_line": i,
+                        "blockType": block_type,
+                        "handler_func": handler_func,
+                        "section_id": section_info.get("section_id", 1),
+                        "content": line.rstrip("\n\r"),
+                    }
+                else:
+                    current_block["end_line"] = i
+                    current_block["content"] += "\n" + line.rstrip("\n\r")
         
-        # 保存最后一个块
-        if current_block:
+        # 保存最后一个块（如果是表格状态，结束它）
+        if current_block and in_table:
+            # 结束表格块
+            current_block["end_line"] = len(all_lines)
             current_block["content"] = "\n".join(current_block["content_lines"])
             del current_block["content_lines"]
             blocks.append(current_block)
+        elif current_block:
+            if "content_lines" in current_block:
+                current_block["content"] = "\n".join(current_block["content_lines"])
+                del current_block["content_lines"]
+            blocks.append(current_block)
+        
+        # 后处理：标题合并（短 DescriptiveText + Table → title）
+        blocks = self._post_process_blocks(blocks)
         
         return {
             "blocks": blocks,
@@ -854,6 +848,285 @@ class AnalyzerAgent:
         
         # 默认描述性文本
         return "description"
+    
+    def _post_process_blocks_with_llm(self, blocks: list, file_path: str) -> list:
+        """
+        使用LLM分析块拆分结果，识别结构模式并进行优化
+        
+        本方法使用LLM来识别文件的结构模式（而非硬编码规则），从而：
+        1. 识别是否需要合并相邻块（如标题+表格、表头+数据）
+        2. 识别是否需要过滤空块
+        3. 识别块之间的关系（如标题应该作为哪个块的title）
+        
+        这样生成的规则适用于该类文件，而非针对特定文件类型硬编码。
+        
+        Args:
+            blocks: 原始块列表
+            file_path: 文件路径（用于LLM分析）
+            
+        Returns:
+            优化后的块列表
+        """
+        if not blocks:
+            return blocks
+        
+        # 首先进行简单的通用优化：过滤空块（这是通用的，不依赖文件类型）
+        filtered_blocks = []
+        for block in blocks:
+            if (block["blockType"] == "DescriptiveText" and 
+                not block["content"].strip()):
+                # 跳过空块（通用规则）
+                continue
+            filtered_blocks.append(block)
+        
+        # 如果块数量很少，可能不需要LLM优化
+        if len(filtered_blocks) <= 2:
+            # 重新分配block_id
+            for idx, block in enumerate(filtered_blocks, 1):
+                block["id"] = idx
+            return filtered_blocks
+        
+        # 使用LLM分析块结构，识别优化机会
+        try:
+            # 构建块摘要（用于LLM分析，不包含完整content以节省token）
+            blocks_summary = []
+            for block in filtered_blocks:
+                block_summary = {
+                    "id": block["id"],
+                    "blockType": block["blockType"],
+                    "start_line": block["start_line"],
+                    "end_line": block["end_line"],
+                    "content_preview": block["content"][:200] if len(block["content"]) > 200 else block["content"],  # 只取前200字符
+                    "content_length": len(block["content"]),
+                    "line_count": block["end_line"] - block["start_line"] + 1,
+                }
+                blocks_summary.append(block_summary)
+            
+            # 构建LLM prompt，让LLM识别结构模式
+            system_prompt = """你是一个文件结构分析专家。你的任务是分析块拆分结果，识别结构模式，并提供优化建议。
+
+分析原则：
+1. **基于结构特征，不依赖关键词**：通过分析块的结构特征（如行数、内容长度、相邻关系等）来识别模式
+2. **识别通用模式**：识别适用于该类文件的通用结构模式，而非针对特定内容的规则
+3. **优化建议**：提供具体的优化建议，如哪些块应该合并、哪些块应该提取标题等
+
+请分析块拆分结果，识别以下结构模式：
+- 标题模式：如果DescriptiveText块紧接Table块，且DescriptiveText块具有标题的结构特征（如短文本、单行或几行），应提取为Table的title
+- 表格合并模式：如果相邻的Table块，前一个只有表头结构，后一个有数据行结构，应合并为一个完整表格
+- 其他结构模式：识别其他需要优化的结构模式
+
+请以JSON格式返回优化建议：
+{
+    "optimizations": [
+        {
+            "type": "merge_title" | "merge_tables" | "filter_empty" | "other",
+            "description": "优化描述",
+            "block_ids": [1, 2],  // 涉及的块ID
+            "action": "具体操作说明"
+        }
+    ]
+}"""
+
+            user_prompt = f"""请分析以下块拆分结果，识别结构模式并提供优化建议：
+
+块拆分结果：
+{json.dumps(blocks_summary, ensure_ascii=False, indent=2)}
+
+请基于结构特征（而非关键词）识别优化机会，返回JSON格式的优化建议。"""
+
+            messages = [
+                SystemMessage(content=system_prompt),
+                HumanMessage(content=user_prompt),
+            ]
+            
+            response = self.llm.invoke(messages)
+            response_text = response.content if hasattr(response, 'content') else str(response)
+            
+            # 解析LLM返回的优化建议
+            try:
+                # 尝试提取JSON
+                import re
+                response_str = str(response_text)  # 确保是字符串
+                json_match = re.search(r'\{.*\}', response_str, re.DOTALL)
+                if json_match:
+                    optimizations = json.loads(json_match.group())
+                else:
+                    logger.warning("⚠️ [分析 Agent] LLM未返回有效的JSON格式，跳过优化")
+                    return self._apply_simple_optimizations(filtered_blocks)
+                
+                # 应用优化建议
+                optimized_blocks = self._apply_llm_optimizations(filtered_blocks, optimizations)
+                
+                logger.info(f"✓ [分析 Agent] LLM优化完成，应用了 {len(optimizations.get('optimizations', []))} 个优化建议")
+                return optimized_blocks
+                
+            except (json.JSONDecodeError, KeyError) as e:
+                logger.warning(f"⚠️ [分析 Agent] 解析LLM优化建议失败: {e}，使用简单优化")
+                return self._apply_simple_optimizations(filtered_blocks)
+                
+        except Exception as e:
+            logger.warning(f"⚠️ [分析 Agent] LLM优化失败: {e}，使用简单优化")
+            return self._apply_simple_optimizations(filtered_blocks)
+    
+    def _apply_llm_optimizations(self, blocks: list, optimizations: Dict[str, Any]) -> list:
+        """
+        应用LLM返回的优化建议
+        
+        Args:
+            blocks: 块列表
+            optimizations: LLM返回的优化建议
+            
+        Returns:
+            优化后的块列表
+        """
+        optimized_blocks = []
+        processed_ids = set()
+        
+        opt_list = optimizations.get("optimizations", [])
+        
+        # 按优化类型分组处理
+        for opt in opt_list:
+            opt_type = opt.get("type", "")
+            block_ids = opt.get("block_ids", [])
+            
+            if opt_type == "merge_title":
+                # 合并标题：将DescriptiveText块的标题提取到Table块
+                if len(block_ids) >= 2:
+                    desc_id = block_ids[0]
+                    table_id = block_ids[1]
+                    
+                    desc_block = next((b for b in blocks if b["id"] == desc_id), None)
+                    table_block = next((b for b in blocks if b["id"] == table_id), None)
+                    
+                    if desc_block and table_block and desc_block["blockType"] == "DescriptiveText" and table_block["blockType"] == "Table":
+                        # 提取标题（取最后一行非空文本）
+                        content_lines = desc_block["content"].strip().split("\n")
+                        non_empty_lines = [line.strip() for line in content_lines if line.strip()]
+                        title = non_empty_lines[-1] if non_empty_lines else None
+                        
+                        if title:
+                            table_block = table_block.copy()
+                            table_block["title"] = title
+                            table_block["start_line"] = desc_block["start_line"]
+                            processed_ids.add(desc_id)
+                            processed_ids.add(table_id)
+                            optimized_blocks.append(table_block)
+            
+            elif opt_type == "merge_tables":
+                # 合并表格块
+                if len(block_ids) >= 2:
+                    table_blocks = [b for b in blocks if b["id"] in block_ids and b["blockType"] == "Table"]
+                    if len(table_blocks) == len(block_ids):
+                        # 合并所有表格块
+                        merged_block = table_blocks[0].copy()
+                        for tb in table_blocks[1:]:
+                            merged_block["content"] = merged_block["content"] + "\n" + tb["content"]
+                            merged_block["end_line"] = tb["end_line"]
+                            if "title" in tb:
+                                merged_block["title"] = tb.get("title")
+                        
+                        for bid in block_ids:
+                            processed_ids.add(bid)
+                        optimized_blocks.append(merged_block)
+        
+        # 添加未处理的块
+        for block in blocks:
+            if block["id"] not in processed_ids:
+                optimized_blocks.append(block)
+        
+        # 按start_line排序
+        optimized_blocks.sort(key=lambda x: x["start_line"])
+        
+        # 重新分配block_id
+        for idx, block in enumerate(optimized_blocks, 1):
+            block["id"] = idx
+        
+        return optimized_blocks
+    
+    def _post_process_blocks(self, blocks: list) -> list:
+        """
+        后处理块拆分结果，基于规则进行优化（标题合并 + 空块过滤）
+        
+        优化规则（基于结构特征，不依赖关键词）：
+        1. 过滤空的DescriptiveText块（只有空白字符）
+        2. 如果DescriptiveText块紧接Table块，且DescriptiveText块是短文本（1-3行，每行不超过100字符），
+           提取为Table的title并合并到Table块
+        
+        Args:
+            blocks: 原始块列表
+            
+        Returns:
+            优化后的块列表
+        """
+        if not blocks:
+            return blocks
+        
+        optimized_blocks = []
+        i = 0
+        
+        while i < len(blocks):
+            current_block = blocks[i]
+            
+            # 规则1：过滤空的DescriptiveText块（只有空白字符）
+            if (current_block["blockType"] == "DescriptiveText" and 
+                not current_block.get("content", "").strip()):
+                # 跳过空块
+                i += 1
+                continue
+            
+            # 规则2：如果DescriptiveText块紧接Table块，且DescriptiveText块是短文本，
+            # 提取为Table的title并合并
+            if (i + 1 < len(blocks) and
+                current_block["blockType"] == "DescriptiveText" and
+                blocks[i + 1]["blockType"] == "Table"):
+                # 检查DescriptiveText块是否是短文本（结构特征：单行或几行，且不包含太多内容）
+                content = current_block.get("content", "")
+                content_lines = content.strip().split("\n")
+                non_empty_lines = [line.strip() for line in content_lines if line.strip()]
+                
+                # 结构规则：如果只有1-3行非空文本，且每行长度不超过100字符，认为是标题
+                if (len(non_empty_lines) <= 3 and 
+                    all(len(line) <= 100 for line in non_empty_lines)):
+                    # 提取标题（取最后一行非空文本，通常是表格标题）
+                    title = non_empty_lines[-1] if non_empty_lines else None
+                    if title:
+                        # 将标题合并到Table块
+                        next_block = blocks[i + 1].copy()
+                        next_block["title"] = title
+                        next_block["start_line"] = current_block["start_line"]  # 更新起始行
+                        optimized_blocks.append(next_block)
+                        i += 2  # 跳过DescriptiveText和Table块
+                        continue
+            
+            # 其他情况，直接添加当前块
+            optimized_blocks.append(current_block)
+            i += 1
+        
+        # 重新分配block_id（保持连续）
+        for idx, block in enumerate(optimized_blocks, 1):
+            block["id"] = idx
+        
+        return optimized_blocks
+    
+    def _apply_simple_optimizations(self, blocks: list) -> list:
+        """
+        应用简单的通用优化（不依赖LLM，适用于所有文件类型）
+        
+        只包含最通用的规则：
+        - 过滤空块（已在前面完成）
+        - 重新分配block_id
+        
+        Args:
+            blocks: 块列表
+            
+        Returns:
+            优化后的块列表
+        """
+        # 重新分配block_id
+        for idx, block in enumerate(blocks, 1):
+            block["id"] = idx
+        
+        return blocks
     
     def _format_to_block_type(self, format_type: str) -> str:
         """

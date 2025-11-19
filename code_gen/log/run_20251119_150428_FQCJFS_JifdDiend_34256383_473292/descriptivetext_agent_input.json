@@ -1,0 +1,26 @@
+{
+  "block_type": "DescriptiveText",
+  "blocks_count": 4,
+  "blocks_summary": [
+    {
+      "id": 2,
+      "start_line": 7,
+      "end_line": 8
+    },
+    {
+      "id": 8,
+      "start_line": 32,
+      "end_line": 32
+    },
+    {
+      "id": 14,
+      "start_line": 45,
+      "end_line": 45
+    },
+    {
+      "id": 18,
+      "start_line": 57,
+      "end_line": 57
+    }
+  ]
+}

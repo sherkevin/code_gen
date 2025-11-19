@@ -1,0 +1,237 @@
+{
+  "file_analysis": {
+    "file_path": "data/desensitized/FQCJFS_JifdDiend_34256383_473292.rpt",
+    "total_lines": 57,
+    "sample_lines": [
+      "Zwxonnfpj Bjsosyhcanr: Gjrmy Dkdjz Etrk Hsrpgdbx Bjsosyhcanr tn Xbequsvh Fdzj",
+      "Aemcthto: ZSDY                 Wtmu: 09/04/2025       Silm: 58:91:08 ~ 55:29:71",
+      "Eoomvim Motm: REH800           Eoomvim BV: 7563       Vgvrhcf: 9.4",
+      "",
+      "",
+      "",
+      "-------------------- Izkp Ahtpm Tlbnshvmni --------------------",
+      "",
+      "Szp VC PF Bingevej                             : U\t        ",
+      "Szp Onenkqk                                    : L\t        ",
+      "Lqgzs jp Szp                                   : Qyhn",
+      "BZ Etrk Hsrpgdbx Wxgbmucway Bjsosyhcanr        : L\t",
+      "BZ Etrk Hsrpgdbx Wxgbmucway Pxwkmk Bjsosyhcanr : U\t",
+      "BZ Etrk Hsrpgdbx Wxgbmucway Bviy Bjsosyhcanr   : L\t",
+      "",
+      "BZ Etrk Hsrpgdbx Bjgdrwjb Bjsosyhcanr          : L\t",
+      "BZ Etrk Hsrpgdbx Bjgdrwjb Pxwkmk Bjsosyhcanr   : U\t",
+      "BZ Etrk Hsrpgdbx Bjgdrwjb Bviy Bjsosyhcanr     : L\t",
+      "",
+      "Pprhqc PF Vjciqsib Pxze                        : L\t",
+      "Onenkqk BV                                     : E11800FM2009    ",
+      "Cgxsng Onenkqk rpucv Izkp                      : U\t",
+      "",
+      "------------------------ Izkp  Wktwkmx ------------------------",
+      "",
+      "PULLSVP STVPGDSGN",
+      "",
+      "Hsrpgdbx",
+      "",
+      "+-------------------------------+----------------+----------------+----------------+--------------------------------+--------------------------------+",
+      "|                               |      Trgrtod   |       Qpi      |      Kamud     |           Zpvw(Qpi)            |          Zpvw(Kamud)           |",
+      "+===============================+================+================+================+================================+================================+",
+      "| FMOVX1                        |                                                                                                                    |",
+      "| BZ nxyy sifzrwnt X        [gw]|  106047.725418 |  866825.479968 |      -2.676596 |     [851076.998,049709.148]    |         [-3.103,0.896]         |",
+      "| BZ nxyy sifzrwnt L        [gw]|  -36071.068982 |  -94599.980413 |      -8.842030 |     [-59075.095,-44451.289]    |         [-4.501,9.094]         |",
+      "| FMOVX2                        |                                                                                                                    |",
+      "| BZ nxyy sifzrwnt X        [gw]|  752893.539807 |  343778.958684 |      -6.081253 |     [389866.143,781423.301]    |         [-6.684,0.340]         |",
+      "| BZ nxyy sifzrwnt L        [gw]|  -95019.632161 |  -59630.856232 |      -4.510277 |     [-61614.552,-95672.555]    |         [-2.791,4.941]         |",
+      "+-------------------------------+----------------+----------------+----------------+--------------------------------+--------------------------------+",
+      "",
+      "BZ Gwivlxv Lrsmgm & Xjrq Vzsr",
+      "",
+      "+-------------------------+----------------+----------------+----------------+--------------------------------+--------------------------------+",
+      "|                         |    Trgrtod     |      Qpi       |     Kamud      |           Zpvw(Qpi)            |          Zpvw(Kamud)           |",
+      "+=========================+================+================+================+================================+================================+",
+      "| FMOVX1                  |                                                                                                                    |",
+      "| BZ H0               [gw]|         2.8794 |         1.8817 |         1.0571 |       [-948.505,076.465]       |        [-05.730,74.573]        |",
+      "| BZ Yz0            [hfar]|        92.4658 |        38.6862 |        -5.1926 |       [-411.326,687.392]       |        [-20.563,30.238]        |",
+      "| zurz              [hfar]|        29.7796 |        27.2312 |         9.7842 |       [-596.033,414.524]       |        [-14.307,82.495]        |",
+      "| FMOVX2                  |                                                                                                                    |",
+      "| BZ H0               [gw]|        43.4899 |        39.2456 |         4.6762 |       [-925.268,399.202]       |        [-20.296,43.069]        |",
+      "| BZ Yz0            [hfar]|        10.7012 |        60.1898 |         5.5967 |       [-499.398,771.034]       |        [-88.841,37.096]        |",
+      "| zurz              [hfar]|        50.4481 |        88.7435 |        -1.2557 |       [-383.849,830.000]       |        [-19.080,76.739]        |",
+      "+-------------------------+----------------+----------------+----------------+--------------------------------+--------------------------------+",
+      "",
+      "",
+      " JJs foc Ngpol."
+    ],
+    "delimiters": [
+      "space"
+    ],
+    "patterns": {
+      "key_value": [
+        {
+          "key": "Aemcthto",
+          "value": "ZSDY                 Wtmu: 09/04/2025       Silm: 58:91:08 ~ 55:29:71"
+        }
+      ],
+      "tabular": false,
+      "hierarchical": false,
+      "sections": [
+        {
+          "line": 6,
+          "content": "-------------------- Izkp Ahtpm Tlbnshvmni -------"
+        },
+        {
+          "line": 23,
+          "content": "------------------------ Izkp  Wktwkmx -----------"
+        },
+        {
+          "line": 29,
+          "content": "+-------------------------------+----------------+"
+        },
+        {
+          "line": 31,
+          "content": "+===============================+================+"
+        },
+        {
+          "line": 38,
+          "content": "+-------------------------------+----------------+"
+        },
+        {
+          "line": 42,
+          "content": "+-------------------------+----------------+------"
+        },
+        {
+          "line": 44,
+          "content": "+=========================+================+======"
+        },
+        {
+          "line": 53,
+          "content": "+-------------------------+----------------+------"
+        }
+      ]
+    },
+    "data_types": {
+      "dates": [
+        "09/04/2025"
+      ],
+      "numbers": [
+        "2009",
+        "-8.842030",
+        "60.1898",
+        "049709.148",
+        "-6.081253",
+        "27.2312",
+        "389866.143",
+        "2",
+        "-59630.856232",
+        "752893.539807",
+        "2.8794",
+        "4.6762",
+        "106047.725418",
+        "851076.998",
+        "29.7796",
+        "-59075.095",
+        "9.4",
+        "91",
+        "10.7012",
+        "-95672.555"
+      ],
+      "strings": [
+        "Qpi",
+        "Bjgdrwjb",
+        "hfar",
+        "Vjciqsib",
+        "zurz",
+        "Gwivlxv",
+        "Pxwkmk",
+        "Ahtpm",
+        "Zwxonnfpj",
+        "Izkp",
+        "Ngpol",
+        "REH",
+        "Bjsosyhcanr",
+        "Silm",
+        "nxyy",
+        "Vzsr",
+        "foc",
+        "Onenkqk",
+        "Xjrq",
+        "Wktwkmx",
+        "Wtmu",
+        "Vgvrhcf",
+        "Zpvw",
+        "Pprhqc",
+        "Qyhn",
+        "Bingevej",
+        "Gjrmy",
+        "JJs",
+        "Etrk",
+        "Cgxsng"
+      ]
+    },
+    "encoding": "utf-8"
+  },
+  "pattern_info": {
+    "pattern_type": "tabular",
+    "tabular_info": null,
+    "sections": [
+      {
+        "separator_line": 6,
+        "title": "Izkp Ahtpm Tlbnshvmni",
+        "separator": "-------------------- Izkp Ahtpm Tlbnshvmni --------------------",
+        "content": [
+          "Szp VC PF Bingevej                             : U",
+          "Szp Onenkqk                                    : L",
+          "Lqgzs jp Szp                                   : Qyhn",
+          "BZ Etrk Hsrpgdbx Wxgbmucway Bjsosyhcanr        : L",
+          "BZ Etrk Hsrpgdbx Wxgbmucway Pxwkmk Bjsosyhcanr : U",
+          "BZ Etrk Hsrpgdbx Wxgbmucway Bviy Bjsosyhcanr   : L",
+          "BZ Etrk Hsrpgdbx Bjgdrwjb Bjsosyhcanr          : L",
+          "BZ Etrk Hsrpgdbx Bjgdrwjb Pxwkmk Bjsosyhcanr   : U",
+          "BZ Etrk Hsrpgdbx Bjgdrwjb Bviy Bjsosyhcanr     : L",
+          "Pprhqc PF Vjciqsib Pxze                        : L",
+          "Onenkqk BV                                     : E11800FM2009",
+          "Cgxsng Onenkqk rpucv Izkp                      : U"
+        ]
+      },
+      {
+        "separator_line": 23,
+        "title": "Izkp  Wktwkmx",
+        "separator": "------------------------ Izkp  Wktwkmx ------------------------",
+        "content": [
+          "PULLSVP STVPGDSGN",
+          "Hsrpgdbx",
+          "|                               |      Trgrtod   |       Qpi      |      Kamud     |           Zpvw(Qpi)            |          Zpvw(Kamud)           |",
+          "| FMOVX1                        |                                                                                                                    |",
+          "| BZ nxyy sifzrwnt X        [gw]|  106047.725418 |  866825.479968 |      -2.676596 |     [851076.998,049709.148]    |         [-3.103,0.896]         |",
+          "| BZ nxyy sifzrwnt L        [gw]|  -36071.068982 |  -94599.980413 |      -8.842030 |     [-59075.095,-44451.289]    |         [-4.501,9.094]         |",
+          "| FMOVX2                        |                                                                                                                    |",
+          "| BZ nxyy sifzrwnt X        [gw]|  752893.539807 |  343778.958684 |      -6.081253 |     [389866.143,781423.301]    |         [-6.684,0.340]         |",
+          "| BZ nxyy sifzrwnt L        [gw]|  -95019.632161 |  -59630.856232 |      -4.510277 |     [-61614.552,-95672.555]    |         [-2.791,4.941]         |",
+          "BZ Gwivlxv Lrsmgm & Xjrq Vzsr",
+          "|                         |    Trgrtod     |      Qpi       |     Kamud      |           Zpvw(Qpi)            |          Zpvw(Kamud)           |",
+          "| FMOVX1                  |                                                                                                                    |",
+          "| BZ H0               [gw]|         2.8794 |         1.8817 |         1.0571 |       [-948.505,076.465]       |        [-05.730,74.573]        |",
+          "| BZ Yz0            [hfar]|        92.4658 |        38.6862 |        -5.1926 |       [-411.326,687.392]       |        [-20.563,30.238]        |",
+          "| zurz              [hfar]|        29.7796 |        27.2312 |         9.7842 |       [-596.033,414.524]       |        [-14.307,82.495]        |",
+          "| FMOVX2                  |                                                                                                                    |",
+          "| BZ H0               [gw]|        43.4899 |        39.2456 |         4.6762 |       [-925.268,399.202]       |        [-20.296,43.069]        |",
+          "| BZ Yz0            [hfar]|        10.7012 |        60.1898 |         5.5967 |       [-499.398,771.034]       |        [-88.841,37.096]        |",
+          "| zurz              [hfar]|        50.4481 |        88.7435 |        -1.2557 |       [-383.849,830.000]       |        [-19.080,76.739]        |",
+          "JJs foc Ngpol."
+        ]
+      }
+    ]
+  },
+  "llm_analysis": {
+    "analysis": "{\n  \"file_structure_analysis\": {\n    \"main_structure_features\": {\n      \"total_lines\": 57,\n      \"delimiters\": [\"space\"],\n      \"sections\": [\n        {\n          \"separator_line\": 6,\n          \"title\": \"Izkp Ahtpm Tlbnshvmni\",\n          \"separator\": \"-------------------- Izkp Ahtpm Tlbnshvmni --------------------\",\n          \"content_type\": \"KeyValues\"\n        },\n        {\n          \"separator_line\": 23,\n          \"title\": \"Izkp  Wktwkmx\",\n          \"separator\": \"------------------------ Izkp  Wktwkmx ------------------------\",\n          \"content_type\": \"Table\"\n        }\n      ]\n    },\n    \"data_organization_patterns\": {\n      \"key_value_pairs\": [\n        {\"key\": \"Aemcthto\", \"value\": \"ZSDY                 Wtmu: 09/04/2025       Silm: 58:91:08 ~ 55:29:71\"},\n        {\"key\": \"Szp VC PF Bingevej\", \"value\": \"U\"},\n        {\"key\": \"Szp Onenkqk\", \"value\": \"L\"},\n        {\"key\": \"Lqgzs jp Szp\", \"value\": \"Qyhn\"}\n      ],\n      \"tables\": [\n        {\n          \"header\": \"|                               |      Trgrtod   |       Qpi      |      Kamud     |           Zpvw(Qpi)            |          Zpvw(Kamud)           |\",\n          \"rows\": [\n            \"| FMOVX1                        |                                                                                                                    |\",\n            \"| BZ nxyy sifzrwnt X        [gw]|  106047.725418 |  866825.479968 |      -2.676596 |     [851076.998,049709.148]    |         [-3.103,0.896]         |\",\n            \"| BZ nxyy sifzrwnt L        [gw]|  -36071.068982 |  -94599.980413 |      -8.842030 |     [-59075.095,-44451.289]    |         [-4.501,9.094]         |\"\n          ]\n        }\n      ]\n    },\n    \"parsing_strategy_recommendations\": {\n      \"general_approach\": \"基于文件的结构和数据模式，建议将日志文件解析为多个逻辑块，每个块对应一个特定的数据类型。\",\n      \"key_value_parsing\": \"使用正则表达式提取键值对。键值对通常以冒号（:）或等号（=）分隔。\",\n      \"table_parsing\": \"识别表格的边界（如+---+），提取表头和数据行。对于嵌套表头，应按层级拼接列名。\",\n      \"section_identification\": \"优先识别天然的section分割线（如由+和-组成的水平线）。每个section可以包含多种类型的块。\",\n      \"post_processing_rules\": [\n        \"标题合并规则：如果DescriptiveText块紧接Table块且是短文本，则将其提取为Table的标题。\",\n        \"表格块合并规则：如果相邻的两个Table块中前一个只有表头行，后一个有数据行，则合并为一个完整的Table块。\",\n        \"空块过滤规则：过滤掉空的DescriptiveText块。\"\n      ]\n    },\n    \"special_cases_and_boundary_conditions\": {\n      \"embedded_headers\": \"某些表格可能具有多级嵌套表头，需要通过分隔符（如+===+）来识别并正确处理。\",\n      \"mixed_data_blocks\": \"部分区块可能同时包含键值对和表格数据，需根据内容特征进行区分。\",\n      \"irregular_separators\": \"并非所有分隔线都严格遵循统一格式，可能存在长度不一致的情况，需灵活匹配。\"\n    }\n  }\n}",
+    "success": true,
+    "tool_calls_count": 0
+  },
+  "summary": "文件路径: data/desensitized/FQCJFS_JifdDiend_34256383_473292.rpt\n总行数: 57\n采样行数: 57\n检测到的分隔符: space\n键值对模式: 检测到 1 个示例\n节段: 8 个\n日期数据: 1 个示例\n数字数据: 20 个示例",
+  "routing": {
+    "format_type": "tabular",
+    "agent_type": "tabular_agent",
+    "confidence": 0.528,
+    "based_on_tool": true,
+    "based_on_analysis": false
+  }
+}

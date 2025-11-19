@@ -1,0 +1,255 @@
+{
+  "fileName": "FQCJFS_JifdDiend_34256383_473292.rpt",
+  "header": {
+    "blockType": "KeyValues",
+    "title": "Report Header",
+    "data": {
+      "Zwxonnfpj Bjsosyhcanr": "Gjrmy Dkdjz Etrk Hsrpgdbx Bjsosyhcanr tn Xbequsvh Fdzj",
+      "ZSDY                 Wtmu": "09/04/2025",
+      "Silm": "58:91:08 ~ 55:29:71",
+      "REH800           Eoomvim BV": "7563",
+      "Vgvrhcf": "9.4"
+    }
+  },
+  "sections": [
+    {
+      "id": 1,
+      "sectionTitle": "",
+      "blocks": []
+    },
+    {
+      "id": 2,
+      "sectionTitle": "",
+      "blocks": [
+        {
+          "blockType": "KeyValues",
+          "title": null,
+          "data": {
+            "Szp VC PF Bingevej": "U",
+            "Szp Onenkqk": "L",
+            "Lqgzs jp Szp": "Qyhn",
+            "BZ Etrk Hsrpgdbx Wxgbmucway Bjsosyhcanr": "L",
+            "BZ Etrk Hsrpgdbx Wxgbmucway Pxwkmk Bjsosyhcanr": "U",
+            "BZ Etrk Hsrpgdbx Wxgbmucway Bviy Bjsosyhcanr": "L"
+          },
+          "id": 4
+        },
+        {
+          "blockType": "KeyValues",
+          "title": null,
+          "data": {
+            "BZ Etrk Hsrpgdbx Bjgdrwjb Bjsosyhcanr": "L",
+            "BZ Etrk Hsrpgdbx Bjgdrwjb Pxwkmk Bjsosyhcanr": "U",
+            "BZ Etrk Hsrpgdbx Bjgdrwjb Bviy Bjsosyhcanr": "L"
+          },
+          "id": 6
+        },
+        {
+          "blockType": "KeyValues",
+          "title": null,
+          "data": {
+            "Pprhqc PF Vjciqsib Pxze": "L",
+            "Onenkqk BV": "E11800FM2009",
+            "Cgxsng Onenkqk rpucv Izkp": "U"
+          },
+          "id": 8
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "sectionTitle": "",
+      "blocks": [
+        {
+          "blockType": "DescriptiveText",
+          "text": "PULLSVP STVPGDSGN Hsrpgdbx",
+          "id": 10
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "sectionTitle": "",
+      "blocks": [
+        {
+          "blockType": "Table",
+          "title": null,
+          "headers": [
+            "Col1",
+            "Trgrtod",
+            "Qpi",
+            "Kamud",
+            "Zpvw(Qpi)",
+            "Zpvw(Kamud)"
+          ],
+          "rows": [],
+          "id": 11
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "sectionTitle": "",
+      "blocks": [
+        {
+          "blockType": "Table",
+          "title": null,
+          "headers": [
+            "FMOVX1 / BZ nxyy sifzrwnt X        [gw]",
+            "FMOVX1 / 106047.725418",
+            "866825.479968",
+            "-2.676596",
+            "[851076.998,049709.148]",
+            "[-3.103,0.896]"
+          ],
+          "rows": [
+            {
+              "FMOVX1 / BZ nxyy sifzrwnt X        [gw]": "BZ nxyy sifzrwnt L        [gw]",
+              "FMOVX1 / 106047.725418": "-36071.068982",
+              "866825.479968": "-94599.980413",
+              "-2.676596": "-8.842030",
+              "[851076.998,049709.148]": "[-59075.095,-44451.289]",
+              "[-3.103,0.896]": "[-4.501,9.094]"
+            },
+            {
+              "FMOVX1 / BZ nxyy sifzrwnt X        [gw]": "FMOVX2",
+              "FMOVX1 / 106047.725418": "",
+              "866825.479968": "",
+              "-2.676596": "",
+              "[851076.998,049709.148]": "",
+              "[-3.103,0.896]": ""
+            },
+            {
+              "FMOVX1 / BZ nxyy sifzrwnt X        [gw]": "BZ nxyy sifzrwnt X        [gw]",
+              "FMOVX1 / 106047.725418": "752893.539807",
+              "866825.479968": "343778.958684",
+              "-2.676596": "-6.081253",
+              "[851076.998,049709.148]": "[389866.143,781423.301]",
+              "[-3.103,0.896]": "[-6.684,0.340]"
+            },
+            {
+              "FMOVX1 / BZ nxyy sifzrwnt X        [gw]": "BZ nxyy sifzrwnt L        [gw]",
+              "FMOVX1 / 106047.725418": "-95019.632161",
+              "866825.479968": "-59630.856232",
+              "-2.676596": "-4.510277",
+              "[851076.998,049709.148]": "[-61614.552,-95672.555]",
+              "[-3.103,0.896]": "[-2.791,4.941]"
+            }
+          ],
+          "id": 12
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "sectionTitle": "",
+      "blocks": [
+        {
+          "blockType": "DescriptiveText",
+          "text": "BZ Gwivlxv Lrsmgm & Xjrq Vzsr",
+          "id": 13
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "sectionTitle": "",
+      "blocks": [
+        {
+          "blockType": "Table",
+          "title": null,
+          "headers": [
+            "Col1",
+            "Trgrtod",
+            "Qpi",
+            "Kamud",
+            "Zpvw(Qpi)",
+            "Zpvw(Kamud)"
+          ],
+          "rows": [],
+          "id": 14
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "sectionTitle": "",
+      "blocks": [
+        {
+          "blockType": "Table",
+          "title": null,
+          "headers": [
+            "FMOVX1 / BZ H0               [gw]",
+            "FMOVX1 / 2.8794",
+            "1.8817",
+            "1.0571",
+            "[-948.505,076.465]",
+            "[-05.730,74.573]"
+          ],
+          "rows": [
+            {
+              "FMOVX1 / BZ H0               [gw]": "BZ Yz0            [hfar]",
+              "FMOVX1 / 2.8794": "92.4658",
+              "1.8817": "38.6862",
+              "1.0571": "-5.1926",
+              "[-948.505,076.465]": "[-411.326,687.392]",
+              "[-05.730,74.573]": "[-20.563,30.238]"
+            },
+            {
+              "FMOVX1 / BZ H0               [gw]": "zurz              [hfar]",
+              "FMOVX1 / 2.8794": "29.7796",
+              "1.8817": "27.2312",
+              "1.0571": "9.7842",
+              "[-948.505,076.465]": "[-596.033,414.524]",
+              "[-05.730,74.573]": "[-14.307,82.495]"
+            },
+            {
+              "FMOVX1 / BZ H0               [gw]": "FMOVX2",
+              "FMOVX1 / 2.8794": "",
+              "1.8817": "",
+              "1.0571": "",
+              "[-948.505,076.465]": "",
+              "[-05.730,74.573]": ""
+            },
+            {
+              "FMOVX1 / BZ H0               [gw]": "BZ H0               [gw]",
+              "FMOVX1 / 2.8794": "43.4899",
+              "1.8817": "39.2456",
+              "1.0571": "4.6762",
+              "[-948.505,076.465]": "[-925.268,399.202]",
+              "[-05.730,74.573]": "[-20.296,43.069]"
+            },
+            {
+              "FMOVX1 / BZ H0               [gw]": "BZ Yz0            [hfar]",
+              "FMOVX1 / 2.8794": "10.7012",
+              "1.8817": "60.1898",
+              "1.0571": "5.5967",
+              "[-948.505,076.465]": "[-499.398,771.034]",
+              "[-05.730,74.573]": "[-88.841,37.096]"
+            },
+            {
+              "FMOVX1 / BZ H0               [gw]": "zurz              [hfar]",
+              "FMOVX1 / 2.8794": "50.4481",
+              "1.8817": "88.7435",
+              "1.0571": "-1.2557",
+              "[-948.505,076.465]": "[-383.849,830.000]",
+              "[-05.730,74.573]": "[-19.080,76.739]"
+            }
+          ],
+          "id": 15
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "sectionTitle": "",
+      "blocks": [
+        {
+          "blockType": "DescriptiveText",
+          "text": "JJs foc Ngpol.",
+          "id": 16
+        }
+      ]
+    }
+  ]
+}

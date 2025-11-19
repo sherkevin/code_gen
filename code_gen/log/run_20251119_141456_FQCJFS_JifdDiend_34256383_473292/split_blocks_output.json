@@ -1,0 +1,102 @@
+{
+  "total_blocks": 16,
+  "blocks_summary": [
+    {
+      "id": 1,
+      "blockType": "KeyValues",
+      "start_line": 1,
+      "end_line": 3
+    },
+    {
+      "id": 2,
+      "blockType": "DescriptiveText",
+      "start_line": 4,
+      "end_line": 6
+    },
+    {
+      "id": 3,
+      "blockType": "DescriptiveText",
+      "start_line": 8,
+      "end_line": 8
+    },
+    {
+      "id": 4,
+      "blockType": "KeyValues",
+      "start_line": 9,
+      "end_line": 14
+    },
+    {
+      "id": 5,
+      "blockType": "DescriptiveText",
+      "start_line": 15,
+      "end_line": 15
+    },
+    {
+      "id": 6,
+      "blockType": "KeyValues",
+      "start_line": 16,
+      "end_line": 18
+    },
+    {
+      "id": 7,
+      "blockType": "DescriptiveText",
+      "start_line": 19,
+      "end_line": 19
+    },
+    {
+      "id": 8,
+      "blockType": "KeyValues",
+      "start_line": 20,
+      "end_line": 22
+    },
+    {
+      "id": 9,
+      "blockType": "DescriptiveText",
+      "start_line": 23,
+      "end_line": 23
+    },
+    {
+      "id": 10,
+      "blockType": "DescriptiveText",
+      "start_line": 25,
+      "end_line": 29
+    },
+    {
+      "id": 11,
+      "blockType": "Table",
+      "start_line": 31,
+      "end_line": 31
+    },
+    {
+      "id": 12,
+      "blockType": "Table",
+      "start_line": 33,
+      "end_line": 38
+    },
+    {
+      "id": 13,
+      "blockType": "DescriptiveText",
+      "start_line": 40,
+      "end_line": 42
+    },
+    {
+      "id": 14,
+      "blockType": "Table",
+      "start_line": 44,
+      "end_line": 44
+    },
+    {
+      "id": 15,
+      "blockType": "Table",
+      "start_line": 46,
+      "end_line": 53
+    },
+    {
+      "id": 16,
+      "blockType": "DescriptiveText",
+      "start_line": 55,
+      "end_line": 57
+    }
+  ],
+  "blocks_json_path": "/mnt/d/Brains/Career Brain/Company Flow/SMEE/ETL/ai-agents/code_gen/log/run_20251119_141456_FQCJFS_JifdDiend_34256383_473292/blocks.json"
+}

@@ -1,0 +1,26 @@
+{
+  "block_type": "Table",
+  "blocks_count": 4,
+  "blocks_summary": [
+    {
+      "id": 8,
+      "start_line": 31,
+      "end_line": 31
+    },
+    {
+      "id": 10,
+      "start_line": 33,
+      "end_line": 38
+    },
+    {
+      "id": 13,
+      "start_line": 44,
+      "end_line": 44
+    },
+    {
+      "id": 15,
+      "start_line": 46,
+      "end_line": 53
+    }
+  ]
+}
